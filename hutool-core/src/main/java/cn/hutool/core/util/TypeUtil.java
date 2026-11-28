@@ -434,19 +434,41 @@ public class TypeUtil {
 	 * @return 实际类型，可能为Class等
 	 */
 	public static Type getActualType(Type type, ParameterizedType parameterizedType) {
-		// 字段类型为泛型参数类型，解析对应泛型类型为真实类型，类似于List<T> a
-		Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
+		return getActualType(type, parameterizedType, false);
+	}
 
-		// 泛型对象中含有未被转换的泛型变量
-		if (TypeUtil.hasTypeVariable(actualTypeArguments)) {
-			actualTypeArguments = getActualTypes(type, parameterizedType.getActualTypeArguments());
-			if (ArrayUtil.isNotEmpty(actualTypeArguments)) {
-				// 替换泛型变量为实际类型，例如List<T>变为List<String>
-				parameterizedType = new ParameterizedTypeImpl(actualTypeArguments, parameterizedType.getOwnerType(), parameterizedType.getRawType());
+	/**
+	 * 递归解析参数化类型中的泛型变量。
+	 *
+	 * @param type              实际类型明确的类
+	 * @param parameterizedType 待解析的参数化类型
+	 * @param keepUnresolved    是否保留没有实际类型的泛型变量及其边界
+	 * @return 解析后的参数化类型
+	 */
+	private static Type getActualType(Type type, ParameterizedType parameterizedType, boolean keepUnresolved) {
+		final Type[] arguments = parameterizedType.getActualTypeArguments();
+		Type[] resolvedArguments = null;
+		for (int i = 0; i < arguments.length; i++) {
+			final Type argument = arguments[i];
+			final Type actualType = argument instanceof ParameterizedType
+					? getActualType(type, (ParameterizedType) argument, true)
+					: getActualType(type, argument);
+
+			if (actualType != argument && (actualType != null || !keepUnresolved)) {
+				if (resolvedArguments == null) {
+					resolvedArguments = arguments.clone();
+				}
+				resolvedArguments[i] = actualType;
 			}
 		}
 
-		return parameterizedType;
+		if (resolvedArguments == null) {
+			return parameterizedType;
+		}
+		// 内层类型和不直接包含泛型变量的外层类型优先按声明类型查找转换器
+		final boolean useDeclaredType = keepUnresolved || !hasTypeVariable(arguments);
+		return new ParameterizedTypeImpl(resolvedArguments, parameterizedType.getOwnerType(), parameterizedType.getRawType(),
+				parameterizedType, useDeclaredType);
 	}
 
 	/**

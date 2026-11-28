@@ -6,6 +6,7 @@ import cn.hutool.core.convert.impl.*;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.lang.Opt;
 import cn.hutool.core.lang.Pair;
+import cn.hutool.core.lang.ParameterizedTypeImpl;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.SafeConcurrentHashMap;
 import cn.hutool.core.util.*;
@@ -13,6 +14,7 @@ import cn.hutool.core.util.*;
 import java.io.Serializable;
 import java.lang.ref.SoftReference;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -167,7 +169,44 @@ public class ConverterRegistry implements Serializable {
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> Converter<T> getCustomConverter(Type type) {
-		return (null == customConverterMap) ? null : (Converter<T>) customConverterMap.get(type);
+		if (null == customConverterMap) {
+			return null;
+		}
+
+		Type declaredType = null;
+		if (type instanceof ParameterizedTypeImpl) {
+			declaredType = ((ParameterizedTypeImpl) type).getDeclaredType();
+		} else if (type instanceof ArrayConversionType) {
+			final ArrayConversionType arrayType = (ArrayConversionType) type;
+			declaredType = arrayType.declaredType;
+			type = arrayType.arrayClass;
+		}
+		if (null != declaredType) {
+			final Converter<T> converter = (Converter<T>) customConverterMap.get(declaredType);
+			if (null != converter) {
+				return converter;
+			}
+		}
+		return (Converter<T>) customConverterMap.get(type);
+	}
+
+	/**
+	 * 获取用于转换的泛型实参，保留泛型数组解析前的查找类型，仅供转换器内部使用
+	 *
+	 * @param type  参数化类型
+	 * @param index 泛型实参位置
+	 * @return 用于转换的泛型实参
+	 * @since 5.8.49
+	 */
+	public static Type getConversionTypeArgument(Type type, int index) {
+		final Type argument = TypeUtil.getTypeArgument(type, index);
+		if (type instanceof ParameterizedTypeImpl && argument instanceof Class && ((Class<?>) argument).isArray()) {
+			final Type declaredType = ((ParameterizedTypeImpl) type).getDeclaredArgument(index);
+			if (declaredType instanceof GenericArrayType) {
+				return new ArrayConversionType((Class<?>) argument, (GenericArrayType) declaredType);
+			}
+		}
+		return argument;
 	}
 
 	/**
@@ -214,7 +253,8 @@ public class ConverterRegistry implements Serializable {
 
 		// 自定义对象转换
 		if(value instanceof TypeConverter){
-			return ObjUtil.defaultIfNull((T) ((TypeConverter) value).convert(type, value), defaultValue);
+			final Type targetType = type instanceof ArrayConversionType ? ((ArrayConversionType) type).arrayClass : type;
+			return ObjUtil.defaultIfNull((T) ((TypeConverter) value).convert(targetType, value), defaultValue);
 		}
 
 		// 标准转换器
@@ -274,6 +314,27 @@ public class ConverterRegistry implements Serializable {
 	 */
 	public <T> T convert(Type type, Object value) throws ConvertException {
 		return convert(type, value, null);
+	}
+
+	private static final class ArrayConversionType implements GenericArrayType, Serializable {
+		private static final long serialVersionUID = 1L;
+		private final Class<?> arrayClass;
+		private final transient GenericArrayType declaredType;
+
+		private ArrayConversionType(Class<?> arrayClass, GenericArrayType declaredType) {
+			this.arrayClass = arrayClass;
+			this.declaredType = declaredType;
+		}
+
+		@Override
+		public Type getGenericComponentType() {
+			return arrayClass.getComponentType();
+		}
+
+		@Override
+		public String toString() {
+			return arrayClass.getTypeName();
+		}
 	}
 
 	// ----------------------------------------------------------- Private method start
