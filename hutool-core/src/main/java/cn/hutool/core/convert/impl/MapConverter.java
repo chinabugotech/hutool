@@ -32,7 +32,7 @@ public class MapConverter extends AbstractConverter<Map<?, ?>> {
 	 * @param mapType Map类型
 	 */
 	public MapConverter(Type mapType) {
-		this(mapType, TypeUtil.getTypeArgument(mapType, 0), TypeUtil.getTypeArgument(mapType, 1));
+		this(mapType, ConverterRegistry.getConversionTypeArgument(mapType, 0), ConverterRegistry.getConversionTypeArgument(mapType, 1));
 	}
 
 	/**

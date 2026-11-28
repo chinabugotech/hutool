@@ -3,6 +3,8 @@ package cn.hutool.core.lang;
 import java.io.Serializable;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.Arrays;
+import java.util.Objects;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
@@ -19,6 +21,8 @@ public class ParameterizedTypeImpl implements ParameterizedType, Serializable {
 	private final Type[] actualTypeArguments;
 	private final Type ownerType;
 	private final Type rawType;
+	private final transient ParameterizedType declaredType;
+	private final transient boolean useDeclaredType;
 
 	/**
 	 * 构造
@@ -28,9 +32,43 @@ public class ParameterizedTypeImpl implements ParameterizedType, Serializable {
 	 * @param rawType 原始类型
 	 */
 	public ParameterizedTypeImpl(Type[] actualTypeArguments, Type ownerType, Type rawType) {
+		this(actualTypeArguments, ownerType, rawType, null, false);
+	}
+
+	/**
+	 * 构造并保留解析前用于查找自定义转换器的类型
+	 *
+	 * @param actualTypeArguments 实际的泛型参数类型
+	 * @param ownerType 拥有者类型
+	 * @param rawType 原始类型
+	 * @param declaredType 解析前的声明类型
+	 * @param useDeclaredType 是否按声明类型查找转换器
+	 */
+	public ParameterizedTypeImpl(Type[] actualTypeArguments, Type ownerType, Type rawType, ParameterizedType declaredType, boolean useDeclaredType) {
 		this.actualTypeArguments = actualTypeArguments;
 		this.ownerType = ownerType;
 		this.rawType = rawType;
+		this.declaredType = declaredType;
+		this.useDeclaredType = useDeclaredType;
+	}
+
+	/**
+	 * 获取解析前用于查找自定义转换器的声明类型
+	 *
+	 * @return 声明类型，未保留时返回 {@code null}
+	 */
+	public ParameterizedType getDeclaredType() {
+		return useDeclaredType ? declaredType : null;
+	}
+
+	/**
+	 * 获取解析前的泛型实参
+	 *
+	 * @param index 泛型实参位置
+	 * @return 声明时的泛型实参，未保留时返回 {@code null}
+	 */
+	public Type getDeclaredArgument(int index) {
+		return null == declaredType ? null : declaredType.getActualTypeArguments()[index];
 	}
 
 	@Override
@@ -46,6 +84,25 @@ public class ParameterizedTypeImpl implements ParameterizedType, Serializable {
 	@Override
 	public Type getRawType() {
 		return rawType;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof ParameterizedType)) {
+			return false;
+		}
+		final ParameterizedType other = (ParameterizedType) obj;
+		return Objects.equals(ownerType, other.getOwnerType())
+				&& Objects.equals(rawType, other.getRawType())
+				&& Arrays.equals(actualTypeArguments, other.getActualTypeArguments());
+	}
+
+	@Override
+	public int hashCode() {
+		return Arrays.hashCode(actualTypeArguments) ^ Objects.hashCode(ownerType) ^ Objects.hashCode(rawType);
 	}
 
 	@Override
