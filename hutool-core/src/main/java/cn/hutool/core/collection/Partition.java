@@ -33,6 +33,9 @@ public class Partition<T> extends AbstractList<List<T>> {
 
 	@Override
 	public List<T> get(int index) {
+		if (index < 0 || index >= size()) {
+			throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size());
+		}
 		final int start = index * size;
 		final int end = Math.min(start + size, list.size());
 		return list.subList(start, end);
