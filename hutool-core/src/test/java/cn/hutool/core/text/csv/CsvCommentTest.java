@@ -4,11 +4,44 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.StringWriter;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CsvCommentTest {
+
+	@ParameterizedTest
+	@ValueSource(chars = {'#', ';'})
+	public void writtenDataIsNotMistakenForAComment(char marker) {
+		final StringWriter output = new StringWriter();
+		try (CsvWriter writer = new CsvWriter(output, CsvWriteConfig.defaultConfig().setCommentCharacter(marker))) {
+			writer.writeLine(marker + "first", "1");
+			writer.writeComment("real comment");
+			writer.writeLine(marker + "next", "2");
+			writer.writeLine("ordinary", marker + "second field");
+		}
+
+		final String csv = output.toString();
+		assertTrue(csv.contains("ordinary," + marker + "second field"));
+		final CsvReadConfig config = CsvReadConfig.defaultConfig().setCommentCharacter(marker);
+		final CsvData data = new CsvReader(config).readFromStr(csv);
+		assertEquals(3, data.getRowCount());
+		assertEquals(Arrays.asList(marker + "first", "1"), data.getRow(0).getRawList());
+		assertEquals(Arrays.asList(marker + "next", "2"), data.getRow(1).getRawList());
+		assertEquals(Arrays.asList("ordinary", marker + "second field"), data.getRow(2).getRawList());
+	}
+
+	@Test
+	public void disabledCommentsDoNotForceQuoting() {
+		final StringWriter output = new StringWriter();
+		try (CsvWriter writer = new CsvWriter(output, CsvWriteConfig.defaultConfig().disableComment())) {
+			writer.writeLine("#data", "1");
+		}
+
+		assertTrue(output.toString().startsWith("#data,1"));
+	}
 
 	@ParameterizedTest
 	@ValueSource(strings = {"\n", "\r", "\r\n"})
