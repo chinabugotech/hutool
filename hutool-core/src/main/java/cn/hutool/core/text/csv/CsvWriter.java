@@ -425,8 +425,9 @@ public final class CsvWriter implements Closeable, Flushable, Serializable {
 		boolean alwaysDelimitText = config.alwaysDelimitText;
 		char textDelimiter = config.textDelimiter;
 		char fieldSeparator = config.fieldSeparator;
+		final boolean firstField = newline;
 
-		if (false == newline) {
+		if (false == firstField) {
 			writer.write(fieldSeparator);
 		} else {
 			newline = false;
@@ -440,7 +441,10 @@ public final class CsvWriter implements Closeable, Flushable, Serializable {
 		}
 
 		final char[] valueChars = value.toCharArray();
-		boolean needsTextDelimiter = alwaysDelimitText;
+		final Character commentCharacter = config.commentCharacter;
+		// 包装以注释符开头的首字段，避免读回时把数据行当作注释。
+		boolean needsTextDelimiter = alwaysDelimitText || (firstField && null != commentCharacter
+			&& valueChars.length > 0 && valueChars[0] == commentCharacter);
 		boolean containsTextDelimiter = false;
 
 		for (final char c : valueChars) {
