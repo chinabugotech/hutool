@@ -89,6 +89,36 @@ public class ListUtilTest {
 	}
 
 	@Test
+	public void partitionGetOutOfRangeTest() {
+		final List<List<Integer>> lists = ListUtil.partition(Arrays.asList(1, 2, 3, 4), 2);
+		assertEquals(2, lists.size());
+		assertEquals("[3, 4]", lists.get(1).toString());
+		// 越界索引应抛出异常，而不是返回空列表
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(lists.size()));
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(-1));
+
+		// 非RandomAccess列表走Partition实现，行为一致
+		final List<List<Integer>> linkedLists = ListUtil.partition(new LinkedList<>(Arrays.asList(1, 2, 3, 4)), 2);
+		assertEquals(2, linkedLists.size());
+		assertThrows(IndexOutOfBoundsException.class, () -> linkedLists.get(linkedLists.size()));
+	}
+
+	@Test
+	public void splitAvgGetOutOfRangeTest() {
+		final List<List<Integer>> lists = ListUtil.splitAvg(Arrays.asList(1, 2, 3), 5);
+		assertEquals(5, lists.size());
+		// 有效索引上的空分区仍然可以访问
+		assertEquals("[]", lists.get(4).toString());
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(lists.size()));
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(-1));
+
+		// 非RandomAccess列表走AvgPartition实现，行为一致
+		final List<List<Integer>> linkedLists = ListUtil.splitAvg(new LinkedList<>(Arrays.asList(1, 2, 3)), 5);
+		assertEquals(5, linkedLists.size());
+		assertThrows(IndexOutOfBoundsException.class, () -> linkedLists.get(linkedLists.size()));
+	}
+
+	@Test
 	public void editTest() {
 		final List<String> a = ListUtil.toLinkedList("1", "2", "3");
 		final List<String> filter = (List<String>) CollUtil.edit(a, str -> "edit" + str);
