@@ -33,6 +33,12 @@ public class Partition<T> extends AbstractList<List<T>> {
 
 	@Override
 	public List<T> get(int index) {
+		// 此处需自行校验索引，否则越界索引可能被 subList 解释为空切片，导致无法区分空分区和越界
+		final int partitionCount = size();
+		if (index < 0 || index >= partitionCount) {
+			throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + partitionCount);
+		}
+
 		final int start = index * size;
 		final int end = Math.min(start + size, list.size());
 		return list.subList(start, end);

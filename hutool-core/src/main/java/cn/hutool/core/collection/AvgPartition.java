@@ -40,6 +40,12 @@ public class AvgPartition<T> extends Partition<T> {
 
 	@Override
 	public List<T> get(int index) {
+		// 此处需自行校验索引，否则越界索引可能被 subList 解释为空切片，导致无法区分空分区和越界
+		final int partitionCount = size();
+		if (index < 0 || index >= partitionCount) {
+			throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + partitionCount);
+		}
+
 		final int size = this.size;
 		final int remainder = this.remainder;
 		// 当limit个数超过list的size时，size为0，此时每个分区分1个元素，直到remainder个分配完，剩余分区为[]
