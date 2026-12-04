@@ -2777,6 +2777,11 @@ public class NumberUtil {
 		if (StrUtil.startWithIgnoreCase(numberStr, "0x")) {
 			// 0x04表示16进制数
 			return Long.parseLong(numberStr.substring(2), 16);
+		} else if (StrUtil.startWithIgnoreCase(numberStr, "-0x")) {
+			// -0x04表示负的16进制数
+			return Long.parseLong("-" + numberStr.substring(3), 16);
+		} else if (StrUtil.startWithIgnoreCase(numberStr, "+0x")) {
+			return Long.parseLong(numberStr.substring(3), 16);
 		} else if (StrUtil.startWith(numberStr, '+')) {
 			// issue#I79VS7
 			numberStr = StrUtil.subSuf(numberStr, 1);
