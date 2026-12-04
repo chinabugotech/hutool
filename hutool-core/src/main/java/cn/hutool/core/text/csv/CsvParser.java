@@ -78,6 +78,10 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 	 * 是否读取结束
 	 */
 	private boolean finished;
+	/**
+	 * 当前行是否读到过字段内容（如包装符），用于区分物理空行与仅含一个空字段的记录
+	 */
+	private boolean rowHasContent;
 
 	/**
 	 * CSV解析器
@@ -138,9 +142,9 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 				break;
 			}
 
-			// 跳过空行
-			if (config.skipEmptyRows && fieldCount == 1 && currentFields.get(0).isEmpty()) {
-				// [""]表示空行
+			// 跳过空行，仅含一个带引号空字段的记录（""）属于有效数据，不跳过
+			if (config.skipEmptyRows && fieldCount == 1 && currentFields.get(0).isEmpty() && false == rowHasContent) {
+				// 物理空行
 				continue;
 			}
 
@@ -216,6 +220,7 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 		final StringBuilder currentField = this.currentField;
 		int preChar = this.preChar;//前一个特殊分界字符
 		boolean inComment = false;
+		this.rowHasContent = false;
 
 		int c;
 		while (true) {
@@ -259,6 +264,7 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 			}
 
 			if (inQuotes) {
+				this.rowHasContent = true;
 				//引号内，作为内容，直到引号结束
 				if (c == config.textDelimiter) {
 					// issue#IB5UQ8 文本包装符转义
