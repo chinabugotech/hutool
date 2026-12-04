@@ -406,6 +406,19 @@ public class NumberUtilTest {
 	}
 
 	@Test
+	public void parseSignedHexNumberTest() {
+		// 带符号的16进制数，之前NumberFormat只解析到"-0"，返回0
+		assertEquals(-255L, NumberUtil.parseNumber("-0xff").longValue());
+		assertEquals(-255L, NumberUtil.parseNumber("-0XFF").longValue());
+		assertEquals(255L, NumberUtil.parseNumber("+0xff").longValue());
+		assertEquals(Long.MIN_VALUE, NumberUtil.parseNumber("-0x8000000000000000").longValue());
+		assertEquals(-16, NumberUtil.parseInt("-0x10"));
+		assertEquals(16, NumberUtil.parseInt("+0x10"));
+		assertEquals(-348L, NumberUtil.parseLong("-0x15c"));
+		assertEquals(Long.valueOf(-16L), Convert.toLong("-0x10"));
+	}
+
+	@Test
 	public void parseLongTest() {
 		long number = NumberUtil.parseLong("0xFF");
 		assertEquals(255, number);
