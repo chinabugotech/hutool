@@ -140,4 +140,16 @@ public class Ipv4UtilTest {
 		final long ipOfLong2 = Ipv4Util.ipv4ToLong(strIP2, defaultValue2);
 		assertEquals(ipOfLong2, 4294967295L);
 	}
+
+	@Test
+	public void listNoAvailableAddressTest() {
+		// /31和/32没有网络地址和广播地址之外的可用地址，应返回空列表，而不是抛出异常
+		assertEquals(0, Ipv4Util.countByMaskBit(31, false));
+		assertTrue(Ipv4Util.list("10.0.0.0", 31, false).isEmpty());
+		assertTrue(Ipv4Util.list("10.0.0.0", 32, false).isEmpty());
+
+		// 全量地址不受影响
+		assertEquals(2, Ipv4Util.list("10.0.0.0", 31, true).size());
+		assertEquals(1, Ipv4Util.list("10.0.0.0", 32, true).size());
+	}
 }
