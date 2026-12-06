@@ -89,6 +89,19 @@ public class ListUtilTest {
 	}
 
 	@Test
+	public void partitionIndexOutOfBoundsTest() {
+		final List<List<Integer>> fixed = ListUtil.partition(Arrays.asList(1, 2, 3, 4), 2);
+		assertThrows(IndexOutOfBoundsException.class, () -> fixed.get(fixed.size()));
+		assertThrows(IndexOutOfBoundsException.class, () -> fixed.get(-1));
+
+		final List<List<Integer>> average = ListUtil.splitAvg(Arrays.asList(1, 2, 3), 5);
+		// 有效索引上允许存在空分区
+		assertEquals(Collections.emptyList(), average.get(4));
+		assertThrows(IndexOutOfBoundsException.class, () -> average.get(average.size()));
+		assertThrows(IndexOutOfBoundsException.class, () -> average.get(-1));
+	}
+
+	@Test
 	public void editTest() {
 		final List<String> a = ListUtil.toLinkedList("1", "2", "3");
 		final List<String> filter = (List<String>) CollUtil.edit(a, str -> "edit" + str);
