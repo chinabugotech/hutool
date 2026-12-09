@@ -100,6 +100,10 @@ public class NumberWordFormatter {
 	 * @return 英文表达式
 	 */
 	private static String format(String x) {
+		final boolean negative = x.length() > 1 && x.charAt(0) == '-';
+		if (negative) {
+			x = x.substring(1);
+		}
 		int z = x.indexOf("."); // 取小数点位置
 		String lstr, rstr = "";
 		if (z > -1) { // 看是否有小数，如果有，则分别取左边和右边
@@ -143,7 +147,7 @@ public class NumberWordFormatter {
 			xs += "AND CENTS " + transTwo(rstr) + " "; // 小数部分存在时转换小数
 		}
 
-		return lm.toString().trim() + xs + "ONLY";
+		return (negative ? "MINUS " : "") + lm.toString().trim() + xs + "ONLY";
 	}
 
 	private static String parseTeen(String s) {
