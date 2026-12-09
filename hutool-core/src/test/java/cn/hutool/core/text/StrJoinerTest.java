@@ -101,6 +101,35 @@ public class StrJoinerTest {
 	}
 
 	@Test
+	public void mergeDefaultJoinerTest(){
+		StrJoiner joiner1 = StrJoiner.of(",");
+		joiner1.append("a");
+		StrJoiner joiner2 = StrJoiner.of(",");
+		joiner2.append("b");
+
+		joiner1.merge(joiner2);
+		assertEquals("a,b", joiner1.toString());
+	}
+
+	@Test
+	public void mergeDifferentPrefixTest(){
+		StrJoiner joiner1 = StrJoiner.of(",", "[", "]");
+		joiner1.append("a");
+		StrJoiner joiner2 = StrJoiner.of(",");
+		joiner2.append("b");
+
+		joiner1.merge(joiner2);
+		assertEquals("[a,b]", joiner1.toString());
+	}
+
+	@Test
+	public void lengthWrapElementTest(){
+		StrJoiner joiner = StrJoiner.of(",", "[", "]").setWrapElement(true);
+		joiner.append("123").append("456");
+		assertEquals(joiner.toString().length(), joiner.length());
+	}
+
+	@Test
 	public void issue3444Test() {
 		final StrJoiner strJoinerEmpty = StrJoiner.of(",");
 		assertEquals(0, strJoinerEmpty.length());
