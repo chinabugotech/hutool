@@ -38,7 +38,7 @@ public class BufferUtil {
 	 * @return 目标ByteBuffer
 	 */
 	public static ByteBuffer copy(ByteBuffer src, ByteBuffer dest) {
-		return copy(src, dest, Math.min(src.limit(), dest.remaining()));
+		return copy(src, dest, Math.min(src.remaining(), dest.remaining()));
 	}
 
 	/**
@@ -64,7 +64,11 @@ public class BufferUtil {
 	 * @return 目标ByteBuffer
 	 */
 	public static ByteBuffer copy(ByteBuffer src, int srcStart, ByteBuffer dest, int destStart, int length) {
-		System.arraycopy(src.array(), srcStart, dest.array(), destStart, length);
+		if (srcStart < 0 || destStart < 0 || length < 0
+				|| srcStart > src.limit() - length || destStart > dest.limit() - length) {
+			throw new IndexOutOfBoundsException("Copy range exceeds buffer bounds");
+		}
+		System.arraycopy(src.array(), src.arrayOffset() + srcStart, dest.array(), dest.arrayOffset() + destStart, length);
 		return dest;
 	}
 
