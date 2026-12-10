@@ -4,8 +4,31 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class BiMapTest {
+
+	@Test
+	public void conditionalRemoveBeforeInverseLookupTest() {
+		final BiMap<String, Integer> map = new BiMap<>(new HashMap<>());
+		map.put("a", 1);
+
+		assertFalse(map.remove("a", 2));
+		assertTrue(map.remove("a", 1));
+		assertFalse(map.containsKey("a"));
+		assertNull(map.getKey(1));
+	}
+
+	@Test
+	public void conditionalRemovePreservesLookupForOtherKeyTest() {
+		final BiMap<String, Integer> map = new BiMap<>(new LinkedHashMap<>());
+		map.put("first", 1);
+		map.put("second", 1);
+		assertEquals("second", map.getKey(1));
+
+		assertTrue(map.remove("second", 1));
+		assertEquals("first", map.getKey(1));
+	}
 
 	@Test
 	public void getTest(){
