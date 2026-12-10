@@ -6,6 +6,28 @@ import org.junit.jupiter.api.Test;
 public class TableMapTest {
 
 	@Test
+	public void computeIfPresentReturnsUpdatedValueTest() {
+		final TableMap<String, Integer> tableMap = new TableMap<>();
+		tableMap.put("a", 1);
+
+		assertEquals(Integer.valueOf(2), tableMap.computeIfPresent("a", (key, value) -> value + 1));
+		assertEquals(Integer.valueOf(2), tableMap.get("a"));
+		assertNull(tableMap.computeIfPresent("a", (key, value) -> null));
+		assertFalse(tableMap.containsKey("a"));
+	}
+
+	@Test
+	public void computeIfPresentReturnsLastUpdatedValueForDuplicateKeysTest() {
+		final TableMap<String, Integer> tableMap = new TableMap<>();
+		tableMap.put("a", 1);
+		tableMap.put("a", 3);
+
+		assertEquals(Integer.valueOf(4), tableMap.computeIfPresent("a", (key, value) -> value == 1 ? null : value + 1));
+		assertEquals(Integer.valueOf(4), tableMap.get("a"));
+		assertEquals(1, tableMap.size());
+	}
+
+	@Test
 	public void getTest(){
 		final TableMap<String, Integer> tableMap = new TableMap<>(16);
 		tableMap.put("aaa", 111);
