@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  * 分批迭代工具，可以分批处理数据
@@ -33,9 +34,13 @@ public class PartitionIter<T> implements IterableIter<List<T>>, Serializable {
 	 * 创建分组对象
 	 *
 	 * @param iterator      迭代器
-	 * @param partitionSize 每批大小，最后一批不满一批算一批
+	 * @param partitionSize 每批大小，必须大于0，最后一批不满一批算一批
+	 * @throws IllegalArgumentException 每批大小小于或等于0
 	 */
 	public PartitionIter(Iterator<T> iterator, int partitionSize) {
+		if (partitionSize <= 0) {
+			throw new IllegalArgumentException("Partition size must be greater than zero");
+		}
 		this.iterator = iterator;
 		this.partitionSize = partitionSize;
 	}
@@ -47,6 +52,9 @@ public class PartitionIter<T> implements IterableIter<List<T>>, Serializable {
 
 	@Override
 	public List<T> next() {
+		if (false == hasNext()) {
+			throw new NoSuchElementException();
+		}
 		final List<T> list = new ArrayList<>(this.partitionSize);
 		for (int i = 0; i < this.partitionSize; i++) {
 			if (false == iterator.hasNext()) {
