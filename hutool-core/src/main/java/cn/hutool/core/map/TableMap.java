@@ -317,7 +317,8 @@ public class TableMap<K, V> implements Map<K, V>, Iterable<Map.Entry<K, V>>, Ser
 			if (ObjUtil.equals(key, keys.get(i))) {
 				final V newValue = remappingFunction.apply(key, values.get(i));
 				if(null != newValue){
-					lastValue = values.set(i, newValue);
+					values.set(i, newValue);
+					lastValue = newValue;
 				} else{
 					removeByIndex(i);
 					// 移除当前元素，下个元素前移
