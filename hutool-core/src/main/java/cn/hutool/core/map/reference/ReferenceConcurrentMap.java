@@ -16,6 +16,7 @@
 
 package cn.hutool.core.map.reference;
 
+import cn.hutool.core.lang.mutable.MutableObj;
 import cn.hutool.core.lang.ref.Ref;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReferenceUtil;
@@ -150,21 +151,36 @@ public abstract class ReferenceConcurrentMap<K, V> implements ConcurrentMap<K, V
 
 	@Override
 	public V computeIfAbsent(final K key, final Function<? super K, ? extends V> mappingFunction) {
-		V result = null;
-		while(null == result){
-			this.purgeStale();
-			final Ref<V> vReference = this.raw.computeIfAbsent(wrapKey(key),
-				kReference -> wrapValue(mappingFunction.apply(unwrap(kReference))));
-
-			// issue#IA5GMH 如果vReference在此时被GC回收，则unwrap后为null，需要循环计算
-			// 但是当用户提供的值本身为null，则直接返回之
-			if(NullRef.NULL == vReference){
-				// 用户提供的值本身为null
-				return null;
-			}
-			result = unwrap(vReference);
+		this.purgeStale();
+		final Ref<V> existingRef = this.raw.get(wrapKey(key, null));
+		if (NullRef.NULL == existingRef) {
+			return null;
 		}
-		return result;
+		final V existingVal = unwrap(existingRef);
+		if (null != existingVal) {
+			return existingVal;
+		}
+
+		// issue#4425 / issue#IA5GMH:
+		// 1. 已有 entry 的值被 GC 回收但尚未入队时，直接通过 raw.compute 原子替换死值，避免 while 自旋
+		// 2. 使用局部强引用持有计算结果，避免在 wrapValue 与返回之间被 GC 回收导致返回 null
+		final MutableObj<V> resultHolder = new MutableObj<>();
+		this.raw.compute(wrapKey(key), (kReference, vReference) -> {
+			if (NullRef.NULL == vReference) {
+				// 用户提供的值本身为null
+				resultHolder.set(null);
+				return vReference;
+			}
+			final V current = unwrap(vReference);
+			if (null != current) {
+				resultHolder.set(current);
+				return vReference;
+			}
+			final V computed = mappingFunction.apply(key);
+			resultHolder.set(computed);
+			return wrapValue(computed);
+		});
+		return resultHolder.get();
 	}
 
 	@Override
