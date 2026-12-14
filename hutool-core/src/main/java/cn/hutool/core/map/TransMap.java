@@ -87,17 +87,20 @@ public abstract class TransMap<K, V> extends MapWrapper<K, V> {
 
 	@Override
 	public V computeIfPresent(K key, BiFunction<? super K, ? super V, ? extends V> remappingFunction) {
-		return super.computeIfPresent(customKey(key), (k, v) -> remappingFunction.apply(k, customValue(v)));
+		return super.computeIfPresent(customKey(key), (k, v) ->
+				customValueIfNotNull(remappingFunction.apply(key, customValue(v))));
 	}
 
 	@Override
 	public V compute(K key, BiFunction<? super K, ? super V, ? extends V> remappingFunction) {
-		return super.compute(customKey(key), (k, v) -> remappingFunction.apply(k, customValue(v)));
+		return super.compute(customKey(key), (k, v) ->
+				customValueIfNotNull(remappingFunction.apply(key, null == v ? null : customValue(v))));
 	}
 
 	@Override
 	public V merge(K key, V value, BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
-		return super.merge(customKey(key), customValue(value), remappingFunction);
+		return super.merge(customKey(key), customValue(value), (oldValue, newValue) ->
+				customValueIfNotNull(remappingFunction.apply(oldValue, newValue)));
 	}
 
 	@Override
@@ -107,9 +110,19 @@ public abstract class TransMap<K, V> extends MapWrapper<K, V> {
 
 	@Override
 	public V computeIfAbsent(final K key, final Function<? super K, ? extends V> mappingFunction) {
-		return super.computeIfAbsent(customKey(key), k -> customValue(mappingFunction.apply(k)));
+		return super.computeIfAbsent(customKey(key), k -> customValueIfNotNull(mappingFunction.apply(key)));
 	}
 	//---------------------------------------------------------------------------- Override default methods end
+
+	/**
+	 * 转换非null值，null值直接返回
+	 *
+	 * @param value 值
+	 * @return 转换后的值或null
+	 */
+	private V customValueIfNotNull(Object value) {
+		return null == value ? null : customValue(value);
+	}
 
 	/**
 	 * 自定义键
