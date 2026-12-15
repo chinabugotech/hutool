@@ -14,6 +14,10 @@ import java.util.Map.Entry;
 /**
  * 全局头部信息<br>
  * 所有Http请求将共用此全局头部信息，除非在{@link HttpRequest}中自定义头部信息覆盖之
+ * <p>
+ * 如需设置Host、Content-Length等受限头，请在JVM启动时显式设置系统属性
+ * {@code -Dsun.net.http.allowRestrictedHeaders=true}。该属性为JVM级配置且仅在
+ * {@code HttpURLConnection}首次初始化时读取，Hutool不会隐式修改。
  *
  * @author looly
  */
@@ -39,10 +43,6 @@ public enum GlobalHeaders {
 	 * @return this
 	 */
 	public GlobalHeaders putDefault(boolean isReset) {
-		// 解决HttpURLConnection中无法自定义Host等头信息的问题
-		// https://stackoverflow.com/questions/9096987/how-to-overwrite-http-header-host-in-a-httpurlconnection/9098440
-		System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
-
 		//解决server certificate change is restricted during renegotiation问题
 		System.setProperty("jdk.tls.allowUnsafeServerCertChange", "true");
 		System.setProperty("sun.security.ssl.allowUnsafeRenegotiation", "true");
