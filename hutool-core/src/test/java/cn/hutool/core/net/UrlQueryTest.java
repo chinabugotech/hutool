@@ -17,6 +17,13 @@ import java.util.TreeMap;
 public class UrlQueryTest {
 
 	@Test
+	public void skipEmptyQuerySegmentsTest() {
+		final UrlQuery query = UrlQuery.of("&a=1&&flag&b=&=value&", StandardCharsets.UTF_8);
+		assertEquals(4, query.getQueryMap().size());
+		assertEquals("a=1&flag&b=&=value", query.toString());
+	}
+
+	@Test
 	public void parseTest(){
 		String queryStr = "a=1&b=111==";
 		UrlQuery q = new UrlQuery();
