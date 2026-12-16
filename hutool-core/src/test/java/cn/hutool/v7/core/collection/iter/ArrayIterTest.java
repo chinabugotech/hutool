@@ -19,6 +19,10 @@ package cn.hutool.v7.core.collection.iter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.NoSuchElementException;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 /**
  * test for {@link ArrayIter}
  */
@@ -35,32 +39,50 @@ public class ArrayIterTest {
 	public void testNext() {
 		final Integer[] arr = new Integer[]{ 1, 2, 3 };
 		final ArrayIter<Integer> iter = new ArrayIter<>(arr);
-		Assertions.assertEquals((Integer)1, iter.next());
-		Assertions.assertEquals((Integer)2, iter.next());
-		Assertions.assertEquals((Integer)3, iter.next());
+		assertEquals((Integer)1, iter.next());
+		assertEquals((Integer)2, iter.next());
+		assertEquals((Integer)3, iter.next());
 	}
 
 	@Test
 	public void testRemove() {
 		final Integer[] arr = new Integer[]{ 1, 2, 3 };
 		final ArrayIter<Integer> iter = new ArrayIter<>(arr);
-		Assertions.assertThrows(UnsupportedOperationException.class, iter::remove);
+		assertThrows(UnsupportedOperationException.class, iter::remove);
 	}
 
 	@Test
 	public void testGetArray() {
 		final Integer[] arr = new Integer[]{ 1, 2, 3 };
 		final ArrayIter<Integer> iter = new ArrayIter<>(arr);
-		Assertions.assertEquals(arr, iter.getArray());
+		assertEquals(arr, iter.getArray());
 	}
 
 	@Test
 	public void testReset() {
 		final Integer[] arr = new Integer[]{ 1, 2, 3 };
 		final ArrayIter<Integer> iter = new ArrayIter<>(arr);
-		Assertions.assertEquals((Integer)1, iter.next());
+		assertEquals((Integer)1, iter.next());
 		iter.reset();
-		Assertions.assertEquals((Integer)1, iter.next());
+		assertEquals((Integer)1, iter.next());
 	}
 
+	@Test
+	public void equalBoundsSelectAnEmptyRange() {
+		final int[] array = {10, 20, 30};
+		for (final int bound : new int[]{0, 1, array.length}) {
+			final ArrayIter<Integer> iter = new ArrayIter<>(array, bound, bound);
+			assertFalse(iter.hasNext());
+			assertThrows(NoSuchElementException.class, iter::next);
+			iter.reset();
+			assertFalse(iter.hasNext());
+		}
+	}
+
+	@Test
+	public void outOfRangeBoundsStillUseDefaults() {
+		final String[] array = {"a", "b"};
+		assertEquals("a", new ArrayIter<String>(array, 3, 2).next());
+		assertEquals("b", new ArrayIter<String>(array, 1, -1).next());
+	}
 }
