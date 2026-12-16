@@ -79,6 +79,7 @@ public class IterChain<T> implements Iterator<T>, Chain<Iterator<T>, IterChain<T
 	 * 当前位置
 	 */
 	protected int currentIter = -1;
+	private Iterator<T> lastReturnedIterator;
 
 	@Override
 	public boolean hasNext() {
@@ -103,16 +104,25 @@ public class IterChain<T> implements Iterator<T>, Chain<Iterator<T>, IterChain<T
 			throw new NoSuchElementException();
 		}
 
-		return allIterators.get(currentIter).next();
+		//return allIterators.get(currentIter).next();
+		// pr#4434@Github
+		// 读取第一个迭代器的末尾元素后，hasNext() 会提前把遍历位置切到下一个迭代器。
+		// 随后调用 remove() 应删除上次由 next() 返回的元素，但此前会对后一迭代器执行删除。
+		// 单独记录最近一次成功返回元素的迭代器，并在成功删除后清除记录。新增回归测试覆盖跨迭代器后删除，以及还未读取元素时的删除行为。
+		final Iterator<T> iterator = allIterators.get(currentIter);
+		final T value = iterator.next();
+		lastReturnedIterator = iterator;
+		return value;
 	}
 
 	@Override
 	public void remove() {
-		if (-1 == currentIter) {
+		if (lastReturnedIterator == null) {
 			throw new IllegalStateException("next() has not yet been called");
 		}
 
-		allIterators.get(currentIter).remove();
+		lastReturnedIterator.remove();
+		lastReturnedIterator = null;
 	}
 
 	@Override

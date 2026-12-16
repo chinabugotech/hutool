@@ -19,9 +19,9 @@ package cn.hutool.v7.core.collection.iter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Iterator;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * test for {@link IterChain}
@@ -35,10 +35,10 @@ public class IterChainTest {
 		IterChain<Integer> iterChain = new IterChain<>();
 		Assertions.assertSame(iterChain, iterChain.addChain(iter1));
 		Assertions.assertSame(iterChain, iterChain.addChain(iter2));
-		Assertions.assertEquals(2, iterChain.allIterators.size());
+		assertEquals(2, iterChain.allIterators.size());
 
 		iterChain = new IterChain<>(iter1, iter2);
-		Assertions.assertEquals(2, iterChain.allIterators.size());
+		assertEquals(2, iterChain.allIterators.size());
 	}
 
 	@Test
@@ -46,7 +46,7 @@ public class IterChainTest {
 		final IterChain<Integer> iterChain = new IterChain<>();
 		Assertions.assertFalse(iterChain.hasNext());
 		Assertions.assertFalse(iterChain.addChain(Collections.emptyIterator()).hasNext());
-		Assertions.assertTrue(iterChain.addChain(Arrays.asList(3, 4).iterator()).hasNext());
+		assertTrue(iterChain.addChain(Arrays.asList(3, 4).iterator()).hasNext());
 	}
 
 	@Test
@@ -56,17 +56,17 @@ public class IterChainTest {
 		final IterChain<Integer> iterChain = new IterChain<>();
 		Assertions.assertSame(iterChain, iterChain.addChain(iter1));
 		Assertions.assertSame(iterChain, iterChain.addChain(iter2));
-		Assertions.assertEquals((Integer)1, iterChain.next());
-		Assertions.assertEquals((Integer)2, iterChain.next());
-		Assertions.assertEquals((Integer)3, iterChain.next());
-		Assertions.assertEquals((Integer)4, iterChain.next());
+		assertEquals((Integer)1, iterChain.next());
+		assertEquals((Integer)2, iterChain.next());
+		assertEquals((Integer)3, iterChain.next());
+		assertEquals((Integer)4, iterChain.next());
 	}
 
 	@Test
 	public void testRemove() {
 		final IterChain<Integer> iterChain = new IterChain<>();
 		iterChain.addChain(Arrays.asList(1, 2).iterator());
-		Assertions.assertThrows(IllegalStateException.class, iterChain::remove);
+		assertThrows(IllegalStateException.class, iterChain::remove);
 	}
 
 	@Test
@@ -82,4 +82,27 @@ public class IterChainTest {
 		Assertions.assertSame(iter2, iterators.next());
 	}
 
+	@Test
+	void removeAfterHasNextMovesToNextIteratorTest() {
+		final List<Integer> first = new ArrayList<>(Collections.singletonList(1));
+		final List<Integer> second = new ArrayList<>(Collections.singletonList(2));
+		final IterChain<Integer> chain = new IterChain<>(first.iterator(), second.iterator());
+
+		assertEquals(Integer.valueOf(1), chain.next());
+		assertTrue(chain.hasNext());
+		chain.remove();
+		assertTrue(first.isEmpty());
+		assertEquals(Collections.singletonList(2), second);
+		assertThrows(IllegalStateException.class, chain::remove);
+		assertEquals(Integer.valueOf(2), chain.next());
+		chain.remove();
+		assertTrue(second.isEmpty());
+	}
+
+	@Test
+	void removeBeforeNextOnEmptyChainTest() {
+		final IterChain<Integer> chain = new IterChain<>();
+		assertFalse(chain.hasNext());
+		assertThrows(IllegalStateException.class, chain::remove);
+	}
 }
