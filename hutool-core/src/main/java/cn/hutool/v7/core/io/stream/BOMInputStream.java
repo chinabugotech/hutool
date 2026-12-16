@@ -126,9 +126,9 @@ public class BOMInputStream extends InputStream {
 
 		final byte[] bom = new byte[BOM_SIZE];
 		final int n;
-		int unread = 0;
 		n = in.read(bom, 0, bom.length);
 
+		int unread = 0;
 		for (final ByteOrderMark byteOrderMark : ByteOrderMark.ALL) {
 			if(byteOrderMark.test(bom)){
 				charset = byteOrderMark.charsetName();
