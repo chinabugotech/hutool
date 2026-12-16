@@ -24,6 +24,9 @@ import org.junit.jupiter.api.Test;
 
 import java.net.InetAddress;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class Ipv4UtilTest {
 
 	@Test
@@ -36,14 +39,14 @@ public class Ipv4UtilTest {
 	@Test
 	public void formatIpBlockTest() {
 		for (int i = Ipv4Util.IPV4_MASK_BIT_VALID_MIN; i < Ipv4Util.IPV4_MASK_BIT_MAX; i++) {
-			Assertions.assertEquals("192.168.1.101/" + i, Ipv4Util.formatIpBlock("192.168.1.101", Ipv4Util.getMaskByMaskBit(i)));
+			assertEquals("192.168.1.101/" + i, Ipv4Util.formatIpBlock("192.168.1.101", Ipv4Util.getMaskByMaskBit(i)));
 		}
 	}
 
 	@Test
 	public void getMaskBitByMaskTest() {
 		final int maskBitByMask = Ipv4Util.getMaskBitByMask("255.255.255.0");
-		Assertions.assertEquals(24, maskBitByMask);
+		assertEquals(24, maskBitByMask);
 	}
 
 	@Test
@@ -54,7 +57,7 @@ public class Ipv4UtilTest {
 	@Test
 	public void getMaskByMaskBitTest() {
 		final String mask = Ipv4Util.getMaskByMaskBit(24);
-		Assertions.assertEquals("255.255.255.0", mask);
+		assertEquals("255.255.255.0", mask);
 	}
 
 	@Test
@@ -76,7 +79,7 @@ public class Ipv4UtilTest {
 		final String ip = "192.168.1.1";
 		final int maskBitByMask = Ipv4Util.getMaskBitByMask("255.255.255.0");
 		final String endIpStr = Ipv4Util.getEndIpStr(ip, maskBitByMask);
-		Assertions.assertEquals("192.168.1.255", endIpStr);
+		assertEquals("192.168.1.255", endIpStr);
 	}
 
 	@Test
@@ -132,7 +135,7 @@ public class Ipv4UtilTest {
 	@Test
 	public void isMaskValidTest() {
 		final boolean maskValid = Ipv4Util.isMaskValid("255.255.255.0");
-		Assertions.assertTrue(maskValid, "掩码合法检验");
+		assertTrue(maskValid, "掩码合法检验");
 	}
 
 	@Test
@@ -146,7 +149,7 @@ public class Ipv4UtilTest {
 	@Test
 	public void isMaskBitValidTest() {
 		for (int i = 1; i < 32; i++) {
-			Assertions.assertTrue(Ipv4Util.isMaskBitValid(i), "掩码位非法：" + i);
+			assertTrue(Ipv4Util.isMaskBitValid(i), "掩码位非法：" + i);
 		}
 	}
 
@@ -159,25 +162,25 @@ public class Ipv4UtilTest {
 	@Test
 	public void ipv4ToLongTest() {
 		long l = Ipv4Util.ipv4ToLong("127.0.0.1");
-		Assertions.assertEquals(2130706433L, l);
+		assertEquals(2130706433L, l);
 		l = Ipv4Util.ipv4ToLong("114.114.114.114");
-		Assertions.assertEquals(1920103026L, l);
+		assertEquals(1920103026L, l);
 		l = Ipv4Util.ipv4ToLong("0.0.0.0");
-		Assertions.assertEquals(0L, l);
+		assertEquals(0L, l);
 		l = Ipv4Util.ipv4ToLong("255.255.255.255");
-		Assertions.assertEquals(4294967295L, l);
+		assertEquals(4294967295L, l);
 	}
 
 	@Test
 	public void getMaskIpLongTest() {
 		for (int i = 1; i <= 32; i++) {
-			Assertions.assertEquals(Ipv4Util.ipv4ToLong(MaskBit.get(i)), MaskBit.getMaskIpLong(i));
+			assertEquals(Ipv4Util.ipv4ToLong(MaskBit.get(i)), MaskBit.getMaskIpLong(i));
 		}
 	}
 
 	@SuppressWarnings("SameParameterValue")
 	private void testGenerateIpList(final String fromIp, final String toIp) {
-		Assertions.assertEquals(
+		assertEquals(
 				Ipv4Util.countByIpRange(fromIp, toIp),
 				Ipv4Util.list(fromIp, toIp).size()
 		);
@@ -185,7 +188,7 @@ public class Ipv4UtilTest {
 
 	@SuppressWarnings("SameParameterValue")
 	private void testGenerateIpList(final String ip, final int maskBit, final boolean isAll) {
-		Assertions.assertEquals(
+		assertEquals(
 				Ipv4Util.countByMaskBit(maskBit, isAll),
 				Ipv4Util.list(ip, maskBit, isAll).size()
 		);
@@ -194,14 +197,14 @@ public class Ipv4UtilTest {
 	private static void testLongToIp(final String ip) {
 		final long ipLong = Ipv4Util.ipv4ToLong(ip);
 		final String ipv4 = Ipv4Util.longToIpv4(ipLong);
-		Assertions.assertEquals(ip, ipv4);
+		assertEquals(ip, ipv4);
 	}
 
 	@Test
 	public void isInnerTest() {
-		Assertions.assertTrue(Ipv4Util.isInnerIP(Ipv4Util.LOCAL_IP));
-		Assertions.assertTrue(Ipv4Util.isInnerIP("192.168.5.12"));
-		Assertions.assertTrue(Ipv4Util.isInnerIP("172.20.10.1"));
+		assertTrue(Ipv4Util.isInnerIP(Ipv4Util.LOCAL_IP));
+		assertTrue(Ipv4Util.isInnerIP("192.168.5.12"));
+		assertTrue(Ipv4Util.isInnerIP("172.20.10.1"));
 
 		Assertions.assertFalse(Ipv4Util.isInnerIP("180.10.2.5"));
 		Assertions.assertFalse(Ipv4Util.isInnerIP("192.160.10.3"));
@@ -209,8 +212,8 @@ public class Ipv4UtilTest {
 
 	@Test
 	public void isPublicTest() {
-		Assertions.assertTrue(Ipv4Util.isPublicIP("180.10.2.5"));
-		Assertions.assertTrue(Ipv4Util.isPublicIP("192.160.10.3"));
+		assertTrue(Ipv4Util.isPublicIP("180.10.2.5"));
+		assertTrue(Ipv4Util.isPublicIP("192.160.10.3"));
 
 		Assertions.assertFalse(Ipv4Util.isPublicIP(Ipv4Util.LOCAL_IP));
 		Assertions.assertFalse(Ipv4Util.isPublicIP("192.168.5.12"));
@@ -224,7 +227,7 @@ public class Ipv4UtilTest {
 		for (int i = 1; i <= 32; i++) {
 			final String beginIpStr = Ipv4Util.getBeginIpStr(ip, i);
 			final String endIpStr = Ipv4Util.getEndIpStr(ip, i);
-			Assertions.assertEquals(Ipv4Util.getMaskByMaskBit(i), Ipv4Util.getMaskByIpRange(beginIpStr, endIpStr));
+			assertEquals(Ipv4Util.getMaskByMaskBit(i), Ipv4Util.getMaskByIpRange(beginIpStr, endIpStr));
 		}
 	}
 
@@ -243,15 +246,27 @@ public class Ipv4UtilTest {
 
 		// 验证MAC地址正确
 		final boolean match = ReUtil.isMatch(PatternPool.MAC_ADDRESS, macAddress);
-		Assertions.assertTrue(match);
+		assertTrue(match);
 	}
 
 	@Test
 	public void matchesTest() {
 		final boolean matches1 = Ipv4Util.matches("127.*.*.1", "127.0.0.1");
-		Assertions.assertTrue(matches1);
+		assertTrue(matches1);
 
 		final boolean matches2 = Ipv4Util.matches("192.168.*.1", "127.0.0.1");
 		Assertions.assertFalse(matches2);
+	}
+
+	@Test
+	public void listNoAvailableAddressTest() {
+		// /31和/32没有网络地址和广播地址之外的可用地址，应返回空列表，而不是抛出异常
+		assertEquals(0, Ipv4Util.countByMaskBit(31, false));
+		assertTrue(Ipv4Util.list("10.0.0.0", 31, false).isEmpty());
+		assertTrue(Ipv4Util.list("10.0.0.0", 32, false).isEmpty());
+
+		// 全量地址不受影响
+		assertEquals(2, Ipv4Util.list("10.0.0.0", 31, true).size());
+		assertEquals(1, Ipv4Util.list("10.0.0.0", 32, true).size());
 	}
 }
