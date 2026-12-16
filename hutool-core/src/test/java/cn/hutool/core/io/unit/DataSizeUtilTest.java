@@ -42,11 +42,9 @@ public class DataSizeUtilTest {
 		parse = DataSizeUtil.parse("3.1");
 		assertEquals(3, parse);
 
-		try {
-			DataSizeUtil.parse("3.1.3");
-		} catch (IllegalArgumentException ie) {
-			assertEquals("'3.1.3' is not a valid data size", ie.getMessage());
-		}
+		final IllegalArgumentException ie = Assertions.assertThrows(IllegalArgumentException.class,
+			() -> DataSizeUtil.parse("3.1.3"));
+		assertEquals("'3.1.3' is not a valid data size", ie.getMessage());
 
 
 	}
