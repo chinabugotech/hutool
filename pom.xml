@@ -47,7 +47,7 @@
 		<!-- versions -->
 		<compile.version>8</compile.version>
 		<junit.version>5.10.3</junit.version>
-		<lombok.version>1.18.34</lombok.version>
+		<lombok.version>1.18.48</lombok.version>
 		<bouncycastle.version>1.82</bouncycastle.version>
 	</properties>
 
@@ -109,9 +109,15 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.13.0</version>
 				<configuration>
-					<source>${compile.version}</source>
-					<target>${compile.version}</target>
+					<release>${compile.version}</release>
 					<compilerArgument>-Xlint:unchecked</compilerArgument>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
 			<!-- 单元测试 -->
