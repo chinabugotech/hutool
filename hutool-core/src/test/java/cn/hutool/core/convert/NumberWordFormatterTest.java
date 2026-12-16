@@ -9,6 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class NumberWordFormatterTest {
 
 	@Test
+	public void testFormatNegativeNumbers() {
+		assertEquals("MINUS ONE THOUSAND TWO HUNDRED AND THIRTY FOUR ONLY", NumberWordFormatter.format(-1234));
+		assertEquals("MINUS ZERO AND CENTS TWENTY FIVE ONLY", NumberWordFormatter.format(-0.25));
+	}
+
+	@Test
 	public void testFormatNull() {
 		// 测试传入null值的情况
 		String result = NumberWordFormatter.format(null);
