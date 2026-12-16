@@ -44,6 +44,7 @@
 * 【core   】      修复`BoundedPriorityQueue`反转比较结果时的整数溢出（pr#4431@Github）
 * 【core   】      修复`NumberWordFormatter`将负数转为英文时抛异常的问题（pr#4432@Github）
 * 【core   】      修复`IterChain`跨迭代器调用 hasNext 后 remove 作用于错误迭代器的问题（pr#4434@Github）
+* 【core   】      修复`PartitionIter`耗尽时返回空分组的问题（pr#4435@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
