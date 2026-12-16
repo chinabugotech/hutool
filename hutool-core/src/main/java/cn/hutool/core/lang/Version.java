@@ -177,7 +177,7 @@ public class Version implements Comparable<Version>, Serializable {
 
 	@Override
 	public int hashCode() {
-		return version.hashCode();
+		return 31 * (31 * tokenHash(sequence) + tokenHash(pre)) + tokenHash(build);
 	}
 
 	@Override
@@ -186,6 +186,24 @@ public class Version implements Comparable<Version>, Serializable {
 	}
 
 	// region ----- private methods
+	/**
+	 * 对参与比较的节点计算哈希值，忽略末尾的数字零。
+	 *
+	 * @param tokens 版本节点列表
+	 * @return 与节点比较规则一致的哈希值
+	 */
+	private static int tokenHash(final List<Object> tokens) {
+		int size = tokens.size();
+		while (size > 0 && Integer.valueOf(0).equals(tokens.get(size - 1))) {
+			size--;
+		}
+		int hash = 1;
+		for (int i = 0; i < size; i++) {
+			hash = 31 * hash + tokens.get(i).toString().hashCode();
+		}
+		return hash;
+	}
+
 	/**
 	 * 获取字符串中从位置i开始的数字，并加入到acc中<br>
 	 * 如 a123b，则从1开始，解析到acc中为[1, 2, 3]
