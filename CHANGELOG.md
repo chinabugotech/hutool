@@ -35,6 +35,7 @@
 * 【core   】      正确识别短读及短文件中的 BOM（pr#4407@Github）
 * 【core   】      修复`CollUtil.subtract`对不可Cloneable集合序列化元素的问题（pr#4408@Github）
 * 【core   】      修复`AvgPartition`和`Partition`列表分区视图的 get 下标越界检查（pr#4411@Github）
+* 【core   】      修复`NumericEntityUnescaper`代理区非法码点校验失效的问题（pr#4421@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
