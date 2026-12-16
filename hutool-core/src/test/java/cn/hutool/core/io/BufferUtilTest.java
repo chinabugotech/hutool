@@ -19,6 +19,46 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 public class BufferUtilTest {
 
 	@Test
+	public void copyRemainingFromCurrentPositionTest() {
+		final ByteBuffer source = ByteBuffer.wrap(new byte[]{0, 1, 2, 3, 4});
+		source.position(2);
+		source.limit(4);
+		final ByteBuffer target = ByteBuffer.allocate(4);
+		target.position(1);
+
+		assertSame(target, BufferUtil.copy(source, target));
+		assertArrayEquals(new byte[]{0, 2, 3, 0}, target.array());
+		assertEquals(2, source.position());
+		assertEquals(1, target.position());
+	}
+
+	@Test
+	public void copyBetweenSlicedBuffersTest() {
+		final ByteBuffer source = ByteBuffer.wrap(new byte[]{9, 8, 1, 2, 3}, 2, 3).slice();
+		final byte[] data = {9, 8, 7, 6, 5};
+		final ByteBuffer target = ByteBuffer.wrap(data, 1, 3).slice();
+		source.position(1);
+		target.position(1);
+
+		BufferUtil.copy(source, target);
+
+		assertArrayEquals(new byte[]{9, 8, 2, 3, 5}, data);
+		assertEquals(1, source.position());
+		assertEquals(1, target.position());
+	}
+
+	@Test
+	public void copyRejectsOutOfBoundsSliceRangesTest() {
+		final ByteBuffer source = ByteBuffer.wrap(new byte[]{9, 1, 2, 3}, 1, 2).slice();
+		final byte[] data = {9, 9, 9, 9};
+		final ByteBuffer target = ByteBuffer.wrap(data, 1, 2).slice();
+
+		assertThrows(IndexOutOfBoundsException.class, () -> BufferUtil.copy(source, -1, target, 0, 1));
+		assertThrows(IndexOutOfBoundsException.class, () -> BufferUtil.copy(source, 0, target, 1, 2));
+		assertArrayEquals(new byte[]{9, 9, 9, 9}, data);
+	}
+
+	@Test
 	public void copyTest() {
 		byte[] bytes = "AAABBB".getBytes();
 		ByteBuffer buffer = ByteBuffer.wrap(bytes);
