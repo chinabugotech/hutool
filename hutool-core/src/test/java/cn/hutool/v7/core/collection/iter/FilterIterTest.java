@@ -20,59 +20,80 @@ import cn.hutool.v7.core.collection.ListUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Iterator;
+import java.util.*;
 import java.util.function.Predicate;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FilterIterTest {
 
 	@Test
-	public void iterNullTest(){
+	public void iterNullTest() {
 		final Iterator<String> it = ListUtil.of("1", "2").iterator();
 		final FilterIter<String> filterIter = new FilterIter<>(it, null);
 		int count = 0;
 		while (filterIter.hasNext()) {
-			if(null != filterIter.next()){
+			if (null != filterIter.next()) {
 				count++;
 			}
 		}
-		Assertions.assertEquals(2, count);
+		assertEquals(2, count);
 	}
 
-    @Test
-    public void hasNext() {
+	@Test
+	public void hasNext() {
 		Iterator<Integer> iter = new FilterIter<>(Arrays.asList(1, 2, 3).iterator(), i -> true);
 		Assertions.assertTrue(iter.hasNext());
 		iter = new FilterIter<>(Collections.emptyIterator(), i -> true);
-		Assertions.assertFalse(iter.hasNext());
-    }
+		assertFalse(iter.hasNext());
+	}
 
-    @Test
-    public void next() {
+	@Test
+	public void next() {
 		// 只保留奇数
 		final Iterator<Integer> iter = new FilterIter<>(Arrays.asList(1, 2, 3).iterator(), i -> (i & 1) == 1);
-		Assertions.assertEquals((Integer)1, iter.next());
-		Assertions.assertEquals((Integer)3, iter.next());
-    }
+		assertEquals((Integer) 1, iter.next());
+		assertEquals((Integer) 3, iter.next());
+	}
 
-    @Test
-    public void remove() {
+	@Test
+	public void remove() {
 		final Iterator<Integer> iter = new FilterIter<>(Collections.emptyIterator(), i -> true);
-		Assertions.assertThrows(IllegalStateException.class, iter::remove);
-    }
+		assertThrows(IllegalStateException.class, iter::remove);
+	}
 
-    @Test
-    public void getIterator() {
+	@Test
+	public void getIterator() {
 		final FilterIter<Integer> iter = new FilterIter<>(Collections.emptyIterator(), i -> true);
 		Assertions.assertSame(Collections.emptyIterator(), iter.getIterator());
-    }
+	}
 
-    @Test
-    public void getFilter() {
+	@Test
+	public void getFilter() {
 		final Predicate<Integer> predicate = i -> true;
 		final FilterIter<Integer> iter = new FilterIter<>(Collections.emptyIterator(), predicate);
 		Assertions.assertSame(predicate, iter.getFilter());
-    }
+	}
 
+	@Test
+	public void removeAfterSkippingTrailingElementsTest() {
+		final List<Integer> values = new ArrayList<>(ListUtil.of(2, 3, 5));
+		final FilterIter<Integer> iterator = new FilterIter<>(values.iterator(), value -> value % 2 == 0);
+		assertEquals(Integer.valueOf(2), iterator.next());
+		assertFalse(iterator.hasNext());
+
+		assertThrows(IllegalStateException.class, iterator::remove);
+		assertEquals(ListUtil.of(2, 3, 5), values);
+	}
+
+	@Test
+	public void removeLastReturnedElementTest() {
+		final List<Integer> values = new ArrayList<>(ListUtil.of(1, 2));
+		final FilterIter<Integer> iterator = new FilterIter<>(values.iterator(), value -> value % 2 == 0);
+		assertEquals(Integer.valueOf(2), iterator.next());
+
+		iterator.remove();
+		assertEquals(ListUtil.of(1), values);
+		assertThrows(IllegalStateException.class, iterator::remove);
+	}
 }
