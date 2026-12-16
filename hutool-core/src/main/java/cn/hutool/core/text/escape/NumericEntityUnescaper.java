@@ -57,13 +57,13 @@ public class NumericEntityUnescaper extends StrReplacer {
 				} catch (final NumberFormatException nfe) {
 					return 0;
 				}
+				if (!Character.isValidCodePoint(entityValue)
+						|| (entityValue >= Character.MIN_SURROGATE && entityValue <= Character.MAX_SURROGATE)) {
+					// 非法码点（超出Unicode范围或位于代理区），保留原文
+					return 0;
+				}
 				if (entityValue > 0xFFFF) {
 					// 补充平面字符需要两个char（代理对）表示，直接强转为char会丢失高位
-					if (entityValue > Character.MAX_CODE_POINT
-							|| (entityValue >= Character.MIN_SURROGATE && entityValue <= Character.MAX_SURROGATE)) {
-						// 非法码点，保留原文
-						return 0;
-					}
 					out.append(Character.toChars(entityValue));
 				} else {
 					out.append((char) entityValue);

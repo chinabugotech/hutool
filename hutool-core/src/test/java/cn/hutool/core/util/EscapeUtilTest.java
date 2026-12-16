@@ -189,8 +189,31 @@ public class EscapeUtilTest {
 		assertEquals("😀", EscapeUtil.unescapeHtml4("&#x1F600;"));
 		assertEquals("😀", EscapeUtil.unescapeHtml4("&#128512;"));
 		assertEquals("😀", EscapeUtil.unescapeXml("&#x1F600;"));
+		assertEquals("家🦖", EscapeUtil.unescapeHtml4("家&#x1f996;"));
+		assertEquals(new String(Character.toChars(0x10000)), EscapeUtil.unescapeHtml4("&#x10000;"));
+		assertEquals(new String(Character.toChars(Character.MAX_CODE_POINT)), EscapeUtil.unescapeHtml4("&#x10FFFF;"));
 		// 超出Unicode最大码点的非法引用应原样保留，而非截断
 		assertEquals("&#x110000;", EscapeUtil.unescapeHtml4("&#x110000;"));
+		assertEquals("&#1114112;", EscapeUtil.unescapeHtml4("&#1114112;"));
+	}
+
+	/**
+	 * 代理区码点（U+D800~U+DFFF）属于非法独立码点，应保留原文不替换；
+	 * 紧邻代理区两侧的合法BMP码点应正常解码。
+	 */
+	@Test
+	void testUnescapeNumericEntitySurrogateCodePoint() {
+		// 代理区边界及内部（十六进制与十进制）均保留原文
+		assertEquals("&#xD800;", EscapeUtil.unescapeHtml4("&#xD800;"));
+		assertEquals("&#xD83D;", EscapeUtil.unescapeHtml4("&#xD83D;"));
+		assertEquals("&#xDFFF;", EscapeUtil.unescapeHtml4("&#xDFFF;"));
+		assertEquals("&#55296;", EscapeUtil.unescapeHtml4("&#55296;"));
+		assertEquals("&#57343;", EscapeUtil.unescapeHtml4("&#57343;"));
+		assertEquals("&#xD800;", EscapeUtil.unescapeXml("&#xD800;"));
+		// 紧邻代理区两侧的合法码点应正常解码
+		assertEquals("\uD7FF", EscapeUtil.unescapeHtml4("&#xD7FF;"));
+		assertEquals("\uE000", EscapeUtil.unescapeHtml4("&#xE000;"));
+		assertEquals("\uFFFF", EscapeUtil.unescapeHtml4("&#xFFFF;"));
 	}
 
 	@Test
