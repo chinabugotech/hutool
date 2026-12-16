@@ -16,12 +16,12 @@
 
 package cn.hutool.v7.core.collection;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import cn.hutool.v7.core.date.StopWatch;
 import cn.hutool.v7.core.lang.Console;
 import cn.hutool.v7.core.lang.page.PageInfo;
 import cn.hutool.v7.core.util.RandomUtil;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -30,6 +30,7 @@ import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ListUtilTest {
 
@@ -96,7 +97,7 @@ public class ListUtilTest {
 
 	@Test
 	public void splitAvgNotZero() {
-		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+		assertThrows(IllegalArgumentException.class, () -> {
 			// limit不能小于等于0
 			ListUtil.avgPartition(Arrays.asList(1, 2, 3, 4), 0);
 		});
@@ -306,5 +307,49 @@ public class ListUtilTest {
 		// Move "E" (not in list) to position 1
 		final List<String> expectedResult3 = new ArrayList<>(Arrays.asList("A", "E", "B", "C", "D"));
 		assertEquals(expectedResult3, ListUtil.move(list, "E", 1));
+	}
+
+	@Test
+	public void partitionRejectsIndexEqualToSize() {
+		final List<List<Integer>> partitions = ListUtil.partition(Arrays.asList(1, 2, 3, 4), 2);
+		assertEquals(Arrays.asList(3, 4), partitions.get(partitions.size() - 1));
+		assertThrows(IndexOutOfBoundsException.class, () -> partitions.get(partitions.size()));
+	}
+
+	@Test
+	public void splitAvgRejectsIndexEqualToSize() {
+		final List<List<Integer>> partitions = ListUtil.avgPartition(Arrays.asList(1, 2, 3), 5);
+		assertEquals(Collections.emptyList(), partitions.get(partitions.size() - 1));
+		assertThrows(IndexOutOfBoundsException.class, () -> partitions.get(partitions.size()));
+	}
+
+	@Test
+	public void partitionGetOutOfRangeTest() {
+		final List<List<Integer>> lists = ListUtil.partition(Arrays.asList(1, 2, 3, 4), 2);
+		assertEquals(2, lists.size());
+		assertEquals("[3, 4]", lists.get(1).toString());
+		// 越界索引应抛出异常，而不是返回空列表
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(lists.size()));
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(-1));
+
+		// 非RandomAccess列表走Partition实现，行为一致
+		final List<List<Integer>> linkedLists = ListUtil.partition(new LinkedList<>(Arrays.asList(1, 2, 3, 4)), 2);
+		assertEquals(2, linkedLists.size());
+		assertThrows(IndexOutOfBoundsException.class, () -> linkedLists.get(linkedLists.size()));
+	}
+
+	@Test
+	public void splitAvgGetOutOfRangeTest() {
+		final List<List<Integer>> lists = ListUtil.avgPartition(Arrays.asList(1, 2, 3), 5);
+		assertEquals(5, lists.size());
+		// 有效索引上的空分区仍然可以访问
+		assertEquals("[]", lists.get(4).toString());
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(lists.size()));
+		assertThrows(IndexOutOfBoundsException.class, () -> lists.get(-1));
+
+		// 非RandomAccess列表走AvgPartition实现，行为一致
+		final List<List<Integer>> linkedLists = ListUtil.avgPartition(new LinkedList<>(Arrays.asList(1, 2, 3)), 5);
+		assertEquals(5, linkedLists.size());
+		assertThrows(IndexOutOfBoundsException.class, () -> linkedLists.get(linkedLists.size()));
 	}
 }
