@@ -65,6 +65,7 @@ public class URLDecoder implements Serializable {
 	 *   2. 将"%xy"转换为文本形式,xy是两位16进制的数值;
 	 *   3. 跳过不符合规范的%形式，直接输出
 	 * </pre>
+	 * 仅使用指定编码解码连续的{@code %xy}字节序列，普通字符不按字节重新解码。
 	 *
 	 * @param str           包含URL编码后的字符串
 	 * @param isPlusToSpace 是否+转换为空格
@@ -83,33 +84,28 @@ public class URLDecoder implements Serializable {
 
 		final StringBuilder result = new StringBuilder(length / 3);
 
-		int begin = 0;
 		char c;
 		for (int i = 0; i < length; i++) {
 			c = str.charAt(i);
-			if(ESCAPE_CHAR == c || CharUtil.isHexChar(c)){
-				continue;
+			if(ESCAPE_CHAR == c){
+				final int begin = i;
+				// 只解码连续的%HH，避免将普通字母和数字作为字节重新解码
+				while(i < length - 2 && ESCAPE_CHAR == str.charAt(i)
+						&& CharUtil.isHexChar(str.charAt(i + 1)) && CharUtil.isHexChar(str.charAt(i + 2))){
+					i += 3;
+				}
+				if(i > begin){
+					result.append(decodeSub(str, begin, i, charset, isPlusToSpace));
+					i--;
+					continue;
+				}
 			}
 
-			// 遇到非需要处理的字符跳过
-			// 处理之前的hex字符
-			if(i > begin){
-				result.append(decodeSub(str, begin, i, charset, isPlusToSpace));
-			}
-
-			// 非Hex字符，忽略本字符
 			if('+' == c && isPlusToSpace){
 				c = CharUtil.SPACE;
 			}
 
-			// 非Hex字符，忽略本字符
 			result.append(c);
-			begin = i + 1;
-		}
-
-		// 处理剩余字符
-		if(begin < length){
-			result.append(decodeSub(str, begin, length, charset, isPlusToSpace));
 		}
 
 		return result.toString();
