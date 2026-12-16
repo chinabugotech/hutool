@@ -133,12 +133,12 @@ public class Ipv4UtilTest {
 		final String strIP = "不正确的 IP 地址";
 		final long defaultValue = 0L;
 		final long ipOfLong = Ipv4Util.ipv4ToLong(strIP, defaultValue);
-		assertEquals(ipOfLong, defaultValue);
+		assertEquals(defaultValue, ipOfLong);
 
 		final String strIP2 = "255.255.255.255";
 		final long defaultValue2 = 0L;
 		final long ipOfLong2 = Ipv4Util.ipv4ToLong(strIP2, defaultValue2);
-		assertEquals(ipOfLong2, 4294967295L);
+		assertEquals(4294967295L, ipOfLong2);
 	}
 
 	@Test
