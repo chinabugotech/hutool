@@ -37,6 +37,7 @@
 * 【core   】      修复`AvgPartition`和`Partition`列表分区视图的 get 下标越界检查（pr#4411@Github）
 * 【core   】      修复`NumericEntityUnescaper`代理区非法码点校验失效的问题（pr#4421@Github）
 * 【core   】      修复`Ipv4Util.list` 在 /31 无可用地址时抛出异常（pr#4423@Github）
+* 【core   】      修复`StrJoiner.merge`默认配置下NPE及length计算与toString不一致问题（pr#4426@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
