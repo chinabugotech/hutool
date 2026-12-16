@@ -20,10 +20,7 @@ import cn.hutool.v7.core.lang.Assert;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * 分批迭代工具，可以分批处理数据
@@ -70,6 +67,9 @@ public class PartitionIter<T> implements IterableIter<List<T>>, Serializable {
 
 	@Override
 	public List<T> next() {
+		if (!hasNext()) {
+			throw new NoSuchElementException("No more elements");
+		}
 		final List<T> list = new ArrayList<>(this.partitionSize);
 		for (int i = 0; i < this.partitionSize; i++) {
 			if (!iterator.hasNext()) {
