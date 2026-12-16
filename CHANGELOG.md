@@ -43,6 +43,7 @@
 * 【core   】      修复`BufferUtil.copy`忽略缓冲区当前位置和切片偏移的问题（pr#4430@Github）
 * 【core   】      修复`BoundedPriorityQueue`反转比较结果时的整数溢出（pr#4431@Github）
 * 【core   】      修复`NumberWordFormatter`将负数转为英文时抛异常的问题（pr#4432@Github）
+* 【core   】      修复`IterChain`跨迭代器调用 hasNext 后 remove 作用于错误迭代器的问题（pr#4434@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
