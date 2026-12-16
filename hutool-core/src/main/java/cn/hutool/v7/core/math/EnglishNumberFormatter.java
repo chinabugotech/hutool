@@ -122,7 +122,11 @@ public class EnglishNumberFormatter {
 	 * @param x 阿拉伯数字字符串
 	 * @return 英文表达式
 	 */
-	private static String format(final String x) {
+	private static String format(String x) {
+		final boolean negative = x.length() > 1 && x.charAt(0) == '-';
+		if (negative) {
+			x = x.substring(1);
+		}
 		final int z = x.indexOf(StrUtil.DOT); // 取小数点位置
 		final String lstr;
 		String rstr = StrUtil.EMPTY;
@@ -167,7 +171,8 @@ public class EnglishNumberFormatter {
 			xs += "AND CENTS " + transTwo(rstr) + StrUtil.SPACE; // 小数部分存在时转换小数
 		}
 
-		return lm.toString().trim() + xs + "ONLY";
+		// return lm.toString().trim() + xs + "ONLY";
+		return (negative ? "MINUS " : StrUtil.EMPTY) + lm.toString().trim() + xs + "ONLY";
 	}
 
 	private static String parseTeen(final String s) {
