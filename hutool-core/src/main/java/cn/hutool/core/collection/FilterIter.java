@@ -26,6 +26,7 @@ public class FilterIter<E> implements Iterator<E> {
 	 * 标记下一个元素是否被计算
 	 */
 	private boolean nextObjectSet = false;
+	private boolean canRemove;
 
 	/**
 	 * 构造
@@ -49,15 +50,22 @@ public class FilterIter<E> implements Iterator<E> {
 			throw new NoSuchElementException();
 		}
 		nextObjectSet = false;
+		canRemove = true;
 		return nextObject;
 	}
 
+	/**
+	 * 删除最近一次返回的元素。如果查找下一项时已越过该元素，则无法删除。
+	 *
+	 * @throws IllegalStateException 当前没有可删除的元素
+	 */
 	@Override
 	public void remove() {
-		if (nextObjectSet) {
+		if (false == canRemove) {
 			throw new IllegalStateException("remove() cannot be called");
 		}
 		iterator.remove();
+		canRemove = false;
 	}
 
 	/**
@@ -83,6 +91,7 @@ public class FilterIter<E> implements Iterator<E> {
 	 */
 	private boolean setNextObject() {
 		while (iterator.hasNext()) {
+			canRemove = false;
 			final E object = iterator.next();
 			if (null == filter || filter.accept(object)) {
 				nextObject = object;
