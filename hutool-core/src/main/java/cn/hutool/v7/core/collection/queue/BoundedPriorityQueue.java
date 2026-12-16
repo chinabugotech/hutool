@@ -64,7 +64,9 @@ public class BoundedPriorityQueue<E> extends PriorityQueue<E> implements Bounded
 				cResult = o1c.compareTo(o2);
 			}
 
-			return - cResult;
+			// return - cResult;
+			// pr#4431@Github
+			return -Integer.signum(cResult);
 		});
 		this.capacity = capacity;
 		this.comparator = comparator;
