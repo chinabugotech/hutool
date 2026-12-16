@@ -369,7 +369,7 @@ public class StrJoiner implements Appendable, Serializable {
 			if(strJoiner.wrapElement){
 				this.append(otherStr);
 			}else{
-				this.append(otherStr, this.prefix.length(), otherStr.length());
+				this.append(otherStr, StrUtil.length(strJoiner.prefix), otherStr.length());
 			}
 		}
 		return this;
@@ -384,7 +384,9 @@ public class StrJoiner implements Appendable, Serializable {
 	 * @since 5.7.22
 	 */
 	public int length() {
-		return (this.appendable != null ? this.appendable.toString().length() + StrUtil.length(suffix) :
+		// wrapElement为true时，suffix已在每个元素拼接时加入appendable，此处不再重复计算
+		return (this.appendable != null ?
+			this.appendable.toString().length() + (this.wrapElement ? 0 : StrUtil.length(suffix)) :
 				null == this.emptyResult ? -1 : emptyResult.length());
 	}
 

@@ -18,11 +18,12 @@ package cn.hutool.v7.core.text;
 
 import cn.hutool.v7.core.collection.ListUtil;
 import cn.hutool.v7.core.collection.set.SetUtil;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class StrJoinerTest {
 
@@ -30,20 +31,20 @@ public class StrJoinerTest {
 	public void joinIntArrayTest(){
 		final int[] a = {1,2,3,4,5};
 		final StrJoiner append = StrJoiner.of(",").append(a);
-		Assertions.assertEquals("1,2,3,4,5", append.toString());
+		assertEquals("1,2,3,4,5", append.toString());
 	}
 
 	@Test
 	public void joinEmptyTest(){
 		final List<String> list = new ArrayList<>();
 		final StrJoiner append = StrJoiner.of(",").append(list);
-		Assertions.assertEquals("", append.toString());
+		assertEquals("", append.toString());
 	}
 
 	@Test
 	public void noJoinTest(){
 		final StrJoiner append = StrJoiner.of(",");
-		Assertions.assertEquals("", append.toString());
+		assertEquals("", append.toString());
 	}
 
 	@Test
@@ -52,7 +53,7 @@ public class StrJoinerTest {
 		append.append(new Object[]{ListUtil.view("1", "2"),
 				SetUtil.ofLinked("3", "4")
 		});
-		Assertions.assertEquals("1,2,3,4", append.toString());
+		assertEquals("1,2,3,4", append.toString());
 	}
 
 	@Test
@@ -62,21 +63,21 @@ public class StrJoinerTest {
 				.append("1")
 				.append((Object)null)
 				.append("3");
-		Assertions.assertEquals("1,3", append.toString());
+		assertEquals("1,3", append.toString());
 
 		append = StrJoiner.of(",")
 				.setNullMode(StrJoiner.NullMode.TO_EMPTY)
 				.append("1")
 				.append((Object)null)
 				.append("3");
-		Assertions.assertEquals("1,,3", append.toString());
+		assertEquals("1,,3", append.toString());
 
 		append = StrJoiner.of(",")
 				.setNullMode(StrJoiner.NullMode.NULL_STRING)
 				.append("1")
 				.append((Object)null)
 				.append("3");
-		Assertions.assertEquals("1,null,3", append.toString());
+		assertEquals("1,null,3", append.toString());
 	}
 
 	@Test
@@ -85,23 +86,23 @@ public class StrJoinerTest {
 				.append("1")
 				.append("2")
 				.append("3");
-		Assertions.assertEquals("[1,2,3]", append.toString());
+		assertEquals("[1,2,3]", append.toString());
 
 		append = StrJoiner.of(",", "[", "]")
 				.setWrapElement(true)
 				.append("1")
 				.append("2")
 				.append("3");
-		Assertions.assertEquals("[1],[2],[3]", append.toString());
+		assertEquals("[1],[2],[3]", append.toString());
 	}
 
 	@Test
 	public void lengthTest(){
 		final StrJoiner joiner = StrJoiner.of(",", "[", "]");
-		Assertions.assertEquals(joiner.toString().length(), joiner.length());
+		assertEquals(joiner.toString().length(), joiner.length());
 
 		joiner.append("123");
-		Assertions.assertEquals(joiner.toString().length(), joiner.length());
+		assertEquals(joiner.toString().length(), joiner.length());
 	}
 
 	@Test
@@ -113,15 +114,44 @@ public class StrJoinerTest {
 		joiner1.append("789");
 
 		final StrJoiner merge = joiner1.merge(joiner2);
-		Assertions.assertEquals("[123,456,789]", merge.toString());
+		assertEquals("[123,456,789]", merge.toString());
 	}
 
 	@Test
 	void issue3444Test() {
 		final StrJoiner strJoinerEmpty = StrJoiner.of(",");
-		Assertions.assertEquals(0, strJoinerEmpty.length());
+		assertEquals(0, strJoinerEmpty.length());
 
 		final StrJoiner strJoinerWithContent = StrJoiner.of(",").append("haha");
-		Assertions.assertEquals(4, strJoinerWithContent.length());
+		assertEquals(4, strJoinerWithContent.length());
+	}
+
+	@Test
+	public void mergeDefaultJoinerTest(){
+		final StrJoiner joiner1 = StrJoiner.of(",");
+		joiner1.append("a");
+		final StrJoiner joiner2 = StrJoiner.of(",");
+		joiner2.append("b");
+
+		joiner1.merge(joiner2);
+		assertEquals("a,b", joiner1.toString());
+	}
+
+	@Test
+	public void mergeDifferentPrefixTest(){
+		final StrJoiner joiner1 = StrJoiner.of(",", "[", "]");
+		joiner1.append("a");
+		final StrJoiner joiner2 = StrJoiner.of(",");
+		joiner2.append("b");
+
+		joiner1.merge(joiner2);
+		assertEquals("[a,b]", joiner1.toString());
+	}
+
+	@Test
+	public void lengthWrapElementTest(){
+		final StrJoiner joiner = StrJoiner.of(",", "[", "]").setWrapElement(true);
+		joiner.append("123").append("456");
+		assertEquals(joiner.toString().length(), joiner.length());
 	}
 }
