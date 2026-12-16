@@ -102,6 +102,10 @@ public class Ipv4Util {
 		lastDotIndex = endIp.lastIndexOf(CharUtil.DOT) + 1;
 		endIp = StrUtil.subPre(endIp, lastDotIndex) +
 				(Integer.parseInt(Objects.requireNonNull(StrUtil.subSuf(endIp, lastDotIndex))) - 1);
+		if (ipv4ToLong(startIp) > ipv4ToLong(endIp)) {
+			// /31和/32等网段去除网络地址和广播地址后没有可用地址，返回空列表
+			return new ArrayList<>();
+		}
 		return list(startIp, endIp);
 	}
 
