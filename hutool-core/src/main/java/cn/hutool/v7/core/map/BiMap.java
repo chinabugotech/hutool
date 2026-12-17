@@ -109,7 +109,14 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 	 */
 	@Override
 	public boolean remove(final Object key, final Object value) {
-		return super.remove(key, value) && null != this.inverse && this.inverse.remove(value, key);
+		// return super.remove(key, value) && null != this.inverse && this.inverse.remove(value, key);
+		// pr#4439@Github
+		// remove(key, value) 的返回值应取决于正向映射是否删掉了匹配项。目前反向映射未初始化时会误报失败；在多个键共享一个值时，删除反向映射指向的键也会让其余匹配项无法反查。以正向删除结果为准，成功时使反向缓存失效，由现有逻辑按需重建。测试覆盖两种情况。
+		final boolean removed = super.remove(key, value);
+		if (removed) {
+			resetInverseMap();
+		}
+		return removed;
 	}
 
 	/**
