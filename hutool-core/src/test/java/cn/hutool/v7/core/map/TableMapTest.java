@@ -16,8 +16,9 @@
 
 package cn.hutool.v7.core.map;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TableMapTest {
 
@@ -27,11 +28,11 @@ public class TableMapTest {
 		tableMap.put("aaa", 111);
 		tableMap.put("bbb", 222);
 
-		Assertions.assertEquals(Integer.valueOf(111), tableMap.get("aaa"));
-		Assertions.assertEquals(Integer.valueOf(222), tableMap.get("bbb"));
+		assertEquals(Integer.valueOf(111), tableMap.get("aaa"));
+		assertEquals(Integer.valueOf(222), tableMap.get("bbb"));
 
-		Assertions.assertEquals("aaa", tableMap.getKey(111));
-		Assertions.assertEquals("bbb", tableMap.getKey(222));
+		assertEquals("aaa", tableMap.getKey(111));
+		assertEquals("bbb", tableMap.getKey(222));
 	}
 
 	@SuppressWarnings("OverwrittenKey")
@@ -44,7 +45,7 @@ public class TableMapTest {
 
 		tableMap.remove("a");
 
-		Assertions.assertEquals(0, tableMap.size());
+		assertEquals(0, tableMap.size());
 	}
 
 	@SuppressWarnings("OverwrittenKey")
@@ -57,6 +58,28 @@ public class TableMapTest {
 
 		tableMap.remove("a", 222);
 
-		Assertions.assertEquals(1, tableMap.size());
+		assertEquals(1, tableMap.size());
+	}
+
+	@Test
+	public void computeIfPresentReturnsUpdatedValueTest() {
+		final TableMap<String, Integer> tableMap = new TableMap<>();
+		tableMap.put("a", 1);
+
+		assertEquals(Integer.valueOf(2), tableMap.computeIfPresent("a", (key, value) -> value + 1));
+		assertEquals(Integer.valueOf(2), tableMap.get("a"));
+		assertNull(tableMap.computeIfPresent("a", (key, value) -> null));
+		assertFalse(tableMap.containsKey("a"));
+	}
+
+	@Test
+	public void computeIfPresentReturnsLastUpdatedValueForDuplicateKeysTest() {
+		final TableMap<String, Integer> tableMap = new TableMap<>();
+		tableMap.put("a", 1);
+		tableMap.put("a", 3);
+
+		assertEquals(Integer.valueOf(4), tableMap.computeIfPresent("a", (key, value) -> value == 1 ? null : value + 1));
+		assertEquals(Integer.valueOf(4), tableMap.get("a"));
+		assertEquals(1, tableMap.size());
 	}
 }
