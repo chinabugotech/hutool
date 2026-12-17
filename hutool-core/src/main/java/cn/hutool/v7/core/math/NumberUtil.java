@@ -1122,7 +1122,8 @@ public class NumberUtil extends NumberValidator {
 	 * @since 4.0.7
 	 */
 	public static boolean isBeside(final long number1, final long number2) {
-		return Math.abs(number1 - number2) == 1;
+		// return Math.abs(number1 - number2) == 1;
+		return number1 != number2 && Math.min(number1, number2) + 1 == Math.max(number1, number2);
 	}
 
 	/**
@@ -1135,7 +1136,8 @@ public class NumberUtil extends NumberValidator {
 	 * @since 4.0.7
 	 */
 	public static boolean isBeside(final int number1, final int number2) {
-		return Math.abs(number1 - number2) == 1;
+		// return Math.abs(number1 - number2) == 1;
+		return number1 != number2 && Math.min(number1, number2) + 1 == Math.max(number1, number2);
 	}
 
 	/**

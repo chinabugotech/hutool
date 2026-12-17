@@ -856,4 +856,21 @@ public class NumberUtilTest {
 		// 但 "0008" 包含了数字 '8'，超出了八进制的范围（0-7），因此被判定为非法数字。
 		assertFalse(NumberUtil.isNumber("0008"));
 	}
+
+	@Test
+	public void isBesideAtIntegerLimitsTest() {
+		assertFalse(NumberUtil.isBeside(Integer.MIN_VALUE, Integer.MAX_VALUE));
+		assertFalse(NumberUtil.isBeside(Integer.MAX_VALUE, Integer.MIN_VALUE));
+		assertTrue(NumberUtil.isBeside(Integer.MIN_VALUE, Integer.MIN_VALUE + 1));
+		assertTrue(NumberUtil.isBeside(Integer.MAX_VALUE, Integer.MAX_VALUE - 1));
+	}
+
+	@Test
+	public void isBesideAtLongLimitsTest() {
+		assertFalse(NumberUtil.isBeside(Long.MIN_VALUE, Long.MAX_VALUE));
+		assertFalse(NumberUtil.isBeside(Long.MAX_VALUE, Long.MIN_VALUE));
+		assertFalse(NumberUtil.isBeside(Long.MAX_VALUE, Long.MAX_VALUE));
+		assertTrue(NumberUtil.isBeside(Long.MIN_VALUE, Long.MIN_VALUE + 1));
+		assertTrue(NumberUtil.isBeside(Long.MAX_VALUE, Long.MAX_VALUE - 1));
+	}
 }
