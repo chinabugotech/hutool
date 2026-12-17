@@ -61,7 +61,11 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 
 	@Override
 	public boolean remove(Object key, Object value) {
-		return super.remove(key, value) && null != this.inverse && this.inverse.remove(value, key);
+		final boolean removed = super.remove(key, value);
+		if (removed) {
+			resetInverseMap();
+		}
+		return removed;
 	}
 
 	@Override
