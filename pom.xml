@@ -46,7 +46,6 @@
 		<module>hutool-poi</module>
 		<module>hutool-socket</module>
 		<module>hutool-swing</module>
-		<module>hutool-ai</module>
 		<!-- 性能测试，此模块不发布 -->
 		<module>hutool-jmh</module>
 	</modules>
