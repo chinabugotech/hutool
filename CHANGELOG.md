@@ -47,6 +47,7 @@
 * 【core   】      修复`PartitionIter`耗尽时返回空分组的问题（pr#4435@Github）
 * 【core   】      防止`FilterIter`跳过尾部元素后误删被过滤的元素（pr#4436@Github）
 * 【core   】      修复`NumberUtil.isBeside`将整数最小值和最大值判为相邻的问题（pr#4437@Github）
+* 【core   】      修复`TableMap.computeIfPresent`返回更新前的值的问题（pr#4438@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
