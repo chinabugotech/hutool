@@ -217,7 +217,7 @@ public class Base32Codec implements Encoder<byte[], String>, Decoder<CharSequenc
 					bytes[offset] |= digit << (8 - index);
 				}
 			}
-			return bytes;
+			return offset == bytes.length ? bytes : Arrays.copyOf(bytes, offset);
 		}
 	}
 }

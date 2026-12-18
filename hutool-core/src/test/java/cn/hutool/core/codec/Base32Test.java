@@ -66,6 +66,14 @@ public class Base32Test {
 	}
 
 	@Test
+	public void decodeSkipsSeparatorsWithoutAddingBytesTest(){
+		assertEquals("f", Base32.decodeStr("MY======\r\n"));
+		assertEquals("foo", Base32.decodeStr("MZ XW 6"));
+		assertEquals("foo", Base32.decodeStrHex("CP\r\nNMU==="));
+		assertArrayEquals(new byte[0], Base32.decode(" \t\n"));
+	}
+
+	@Test
 	public void decodeSingleCharTest(){
 		// 单字符输入的输出缓冲区长度为 0（5bit 不足以组成一个字节），解码不应越界，应返回空数组
 		assertArrayEquals(new byte[0], Base32.decode("M"));
