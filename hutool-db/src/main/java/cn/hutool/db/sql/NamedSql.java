@@ -107,10 +107,8 @@ public class NamedSql {
 			}
 		}
 
-		// 收尾，如果SQL末尾存在变量，处理之
-		if (false == name.isEmpty()) {
-			replaceVar(nameStartChar, name, sqlBuilder, paramMap);
-		}
+		// 处理末尾的变量或单独的变量开始符
+		replaceVar(nameStartChar, name, sqlBuilder, paramMap);
 
 		this.sql = sqlBuilder.toString();
 	}
