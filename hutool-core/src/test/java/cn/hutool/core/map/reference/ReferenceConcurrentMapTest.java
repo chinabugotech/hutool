@@ -5,12 +5,17 @@ import cn.hutool.core.lang.ref.SoftObj;
 import cn.hutool.core.lang.ref.WeakObj;
 import org.junit.jupiter.api.Test;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
+import java.lang.management.ThreadMXBean;
+import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -210,5 +215,121 @@ public class ReferenceConcurrentMapTest {
 
 		assertEquals("null-key-value", result);
 		assertEquals("null-key-value", map.get(null));
+	}
+
+	/**
+	 * 验证旧值引用在重算持有桶锁期间才延迟入队时，其他线程的 purgeStale 不应误删刚写入的新值（JDK 8 回归场景）。
+	 */
+	@Test
+	public void computeIfAbsentDelayedStaleEnqueueDoesNotRemoveRecomputedValueTest() throws Exception {
+		final ConcurrentMap<Ref<String>, Ref<Object>> raw = new ConcurrentHashMap<>();
+		final WeakKeyValueConcurrentMap<String, Object> map = new WeakKeyValueConcurrentMap<>(raw);
+		map.put("key", "old");
+		final Reference<?> stale = (Reference<?>) raw.values().iterator().next();
+		stale.clear();
+
+		final AtomicInteger calls = new AtomicInteger();
+		final FutureTask<Object> other = new FutureTask<>(() -> map.computeIfAbsent("key", k -> {
+			calls.incrementAndGet();
+			return "second";
+		}));
+		final Thread cleaner = new Thread(other, "stale-value-cleaner");
+		cleaner.setDaemon(true);
+
+		final Object first = map.computeIfAbsent("key", k -> {
+			calls.incrementAndGet();
+			// 线程 A 已在 raw.compute 中持有桶锁，此时旧引用才入队
+			assertTrue(stale.enqueue());
+			cleaner.start();
+			awaitBlockedByCurrentThread(cleaner);
+			return "first";
+		});
+
+		final Object second = other.get(5, TimeUnit.SECONDS);
+		assertAll(
+			() -> assertEquals(1, calls.get()),
+			() -> assertEquals("first", first),
+			() -> assertSame(first, second),
+			() -> assertSame(first, map.get("key"))
+		);
+	}
+
+	/**
+	 * 验证旧值引用延迟入队时，若重算结果为 null（NullRef.NULL），purgeStale 同样不应误删该负缓存项。
+	 */
+	@Test
+	public void computeIfAbsentDelayedStaleEnqueueDoesNotRemoveNullValueTest() throws Exception {
+		final ConcurrentMap<Ref<String>, Ref<Object>> raw = new ConcurrentHashMap<>();
+		final WeakKeyValueConcurrentMap<String, Object> map = new WeakKeyValueConcurrentMap<>(raw);
+		map.put("key", "old");
+		final Reference<?> stale = (Reference<?>) raw.values().iterator().next();
+		stale.clear();
+
+		final AtomicInteger calls = new AtomicInteger();
+		final FutureTask<Object> other = new FutureTask<>(() -> map.computeIfAbsent("key", k -> {
+			calls.incrementAndGet();
+			return "should-not-compute";
+		}));
+		final Thread cleaner = new Thread(other, "stale-null-value-cleaner");
+		cleaner.setDaemon(true);
+
+		final Object first = map.computeIfAbsent("key", k -> {
+			calls.incrementAndGet();
+			assertTrue(stale.enqueue());
+			cleaner.start();
+			awaitBlockedByCurrentThread(cleaner);
+			return null;
+		});
+
+		final Object second = other.get(5, TimeUnit.SECONDS);
+		assertAll(
+			() -> assertEquals(1, calls.get()),
+			() -> assertNull(first),
+			() -> assertNull(second),
+			() -> assertTrue(map.containsKey("key"))
+		);
+	}
+
+	/**
+	 * 验证正常入队的失效 value 仍会被 purgeStale 清除并触发 purgeListener，同时不影响其他存活条目。
+	 */
+	@Test
+	public void purgeStaleRemovesEnqueuedValueAndNotifiesListenerTest() {
+		final ConcurrentMap<Ref<String>, Ref<Object>> raw = new ConcurrentHashMap<>();
+		final WeakKeyValueConcurrentMap<String, Object> map = new WeakKeyValueConcurrentMap<>(raw);
+		final AtomicReference<Ref<?>> purgedValue = new AtomicReference<>();
+		final AtomicInteger purgeCount = new AtomicInteger();
+		map.setPurgeListener((k, v) -> {
+			purgeCount.incrementAndGet();
+			purgedValue.set(v);
+		});
+
+		map.put("stale-key", "old");
+		final Reference<?> stale = (Reference<?>) raw.values().iterator().next();
+		map.put("live-key", "live");
+
+		stale.clear();
+		assertTrue(stale.enqueue());
+
+		assertEquals(1, map.size());
+		assertNull(map.get("stale-key"));
+		assertEquals("live", map.get("live-key"));
+		assertEquals(1, purgeCount.get());
+		assertSame(stale, purgedValue.get());
+	}
+
+	private static void awaitBlockedByCurrentThread(final Thread thread) {
+		final ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+		final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+		while (System.nanoTime() < deadline) {
+			final ThreadInfo info = threads.getThreadInfo(thread.getId());
+			if (null != info
+				&& info.getThreadState() == Thread.State.BLOCKED
+				&& info.getLockOwnerId() == Thread.currentThread().getId()) {
+				return;
+			}
+			Thread.yield();
+		}
+		fail("未形成等待桶锁的并发时序");
 	}
 }

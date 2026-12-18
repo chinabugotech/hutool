@@ -18,7 +18,6 @@ package cn.hutool.core.map.reference;
 
 import cn.hutool.core.lang.mutable.MutableObj;
 import cn.hutool.core.lang.ref.Ref;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReferenceUtil;
 
 import java.io.Serializable;
@@ -365,8 +364,14 @@ public abstract class ReferenceConcurrentMap<K, V> implements ConcurrentMap<K, V
 		}
 
 		// 清除无效value对应的键值对
+		// 按引用身份匹配并条件删除，避免 JDK 8 下 entrySet().removeIf 无条件按 key 删除导致误删刚重算的新值
 		while ((value = (Ref<? extends V>) this.lastValueQueue.poll()) != null) {
-			MapUtil.removeByValue(this.raw, (Ref<V>) value);
+			final Ref<? extends V> stale = value;
+			this.raw.forEach((k, v) -> {
+				if (v == stale) {
+					this.raw.remove(k, v);
+				}
+			});
 			if (null != purgeListener) {
 				purgeListener.accept(null, value);
 			}
