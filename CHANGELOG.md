@@ -2,7 +2,7 @@
 # 🚀Changelog
 
 -------------------------------------------------------------------------------------------------------------
-# 5.8.49(2026-12-17)
+# 5.8.49(2026-12-18)
 ### 🐣新特性
 * 【core   】      `URLUtil.getJarFile`增加可选使用缓存的版本（pr#4340@Github）
 * 【core   】      `Base85`decode时增加越界检查（pr#4342@Github）
@@ -49,6 +49,7 @@
 * 【core   】      修复`NumberUtil.isBeside`将整数最小值和最大值判为相邻的问题（pr#4437@Github）
 * 【core   】      修复`TableMap.computeIfPresent`返回更新前的值的问题（pr#4438@Github）
 * 【core   】      修复`BiMap`条件删除成功却返回 false 的问题（pr#4439@Github）
+* 【core   】      修复`ReferenceConcurrentMap`correctly remove matching reference map entries（pr#4445@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
