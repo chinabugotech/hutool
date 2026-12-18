@@ -903,12 +903,13 @@ public class DateUtil extends CalendarUtil {
 				throw new DateException("Invalid format: [{}]", iso8601String);
 			}
 			if (false == StrUtil.contains(zoneOffset, ':')) {
-				// +0800转换为+08:00
+				// +0800转换为+08:00，+0530转换为+05:30
 				if (zoneOffset.length() < 2) {
 					throw new DateException("Invalid format: [{}]", iso8601String);
 				}
 				final String pre = StrUtil.subBefore(iso8601String, '+', true);
-				iso8601String = pre + "+" + zoneOffset.substring(0, 2) + ":" + "00";
+				final String minutes = zoneOffset.length() >= 4 ? zoneOffset.substring(2, 4) : "00";
+				iso8601String = pre + "+" + zoneOffset.substring(0, 2) + ":" + minutes;
 			}
 
 			if (StrUtil.contains(iso8601String, CharUtil.DOT)) {
