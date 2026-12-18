@@ -198,7 +198,7 @@ public abstract class ReferenceConcurrentMap<K, V> implements ConcurrentMap<K, V
 	@Override
 	public boolean remove(final Object key, final Object value) {
 		this.purgeStale();
-		return this.raw.remove(wrapKey((K) key, null), value);
+		return this.raw.remove(wrapKey((K) key, null), wrapValue(value));
 	}
 
 	@SuppressWarnings("StatementWithEmptyBody")

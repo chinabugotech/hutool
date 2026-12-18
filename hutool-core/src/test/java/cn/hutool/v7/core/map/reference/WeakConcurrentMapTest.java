@@ -58,4 +58,25 @@ public class WeakConcurrentMapTest {
 		final String value = map.computeIfAbsent("key1", key -> new String("value1"));
 		assertNotNull(value);
 	}
+
+	@Test
+	public void removeByKeyAndValueTest(){
+		final WeakKeyConcurrentMap<String, String> weakKeyMap = new WeakKeyConcurrentMap<>();
+		weakKeyMap.put("key", "value");
+		assertFalse(weakKeyMap.remove("key", "other"));
+		assertEquals("value", weakKeyMap.get("key"));
+		assertTrue(weakKeyMap.remove("key", "value"));
+		assertTrue(weakKeyMap.isEmpty());
+
+		final WeakConcurrentMap<String, String> weakKeyValueMap = new WeakConcurrentMap<>();
+		weakKeyValueMap.put("key", "value");
+		assertFalse(weakKeyValueMap.remove("key", "other"));
+		assertEquals("value", weakKeyValueMap.get("key"));
+		assertTrue(weakKeyValueMap.remove("key", "value"));
+		assertTrue(weakKeyValueMap.isEmpty());
+
+		weakKeyValueMap.put("null", null);
+		assertTrue(weakKeyValueMap.remove("null", null));
+		assertTrue(weakKeyValueMap.isEmpty());
+	}
 }
