@@ -1,6 +1,7 @@
 package cn.hutool.core.map;
 
 import cn.hutool.core.map.reference.WeakKeyValueConcurrentMap;
+import cn.hutool.core.map.reference.WeakKeyConcurrentMap;
 import cn.hutool.core.thread.ConcurrencyTester;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -8,6 +9,7 @@ import cn.hutool.core.util.RandomUtil;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WeakConcurrentMapTest {
@@ -51,5 +53,26 @@ public class WeakConcurrentMapTest {
 		assertTrue(tester.getInterval() > 0);
 		String value = ObjectUtil.defaultIfNull(cache.get("aaa0"), cache.get("aaa1"));
 		assertEquals("aaaValue", value);
+	}
+
+	@Test
+	public void removeByKeyAndValueTest(){
+		final WeakKeyConcurrentMap<String, String> weakKeyMap = new WeakKeyConcurrentMap<>();
+		weakKeyMap.put("key", "value");
+		assertFalse(weakKeyMap.remove("key", "other"));
+		assertEquals("value", weakKeyMap.get("key"));
+		assertTrue(weakKeyMap.remove("key", "value"));
+		assertTrue(weakKeyMap.isEmpty());
+
+		final WeakKeyValueConcurrentMap<String, String> weakKeyValueMap = new WeakKeyValueConcurrentMap<>();
+		weakKeyValueMap.put("key", "value");
+		assertFalse(weakKeyValueMap.remove("key", "other"));
+		assertEquals("value", weakKeyValueMap.get("key"));
+		assertTrue(weakKeyValueMap.remove("key", "value"));
+		assertTrue(weakKeyValueMap.isEmpty());
+
+		weakKeyValueMap.put("null", null);
+		assertTrue(weakKeyValueMap.remove("null", null));
+		assertTrue(weakKeyValueMap.isEmpty());
 	}
 }
