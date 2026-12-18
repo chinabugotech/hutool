@@ -117,7 +117,9 @@ public class WeightListRandom<E> implements Serializable {
 		return randomPool.isEmpty();
 	}
 
-	private static class EWeight<E> {
+	private static class EWeight<E> implements Serializable {
+		private static final long serialVersionUID = 1L;
+
 		final E e;
 		double sumWeight;
 

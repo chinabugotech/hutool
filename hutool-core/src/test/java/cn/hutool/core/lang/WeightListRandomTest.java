@@ -1,5 +1,6 @@
 package cn.hutool.core.lang;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -7,9 +8,23 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WeightListRandomTest {
+
+	@Test
+	public void serializeAndRestoreWeightedEntriesTest() {
+		final WeightListRandom<String> pool = new WeightListRandom<>();
+		pool.add("first", 2.0);
+		pool.add("second", 5.0);
+
+		final WeightListRandom<String> restored = ObjectUtil.cloneByStream(pool);
+		assertTrue(restored.remove("second"));
+		assertEquals("first", restored.next());
+		assertTrue(restored.remove("first"));
+		assertTrue(restored.isEmpty());
+	}
 
 	@Test
 	@Disabled
