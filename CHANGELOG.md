@@ -50,6 +50,7 @@
 * 【core   】      修复`TableMap.computeIfPresent`返回更新前的值的问题（pr#4438@Github）
 * 【core   】      修复`BiMap`条件删除成功却返回 false 的问题（pr#4439@Github）
 * 【core   】      修复`ReferenceConcurrentMap`correctly remove matching reference map entries（pr#4445@Github）
+* 【core   】      修复`ComparatorChain`替换比较器时重置原有排序方向的问题（pr#4442@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
