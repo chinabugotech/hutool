@@ -49,4 +49,14 @@ public class PunyCodeTest {
 		final String decode = PunyCode.decodeDomain(strPunyCode);
 		assertEquals(domain, decode);
 	}
+
+	@Test
+	public void supplementaryCodePointsTest() {
+		assertEquals("j50i", PunyCode.encode("𠀀"));
+		assertEquals("𠀀", PunyCode.decode("j50i"));
+
+		final String label = "a𠀀中𠀀b";
+		assertEquals("ab-qy2cz991oba", PunyCode.encode(label));
+		assertEquals(label, PunyCode.decode("ab-qy2cz991oba"));
+	}
 }
