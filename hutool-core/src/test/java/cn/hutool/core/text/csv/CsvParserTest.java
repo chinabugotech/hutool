@@ -4,10 +4,36 @@ import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.StrUtil;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.StringReader;
 
 public class CsvParserTest {
+
+	@ParameterizedTest
+	@ValueSource(strings = {"\n", "\r", "\r\n"})
+	public void skipEmptyRowsPreservesQuotedEmptyFields(String lineEnd) {
+		final CsvData data = new CsvReader().readFromStr(
+				"Alice" + lineEnd + "\"\"" + lineEnd + lineEnd + "\"\"");
+
+		assertEquals(3, data.getRowCount());
+		assertEquals("Alice", data.getRow(0).get(0));
+		assertEquals("", data.getRow(1).get(0));
+		assertEquals(1, data.getRow(1).getOriginalLineNumber());
+		assertEquals("", data.getRow(2).get(0));
+		assertEquals(3, data.getRow(2).getOriginalLineNumber());
+	}
+
+	@Test
+	public void skipEmptyRowsPreservesQuotedFieldsAfterTrimming() {
+		final CsvReadConfig config = CsvReadConfig.defaultConfig().setTextDelimiter('\'').setTrimField(true);
+		final CsvData data = new CsvReader(config).readFromStr("   \n'   '\n");
+
+		assertEquals(1, data.getRowCount());
+		assertEquals("", data.getRow(0).get(0));
+		assertEquals(1, data.getRow(0).getOriginalLineNumber());
+	}
 
 	@Test
 	public void parseTest1() {

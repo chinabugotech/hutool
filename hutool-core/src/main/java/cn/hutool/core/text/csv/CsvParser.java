@@ -50,6 +50,10 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 	 */
 	private boolean inQuotes;
 	/**
+	 * 当前行是否包含闭合的引号字段
+	 */
+	private boolean hasQuotedField;
+	/**
 	 * 当前读取字段
 	 */
 	private final StringBuilder currentField = new StringBuilder(512);
@@ -138,9 +142,8 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 				break;
 			}
 
-			// 跳过空行
-			if (config.skipEmptyRows && fieldCount == 1 && currentFields.get(0).isEmpty()) {
-				// [""]表示空行
+			// 带引号的空字段属于有效记录
+			if (config.skipEmptyRows && !hasQuotedField && fieldCount == 1 && currentFields.get(0).isEmpty()) {
 				continue;
 			}
 
@@ -213,6 +216,7 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 
 		final List<String> currentFields = new ArrayList<>(maxFieldCount > 0 ? maxFieldCount : DEFAULT_ROW_CAPACITY);
 
+		this.hasQuotedField = false;
 		final StringBuilder currentField = this.currentField;
 		int preChar = this.preChar;//前一个特殊分界字符
 		boolean inComment = false;
@@ -266,6 +270,7 @@ public final class CsvParser extends ComputeIter<CsvRow> implements Closeable, S
 					if(next != config.textDelimiter){
 						// 包装结束
 						inQuotes = false;
+						hasQuotedField = true;
 						tokener.back();
 					}
 					// https://datatracker.ietf.org/doc/html/rfc4180#section-2 跳过转义符，只保留被转义的包装符
