@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.util.List;
 import java.util.Map;
 
@@ -238,5 +240,64 @@ public class CsvReaderTest {
 		assertNull(row.get(-100));
 		// Positive out-of-bounds already works
 		assertNull(row.get(10));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"\r", "\n", "\r\n"})
+	public void skipEmptyRowsShouldKeepSingleQuotedEmptyField(String lineEnd) {
+		final String csv = "name" + lineEnd
+				+ "Alice" + lineEnd
+				+ "\"\"" + lineEnd
+				+ lineEnd
+				+ "Bob" + lineEnd;
+		final CsvReadConfig config = CsvReadConfig.defaultConfig().setContainsHeader(true);
+		final CsvData data = CsvUtil.getReader(config).read(new StringReader(csv));
+
+		assertEquals(3, data.getRowCount());
+		assertEquals(1, data.getRow(0).getOriginalLineNumber());
+		assertEquals("Alice", data.getRow(0).get(0));
+		assertEquals(2, data.getRow(1).getOriginalLineNumber());
+		assertEquals("", data.getRow(1).get(0));
+		assertEquals(4, data.getRow(2).getOriginalLineNumber());
+		assertEquals("Bob", data.getRow(2).get(0));
+	}
+
+	@Test
+	public void skipEmptyRowsShouldKeepQuotedEmptyFieldAtEofAndCustomDelimiter() {
+		final CsvData eofData = CsvUtil.getReader(CsvReadConfig.defaultConfig().setContainsHeader(true))
+				.read(new StringReader("name\n\"\""));
+		assertEquals(1, eofData.getRowCount());
+		assertEquals(1, eofData.getRow(0).getOriginalLineNumber());
+		assertEquals("", eofData.getRow(0).get(0));
+
+		final CsvReadConfig customConfig = CsvReadConfig.defaultConfig()
+				.setContainsHeader(true)
+				.setTextDelimiter('\'');
+		final CsvData customData = CsvUtil.getReader(customConfig)
+				.read(new StringReader("name\n''\n\nBob\n"));
+		assertEquals(2, customData.getRowCount());
+		assertEquals(1, customData.getRow(0).getOriginalLineNumber());
+		assertEquals("", customData.getRow(0).get(0));
+		assertEquals(3, customData.getRow(1).getOriginalLineNumber());
+		assertEquals("Bob", customData.getRow(1).get(0));
+	}
+
+	@Test
+	public void writerAlwaysDelimitTextRoundTripWithSingleEmptyField() {
+		final StringWriter out = new StringWriter();
+		final CsvWriteConfig writeConfig = CsvWriteConfig.defaultConfig().setAlwaysDelimitText(true);
+		final CsvWriter writer = CsvUtil.getWriter(out, writeConfig);
+		writer.writeLine("name");
+		writer.writeLine("Alice");
+		writer.writeLine("");
+		writer.writeLine("Bob");
+		writer.flush();
+
+		final CsvReadConfig readConfig = CsvReadConfig.defaultConfig().setContainsHeader(true);
+		final CsvData data = CsvUtil.getReader(readConfig).read(new StringReader(out.toString()));
+		assertEquals(3, data.getRowCount());
+		assertEquals("Alice", data.getRow(0).get(0));
+		assertEquals("", data.getRow(1).get(0));
+		assertEquals("Bob", data.getRow(2).get(0));
 	}
 }
