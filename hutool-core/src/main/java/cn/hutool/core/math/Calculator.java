@@ -16,7 +16,6 @@ import java.util.Stack;
  * @since 5.4.3
  */
 public class Calculator {
-	private final Stack<String> postfixStack = new Stack<>();// 后缀式栈
 	private final int[] operatPriority = new int[]{0, 3, 2, 1, -1, 1, 0, 2};// 运用运算符ASCII码-40做索引的运算符优先级
 
 	/**
@@ -36,7 +35,7 @@ public class Calculator {
 	 * @return 计算结果
 	 */
 	public double calculate(String expression) {
-		prepare(transform(expression));
+		final Stack<String> postfixStack = prepare(transform(expression));
 
 		final Stack<String> resultStack = new Stack<>();
 		Collections.reverse(postfixStack);// 将后缀式栈反转
@@ -68,8 +67,10 @@ public class Calculator {
 	 * 数据准备阶段将表达式转换成为后缀式栈
 	 *
 	 * @param expression 表达式
+	 * @return 后缀式栈
 	 */
-	private void prepare(String expression) {
+	private Stack<String> prepare(String expression) {
+		final Stack<String> postfixStack = new Stack<>();
 		final Stack<Character> opStack = new Stack<>();
 		opStack.push(',');// 运算符放入栈底元素逗号，此符号优先级最低
 		final char[] arr = expression.toCharArray();
@@ -109,6 +110,7 @@ public class Calculator {
 		while (opStack.peek() != ',') {
 			postfixStack.push(String.valueOf(opStack.pop()));// 将操作符栈中的剩余的元素添加到后缀式栈中
 		}
+		return postfixStack;
 	}
 
 	/**

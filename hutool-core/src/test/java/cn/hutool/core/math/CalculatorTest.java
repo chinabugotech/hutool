@@ -3,8 +3,18 @@ package cn.hutool.core.math;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CalculatorTest {
+
+	@Test
+	public void calculateAfterDivisionByZeroTest() {
+		final Calculator calculator = new Calculator();
+
+		assertThrows(ArithmeticException.class, () -> calculator.calculate("1 + 2 / 0 + 3"));
+		assertEquals(9.0, calculator.calculate("4 + 5"), 0);
+		assertEquals(18.0, calculator.calculate("3 * 6"), 0);
+	}
 
 	@Test
 	public void conversationTest(){
