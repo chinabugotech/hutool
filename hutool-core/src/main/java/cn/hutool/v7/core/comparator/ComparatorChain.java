@@ -203,7 +203,11 @@ public class ComparatorChain<E> implements Chain<Comparator<E>, ComparatorChain<
 	 * @throws IndexOutOfBoundsException if index &lt; 0 or index &gt;= size()
 	 */
 	public ComparatorChain<E> setComparator(final int index, final Comparator<E> comparator) throws IndexOutOfBoundsException {
-		return setComparator(index, comparator, false);
+		// return setComparator(index, comparator, false);
+		// pr#4442 不重置原有排序方式，仅替换比较器
+		checkLocked();
+		chain.set(index, comparator);
+		return this;
 	}
 
 	/**
