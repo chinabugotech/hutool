@@ -19,12 +19,16 @@ package cn.hutool.v7.core.lang.selector;
 import cn.hutool.v7.core.date.DateUtil;
 import cn.hutool.v7.core.date.StopWatch;
 import cn.hutool.v7.core.lang.Console;
+import cn.hutool.v7.core.util.ObjUtil;
 import cn.hutool.v7.core.util.RandomUtil;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WeightListRandomSelectorTest {
 
@@ -89,5 +93,18 @@ public class WeightListRandomSelectorTest {
 		stopWatch.stop();
 
 		//Console.log(stopWatch.prettyPrint());
+	}
+
+	@Test
+	public void serializeAndRestoreWeightedEntriesTest() {
+		final WeightListRandomSelector<String> pool = new WeightListRandomSelector<>();
+		pool.add("first", 2);
+		pool.add("second", 5);
+
+		final WeightListRandomSelector<String> restored = ObjUtil.cloneByStream(pool);
+		assertTrue(restored.remove("second"));
+		assertEquals("first", restored.select());
+		assertTrue(restored.remove("first"));
+		assertTrue(restored.isEmpty());
 	}
 }

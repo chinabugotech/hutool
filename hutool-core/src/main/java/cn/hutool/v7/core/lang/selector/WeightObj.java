@@ -16,6 +16,7 @@
 
 package cn.hutool.v7.core.lang.selector;
 
+import java.io.Serial;
 import java.util.Objects;
 
 /**
@@ -25,7 +26,10 @@ import java.util.Objects;
  *
  * @param <T> 对象类型
  */
-public class WeightObj<T> {
+public class WeightObj<T> implements java.io.Serializable {
+	@Serial
+	private static final long serialVersionUID = 1L;
+
 	/** 对象 */
 	protected T obj;
 	/** 权重 */
