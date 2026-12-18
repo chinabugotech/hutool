@@ -8,6 +8,7 @@ import cn.hutool.core.convert.Converter;
 import cn.hutool.core.convert.ConverterRegistry;
 import cn.hutool.core.convert.impl.ArrayConverter;
 import cn.hutool.core.convert.impl.BeanConverter;
+import cn.hutool.core.lang.ParameterizedTypeImpl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -114,7 +115,13 @@ public class JSONConverter implements Converter<JSON> {
 		}
 
 		if(value instanceof JSON){
-			final JSONDeserializer<?> deserializer = GlobalSerializeMapping.getDeserializer(targetType);
+			JSONDeserializer<?> deserializer = null;
+			if (targetType instanceof ParameterizedTypeImpl) {
+				deserializer = GlobalSerializeMapping.getDeserializer(((ParameterizedTypeImpl) targetType).getDeclaredType());
+			}
+			if (null == deserializer) {
+				deserializer = GlobalSerializeMapping.getDeserializer(targetType);
+			}
 			if(null != deserializer) {
 				//noinspection unchecked
 				return (T) deserializer.deserialize((JSON) value);

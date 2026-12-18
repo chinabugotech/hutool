@@ -28,7 +28,7 @@ public class EntryConverter extends AbstractConverter<Map.Entry<?, ?>> {
 	 * @param entryType Map类型
 	 */
 	public EntryConverter(Type entryType) {
-		this(entryType, TypeUtil.getTypeArgument(entryType, 0), TypeUtil.getTypeArgument(entryType, 1));
+		this(entryType, ConverterRegistry.getConversionTypeArgument(entryType, 0), ConverterRegistry.getConversionTypeArgument(entryType, 1));
 	}
 
 	/**
