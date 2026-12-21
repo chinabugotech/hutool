@@ -16,6 +16,7 @@
 
 package cn.hutool.v7.db;
 
+import cn.hutool.v7.core.collection.ListUtil;
 import cn.hutool.v7.core.lang.Console;
 import cn.hutool.v7.core.map.MapUtil;
 import cn.hutool.v7.db.sql.NamedSql;
@@ -173,5 +174,18 @@ public class NamedSqlTest {
 		final HashMap<String, Object> paramMap = MapUtil.of("number", new int[]{1, 2, 3});
 		final NamedSql namedSql = new NamedSql("select case when  1 in (1) and 2 = any(:number) then 1 else 0 end", paramMap);
 		Console.log(namedSql.getSql());
+	}
+
+	@Test
+	public void parseInWithoutSpaceTest() {
+		final Map<String, Object> paramMap = MapUtil.of("ids", new int[]{1, 2, 3});
+
+		final NamedSql in = new NamedSql("select * from user where id IN(:ids)", paramMap);
+		assertEquals("select * from user where id IN(?,?,?)", in.getSql());
+		assertEquals(ListUtil.of(1,2,3), in.getParams());
+
+		final NamedSql notIn = new NamedSql("select * from user where id not in(:ids)", paramMap);
+		assertEquals("select * from user where id not in(?,?,?)", notIn.getSql());
+		assertEquals(ListUtil.of(1,2,3), notIn.getParams());
 	}
 }
