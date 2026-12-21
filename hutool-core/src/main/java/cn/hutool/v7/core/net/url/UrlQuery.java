@@ -397,7 +397,7 @@ public class UrlQuery {
 	 *     1、key和value都不为null，类似于 "a=1"或者"=1"，直接put
 	 *     2、key不为null，value为null，类似于 "a="，值传""
 	 *     3、key为null，value不为null，类似于 "1"
-	 *     4、key和value都为null，忽略之，比如&&
+	 *     4、key为null且value为空，忽略空片段，比如&&
 	 * </pre>
 	 *
 	 * @param key     key，为null则value作为key
@@ -409,7 +409,7 @@ public class UrlQuery {
 		if (null != key) {
 			final String actualKey = UrlDecoder.decode(key, charset, isFormUrlEncoded);
 			this.query.put(actualKey, StrUtil.toStringOrEmpty(UrlDecoder.decode(value, charset, isFormUrlEncoded)));
-		} else if (null != value) {
+		} else if (StrUtil.isNotEmpty(value)) {
 			// name为空，value作为name，value赋值null
 			this.query.put(UrlDecoder.decode(value, charset, isFormUrlEncoded), null);
 		}

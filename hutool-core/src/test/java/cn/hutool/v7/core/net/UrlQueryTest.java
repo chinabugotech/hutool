@@ -30,6 +30,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class UrlQueryTest {
 
 	@Test
@@ -37,8 +39,8 @@ public class UrlQueryTest {
 		final String queryStr = "a=1&b=111==";
 		final UrlQuery q = UrlQuery.of();
 		final UrlQuery parse = q.parse(queryStr, Charset.defaultCharset());
-		Assertions.assertEquals("111==", parse.get("b"));
-		Assertions.assertEquals("a=1&b=111==", parse.toString());
+		assertEquals("111==", parse.get("b"));
+		assertEquals("a=1&b=111==", parse.toString());
 	}
 
 	@Test
@@ -47,7 +49,7 @@ public class UrlQueryTest {
 		final String url = "https://img-cloud.voc.com.cn/140/2020/09/03/c3d41b93e0d32138574af8e8b50928b376ca5ba61599127028157.png?imageMogr2/auto-orient/thumbnail/500&pid=259848";
 		final UrlBuilder urlBuilder = UrlBuilder.ofHttpWithoutEncode(url);
 		final String queryStr = urlBuilder.getQueryStr();
-		Assertions.assertEquals("imageMogr2/auto-orient/thumbnail/500&pid=259848", queryStr);
+		assertEquals("imageMogr2/auto-orient/thumbnail/500&pid=259848", queryStr);
 	}
 
 	@Test
@@ -55,7 +57,7 @@ public class UrlQueryTest {
 		final String requestUrl = "http://192.168.1.1:8080/pc?=d52i5837i4ed=o39-ap9e19s5--=72e54*ll0lodl-f338868d2";
 		final UrlQuery q = UrlQuery.of();
 		final UrlQuery parse = q.parse(requestUrl, Charset.defaultCharset());
-		Assertions.assertEquals("=d52i5837i4ed=o39-ap9e19s5--=72e54*ll0lodl-f338868d2", parse.toString());
+		assertEquals("=d52i5837i4ed=o39-ap9e19s5--=72e54*ll0lodl-f338868d2", parse.toString());
 	}
 
 	@Test
@@ -71,7 +73,7 @@ public class UrlQueryTest {
 		// https://github.com/chinabugotech/hutool/issues/1989
 		final String queryStr = "imageMogr2/thumbnail/x800/format/jpg";
 		final UrlQuery query = UrlQuery.of(queryStr, CharsetUtil.UTF_8);
-		Assertions.assertEquals(queryStr, query.toString());
+		assertEquals(queryStr, query.toString());
 	}
 
 	@Test
@@ -80,13 +82,13 @@ public class UrlQueryTest {
 		map.put("username", "SSM");
 		map.put("password", "123456");
 		String query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("username=SSM&password=123456", query);
+		assertEquals("username=SSM&password=123456", query);
 
 		map = new TreeMap<>();
 		map.put("username", "SSM");
 		map.put("password", "123456");
 		query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("password=123456&username=SSM", query);
+		assertEquals("password=123456&username=SSM", query);
 	}
 
 	@Test
@@ -95,19 +97,19 @@ public class UrlQueryTest {
 		map.put(null, "SSM");
 		map.put("password", "123456");
 		String query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("password=123456", query);
+		assertEquals("password=123456", query);
 
 		map = new TreeMap<>();
 		map.put("username", "SSM");
 		map.put("password", "");
 		query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("password=&username=SSM", query);
+		assertEquals("password=&username=SSM", query);
 
 		map = new TreeMap<>();
 		map.put("username", "SSM");
 		map.put("password", null);
 		query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("password&username=SSM", query);
+		assertEquals("password&username=SSM", query);
 	}
 
 	@Test
@@ -116,20 +118,20 @@ public class UrlQueryTest {
 		map.put("key1&", "SSM");
 		map.put("key2", "123456&");
 		String query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("key1%26=SSM&key2=123456%26", query);
+		assertEquals("key1%26=SSM&key2=123456%26", query);
 
 		map = new TreeMap<>();
 		map.put("username=", "SSM");
 		map.put("password", "=");
 		query = UrlUtil.buildQuery(map, StandardCharsets.UTF_8);
-		Assertions.assertEquals("password==&username%3D=SSM", query);
+		assertEquals("password==&username%3D=SSM", query);
 	}
 
 	@Test
 	public void plusTest() {
 		// 根据RFC3986，在URL中，+是安全字符，即此符号不转义
 		final String a = UrlQuery.of(MapUtil.of("a+b", "1+2")).build(CharsetUtil.UTF_8);
-		Assertions.assertEquals("a+b=1+2", a);
+		assertEquals("a+b=1+2", a);
 	}
 
 	@Test
@@ -137,28 +139,28 @@ public class UrlQueryTest {
 		// 根据RFC3986，在URL中，+是安全字符，即此符号不转义
 		final String a = UrlQuery.of("a+b=1+2", CharsetUtil.UTF_8)
 			.build(CharsetUtil.UTF_8);
-		Assertions.assertEquals("a+b=1+2", a);
+		assertEquals("a+b=1+2", a);
 	}
 
 	@Test
 	public void spaceTest() {
 		// 根据RFC3986，在URL中，空格编码为"%20"
 		final String a = UrlQuery.of(MapUtil.of("a ", " ")).build(CharsetUtil.UTF_8);
-		Assertions.assertEquals("a%20=%20", a);
+		assertEquals("a%20=%20", a);
 	}
 
 	@Test
 	public void parsePercentTest() {
 		final String queryStr = "a%2B=ccc";
 		final UrlQuery query = UrlQuery.of(queryStr, null);
-		Assertions.assertEquals(queryStr, query.toString());
+		assertEquals(queryStr, query.toString());
 	}
 
 	@Test
 	public void parsePercentTest2() {
 		final String queryStr = "signature=%2Br1ekUCGjXiu50Y%2Bk0MO4ovulK8%3D";
 		final UrlQuery query = UrlQuery.of(queryStr, null);
-		Assertions.assertEquals(queryStr, query.toString());
+		assertEquals(queryStr, query.toString());
 	}
 
 	@Test
@@ -168,7 +170,14 @@ public class UrlQueryTest {
 		query.add(":/?#[]@!$&'()*+,;= ", ":/?#[]@!$&'()*+,;= ");
 
 		final String string = query.build(CharsetUtil.UTF_8);
-		Assertions.assertEquals("%3A%2F%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2B%2C%3B%3D%20=" +
+		assertEquals("%3A%2F%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2B%2C%3B%3D%20=" +
 			"%3A%2F%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2B%2C%3B%3D%20", string);
+	}
+
+	@Test
+	public void skipEmptyQuerySegmentsTest() {
+		final UrlQuery query = UrlQuery.of("&a=1&&flag&b=&=value&", CharsetUtil.UTF_8);
+		assertEquals(4, query.getQueryMap().size());
+		assertEquals("a=1&flag&b=&=value", query.toString());
 	}
 }
