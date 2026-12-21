@@ -89,6 +89,19 @@ public class NamedSqlTest {
 	}
 
 	@Test
+	public void parseInWithoutSpaceTest() {
+		final Map<String, Object> paramMap = MapUtil.of("ids", new int[]{1, 2, 3});
+
+		final NamedSql in = new NamedSql("select * from user where id IN(:ids)", paramMap);
+		assertEquals("select * from user where id IN(?,?,?)", in.getSql());
+		assertArrayEquals(new Object[]{1, 2, 3}, in.getParams());
+
+		final NamedSql notIn = new NamedSql("select * from user where id not in(:ids)", paramMap);
+		assertEquals("select * from user where id not in(?,?,?)", notIn.getSql());
+		assertArrayEquals(new Object[]{1, 2, 3}, notIn.getParams());
+	}
+
+	@Test
 	public void queryTest() throws SQLException {
 		Map<String, Object> paramMap = MapUtil
 				.builder("name1", (Object)"王五")
