@@ -16,24 +16,25 @@
 
 package cn.hutool.v7.db.sql;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SqlBuilderTest {
 
 	@Test
 	public void queryNullTest() {
 		final SqlBuilder builder = SqlBuilder.of().select().from("user").where(new Condition("name", "= null"));
-		Assertions.assertEquals("SELECT * FROM user WHERE name IS NULL", builder.build());
+		assertEquals("SELECT * FROM user WHERE name IS NULL", builder.build());
 
 		final SqlBuilder builder2 = SqlBuilder.of().select().from("user").where(new Condition("name", "is null"));
-		Assertions.assertEquals("SELECT * FROM user WHERE name IS NULL", builder2.build());
+		assertEquals("SELECT * FROM user WHERE name IS NULL", builder2.build());
 
 		final SqlBuilder builder3 = SqlBuilder.of().select().from("user").where(new Condition("name", "!= null"));
-		Assertions.assertEquals("SELECT * FROM user WHERE name IS NOT NULL", builder3.build());
+		assertEquals("SELECT * FROM user WHERE name IS NOT NULL", builder3.build());
 
 		final SqlBuilder builder4 = SqlBuilder.of().select().from("user").where(new Condition("name", "is not null"));
-		Assertions.assertEquals("SELECT * FROM user WHERE name IS NOT NULL", builder4.build());
+		assertEquals("SELECT * FROM user WHERE name IS NOT NULL", builder4.build());
 	}
 
 	@Test
@@ -45,7 +46,7 @@ public class SqlBuilderTest {
 						new Condition("username", "abc", Condition.LikeType.Contains)
 				).orderBy(new Order("id"));
 
-		Assertions.assertEquals("SELECT id,username FROM user INNER JOIN role ON user.id = role.user_id WHERE age >= ? AND username LIKE ? ORDER BY id", builder.build());
+		assertEquals("SELECT id,username FROM user INNER JOIN role ON user.id = role.user_id WHERE age >= ? AND username LIKE ? ORDER BY id", builder.build());
 	}
 
 	@Test
@@ -58,6 +59,16 @@ public class SqlBuilderTest {
 		sqlBuilder.from("user");
 		sqlBuilder.where(conditionEquals);
 		final String s1 = sqlBuilder.build();
-		Assertions.assertEquals("SELECT id FROM user WHERE user LIKE '%123%'", s1);
+		assertEquals("SELECT id FROM user WHERE user LIKE '%123%'", s1);
+	}
+
+	@Test
+	public void inWithoutWrapperTest() {
+		assertEquals("id IN (1,2,3)", SqlBuilder.of().in("id", 1, 2, 3).build());
+	}
+
+	@Test
+	public void inWithWrapperTest() {
+		assertEquals("`id` IN (1,2,3)", SqlBuilder.of(new QuoteWrapper('`')).in("id", 1, 2, 3).build());
 	}
 }
