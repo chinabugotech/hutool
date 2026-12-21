@@ -217,6 +217,10 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 	 * 连接对象
 	 */
 	private HttpConnection httpConnection;
+	/**
+	 * 整体超时看门狗，未启用整体超时时为{@code null}
+	 */
+	private HttpWatchdog watchdog;
 
 	/**
 	 * 存储表单数据
@@ -819,6 +823,23 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 	}
 
 	/**
+	 * 设置整体超时，单位：毫秒<br>
+	 * 与{@link #timeout(int)}不同，整体超时覆盖连接、发送、等待响应头、读取响应体和重定向的全链路总时长，
+	 * 可防止服务端缓慢返回数据导致单次读取超时永远不触发的问题。<br>
+	 * 默认不启用，不影响{@link #timeout(int)}的既有行为。<br>
+	 * 异步模式下，deadline覆盖到{@link HttpResponse#sync()}或{@link HttpResponse#close()}为止。
+	 *
+	 * @param milliseconds 超时毫秒数，小于等于0表示不启用
+	 * @return this
+	 * @see HttpConfig#setOverallTimeout(int)
+	 * @since 5.8.40
+	 */
+	public HttpRequest overallTimeout(int milliseconds) {
+		config.setOverallTimeout(milliseconds);
+		return this;
+	}
+
+	/**
 	 * 设置连接超时，单位：毫秒
 	 *
 	 * @param milliseconds 超时毫秒数
@@ -1066,7 +1087,26 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 	 * @return this
 	 */
 	public HttpResponse execute(boolean isAsync) {
-		return doExecute(isAsync, config.requestInterceptors, config.responseInterceptors);
+		if (config.overallTimeout > 0) {
+			// 复用请求对象重新执行时，取消上一次的看门狗
+			if (null != this.watchdog) {
+				this.watchdog.cancel();
+			}
+			this.watchdog = new HttpWatchdog(config.overallTimeout);
+			this.watchdog.start();
+		}
+		try {
+			return doExecute(isAsync, config.requestInterceptors, config.responseInterceptors);
+		} catch (RuntimeException e) {
+			if (null != this.watchdog) {
+				this.watchdog.cancel();
+				if (this.watchdog.isTimeout()) {
+					// 看门狗断连导致的IO异常统一转换为整体超时异常
+					throw new HttpException(e, "Overall timeout ({} ms)", config.overallTimeout);
+				}
+			}
+			throw e;
+		}
 	}
 
 	/**
@@ -1202,6 +1242,10 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 		urlWithParamIfGet();
 		// 初始化 connection
 		initConnection();
+		// 看门狗监视当前连接（重定向时连接会被替换）
+		if (null != this.watchdog) {
+			this.watchdog.watch(this.httpConnection);
+		}
 		// 发送请求
 		send();
 
@@ -1210,7 +1254,7 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 
 		// 获取响应
 		if (null == httpResponse) {
-			httpResponse = new HttpResponse(this.httpConnection, this.config, this.charset, isAsync, isIgnoreResponseBody());
+			httpResponse = new HttpResponse(this.httpConnection, this.config, this.charset, isAsync, isIgnoreResponseBody(), this.watchdog);
 		}
 
 		// 拦截响应
@@ -1353,6 +1397,11 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 						method(Method.GET);
 					}
 					if (redirectCount < config.maxRedirectCount) {
+						// 重定向前检查整体超时deadline，避免每一跳都重新享受完整超时导致总时长无上限
+						if (null != this.watchdog && this.watchdog.isTimeout()) {
+							this.httpConnection.disconnectQuietly();
+							throw new IORuntimeException(new SocketTimeoutException("Overall timeout"));
+						}
 						redirectCount++;
 						// 重定向可选是否走过滤器
 						return doExecute(isAsync, config.interceptorOnRedirect ? config.requestInterceptors : null,

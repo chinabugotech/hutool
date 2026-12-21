@@ -63,6 +63,10 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 	 * 从响应中获取的编码
 	 */
 	private Charset charsetFromResponse;
+	/**
+	 * 整体超时看门狗，未启用整体超时时为{@code null}，关闭响应时取消
+	 */
+	private final HttpWatchdog watchdog;
 
 	/**
 	 * 构造
@@ -75,11 +79,27 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 	 * @since 3.1.2
 	 */
 	protected HttpResponse(HttpConnection httpConnection, HttpConfig config, Charset charset, boolean isAsync, boolean isIgnoreBody) {
+		this(httpConnection, config, charset, isAsync, isIgnoreBody, null);
+	}
+
+	/**
+	 * 构造
+	 *
+	 * @param httpConnection {@link HttpConnection}
+	 * @param config         Http配置
+	 * @param charset        编码，从请求编码中获取默认编码
+	 * @param isAsync        是否异步
+	 * @param isIgnoreBody   是否忽略读取响应体
+	 * @param watchdog       整体超时看门狗，无整体超时传{@code null}
+	 * @since 5.8.40
+	 */
+	protected HttpResponse(HttpConnection httpConnection, HttpConfig config, Charset charset, boolean isAsync, boolean isIgnoreBody, HttpWatchdog watchdog) {
 		this.httpConnection = httpConnection;
 		this.config = config;
 		this.charset = charset;
 		this.isAsync = isAsync;
 		this.ignoreBody = isIgnoreBody;
+		this.watchdog = watchdog;
 		initWithDisconnect();
 	}
 
@@ -416,6 +436,10 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 
 	@Override
 	public void close() {
+		// 请求结束，取消整体超时看门狗
+		if (null != this.watchdog) {
+			this.watchdog.cancel();
+		}
 		IoUtil.close(this.in);
 		this.in = null;
 		// 关闭连接

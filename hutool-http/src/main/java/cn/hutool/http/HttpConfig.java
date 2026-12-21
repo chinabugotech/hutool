@@ -35,6 +35,12 @@ public class HttpConfig {
 	int readTimeout = HttpGlobalConfig.getTimeout();
 
 	/**
+	 * 整体超时，单位：毫秒，-1表示不启用<br>
+	 * 与{@link #connectionTimeout}和{@link #readTimeout}不同，整体超时覆盖连接、发送、等待响应头、读取响应体和重定向的全链路总时长
+	 */
+	int overallTimeout = -1;
+
+	/**
 	 * 是否禁用缓存
 	 */
 	boolean isDisableCache;
@@ -139,13 +145,25 @@ public class HttpConfig {
 	}
 
 	/**
-	 * 设置连接超时，单位：毫秒
+	 * 设置读取超时，单位：毫秒
 	 *
 	 * @param milliseconds 超时毫秒数
 	 * @return this
 	 */
 	public HttpConfig setReadTimeout(int milliseconds) {
 		this.readTimeout = milliseconds;
+		return this;
+	}
+
+	/**
+	 * 设置整体超时，单位：毫秒<br>
+	 * 整体超时覆盖连接、发送、等待响应头、读取响应体和重定向的全链路总时长，
+	 *
+	 * @param milliseconds 超时毫秒数，小于等于0表示不启用
+	 * @return this
+	 */
+	public HttpConfig setOverallTimeout(int milliseconds) {
+		this.overallTimeout = milliseconds;
 		return this;
 	}
 
