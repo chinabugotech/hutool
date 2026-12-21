@@ -2,7 +2,7 @@
 # 🚀Changelog
 
 -------------------------------------------------------------------------------------------------------------
-# 5.8.49(2026-12-18)
+# 5.8.49(2026-12-21)
 ### 🐣新特性
 * 【core   】      `URLUtil.getJarFile`增加可选使用缓存的版本（pr#4340@Github）
 * 【core   】      `Base85`decode时增加越界检查（pr#4342@Github）
@@ -52,6 +52,7 @@
 * 【core   】      修复`ReferenceConcurrentMap`correctly remove matching reference map entries（pr#4445@Github）
 * 【core   】      修复`ComparatorChain`替换比较器时重置原有排序方向的问题（pr#4442@Github）
 * 【core   】      修复`WeightListRandom`加入可序列化元素后无法进行序列化的问题（pr#4443@Github）
+* 【core   】      修复`SqlBuilder`in未设置 Wrapper 时抛出空指针异常的问题（pr#4452@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
