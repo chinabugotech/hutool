@@ -79,9 +79,36 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 	 */
 	@Override
 	public void putAll(final Map<? extends K, ? extends V> m) {
-		super.putAll(m);
-		if (null != this.inverse) {
-			m.forEach((key, value) -> this.inverse.put(value, key));
+		try {
+			super.putAll(m);
+		} finally {
+			resetInverseMap();
+		}
+	}
+
+	@Override
+	public V replace(final K key, final V value) {
+		final V oldValue = super.replace(key, value);
+		resetInverseMap();
+		return oldValue;
+	}
+
+	@Override
+	public boolean replace(final K key, final V oldValue, final V newValue) {
+		final boolean replaced = super.replace(key, oldValue, newValue);
+		if (replaced) {
+			resetInverseMap();
+		}
+		return replaced;
+	}
+
+	@Override
+	public void replaceAll(final BiFunction<? super K, ? super V, ? extends V> function) {
+		try {
+			super.replaceAll(function);
+		} finally {
+			// 函数抛出异常时，部分值可能已经被替换
+			resetInverseMap();
 		}
 	}
 

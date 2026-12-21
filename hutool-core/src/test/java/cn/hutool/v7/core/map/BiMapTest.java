@@ -19,6 +19,7 @@ package cn.hutool.v7.core.map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
@@ -81,5 +82,54 @@ public class BiMapTest {
 
 		assertTrue(map.remove("second", 1));
 		assertEquals("first", map.getKey(1));
+	}
+
+	@Test
+	public void replaceTest(){
+		final BiMap<String, Integer> biMap = new BiMap<>(new HashMap<>());
+		biMap.put("aaa", 111);
+		assertEquals("aaa", biMap.getKey(111));
+
+		assertEquals(Integer.valueOf(111), biMap.replace("aaa", 222));
+		assertNull(biMap.getKey(111));
+		assertEquals("aaa", biMap.getKey(222));
+	}
+
+	@Test
+	public void conditionalReplaceTest(){
+		final BiMap<String, Integer> biMap = new BiMap<>(new HashMap<>());
+		biMap.put("aaa", 111);
+		assertEquals("aaa", biMap.getKey(111));
+
+		assertFalse(biMap.replace("aaa", 333, 222));
+		assertEquals("aaa", biMap.getKey(111));
+		assertTrue(biMap.replace("aaa", 111, 222));
+		assertNull(biMap.getKey(111));
+		assertEquals("aaa", biMap.getKey(222));
+	}
+
+	@Test
+	public void replaceAllTest(){
+		final BiMap<String, Integer> biMap = new BiMap<>(new HashMap<>());
+		biMap.put("aaa", 111);
+		biMap.put("bbb", 222);
+		assertEquals("aaa", biMap.getKey(111));
+
+		biMap.replaceAll((key, value) -> value + 1);
+		assertNull(biMap.getKey(111));
+		assertEquals("aaa", biMap.getKey(112));
+		assertEquals("bbb", biMap.getKey(223));
+	}
+
+	@Test
+	public void putAllOverwriteTest(){
+		final BiMap<String, Integer> biMap = new BiMap<>(new HashMap<>());
+		biMap.put("aaa", 111);
+		assertEquals("aaa", biMap.getKey(111));
+
+		//noinspection RedundantCollectionOperation
+		biMap.putAll(Collections.singletonMap("aaa", 222));
+		assertNull(biMap.getKey(111));
+		assertEquals("aaa", biMap.getKey(222));
 	}
 }
