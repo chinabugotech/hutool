@@ -180,4 +180,12 @@ public class UrlQueryTest {
 		assertEquals(4, query.getQueryMap().size());
 		assertEquals("a=1&flag&b=&=value", query.toString());
 	}
+
+	@Test
+	public void parseWithMultibyteCharsetTest() {
+		final UrlQuery query = UrlQuery.of("face=abc%00%41def&flag=true", StandardCharsets.UTF_16BE);
+		assertEquals("abcAdef", query.get("face"));
+		assertEquals("true", query.get("flag"));
+		assertEquals("face=abcAdef&flag=true", query.toString());
+	}
 }

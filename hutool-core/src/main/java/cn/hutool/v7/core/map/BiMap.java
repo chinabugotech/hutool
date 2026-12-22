@@ -26,6 +26,7 @@ import java.util.function.Function;
  * 互换键值对不检查值是否有重复，如果有则后加入的元素替换先加入的元素<br>
  * 值的顺序在HashMap中不确定，所以谁覆盖谁也不确定，在有序的Map中按照先后顺序覆盖，保留最后的值<br>
  * 它与TableMap的区别是，BiMap维护两个Map实现高效的正向和反向查找
+ * TODO 参考Guava的HashBiMap优化反向表
  *
  * @param <K> 键类型
  * @param <V> 值类型
