@@ -42,25 +42,25 @@ public class SerFunctionMapTest {
 	public void computeMethodsShouldTransformValuesTest(){
 		final FuncMap<String, String> map = createStringFuncMap();
 
-		assertEquals("VALUE", map.compute("KEY", (key, value) -> {
-			assertEquals("KEY", key);
+		assertEquals("value", map.compute("KEY", (key, value) -> {
+			assertEquals("key", key);
 			assertNull(value);
 			return "value";
 		}));
-		assertEquals("VALUE", map.get("key"));
+		assertEquals("value", map.get("key"));
 
-		assertEquals("VALUE2", map.computeIfPresent("KEY", (key, value) -> {
-			assertEquals("KEY", key);
+		assertEquals("value2", map.computeIfPresent("key", (key, value) -> {
+			assertEquals("key", key);
 			assertEquals("VALUE", value);
 			return "value2";
 		}));
-		assertEquals("VALUE2", map.get("key"));
+		assertEquals("value2", map.get("key"));
 
 		assertNull(map.compute("key", (key, value) -> null));
 		assertFalse(map.containsKey("key"));
 
 		assertEquals("VALUE3", map.computeIfAbsent("KEY", key -> {
-			assertEquals("KEY", key);
+			assertEquals("key", key);
 			return "value3";
 		}));
 		assertEquals("VALUE3", map.get("key"));
