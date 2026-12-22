@@ -31,7 +31,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link Range} 单元测试
@@ -69,7 +69,7 @@ public class RangeTest {
 		assertEquals(DateUtil.parse("2017-01-01"), iterator.next());
 		Assertions.assertTrue(iterator.hasNext());
 		assertEquals(DateUtil.parse("2017-01-02"), iterator.next());
-		Assertions.assertFalse(iterator.hasNext());
+		assertFalse(iterator.hasNext());
 	}
 
 	@Test
@@ -111,7 +111,7 @@ public class RangeTest {
 		assertEquals(DateUtil.parse("2021-02-28"), iterator.next());
 		Assertions.assertTrue(iterator.hasNext());
 		assertEquals(DateUtil.parse("2021-03-31"), iterator.next());
-		Assertions.assertFalse(iterator.hasNext());
+		assertFalse(iterator.hasNext());
 	}
 
 	@Test
@@ -121,7 +121,7 @@ public class RangeTest {
 
 		Assertions.assertTrue(iterator.hasNext());
 		assertEquals(Integer.valueOf(1), iterator.next());
-		Assertions.assertFalse(iterator.hasNext());
+		assertFalse(iterator.hasNext());
 	}
 
 	@Test
@@ -208,6 +208,21 @@ public class RangeTest {
 
 		assertEquals(1, dateTimes1.size());
 		assertEquals(DateUtil.parse("2017-01-31"), dateTimes1.get(0));
+	}
+
+	@Test
+	public void sameStartAndEndWithExcludedEndTest() {
+		final Range<Integer> range = new Range<>(1, 1, (current, end, index) -> null, true, false);
+		assertFalse(range.iterator().hasNext());
+		assertThrows(NoSuchElementException.class, range.iterator()::next);
+	}
+
+	@Test
+	public void sameDateRangeWithExcludedEndTest() {
+		final DateTime start = DateUtil.parse("2021-01-01");
+		final DateRange range = new DateRange(start, start, DateField.DAY_OF_YEAR, 1, true, false);
+		assertFalse(range.iterator().hasNext());
+		assertThrows(NoSuchElementException.class, range.iterator()::next);
 	}
 
 }
