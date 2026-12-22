@@ -14,7 +14,6 @@
 * 【core   】      明确干支年月日边界并补回归测试（pr#4381@Github）
 
 ### 🐞Bug修复
-* 【core   】      修复`URLDecoder`使用UTF-16等编码时损坏未转义字符和查询参数名的问题
 * 【core   】      修复`ClassScanner`扫描jar后关闭共享JarFile导致`Zip file closed`的问题（pr#4340@Github）
 * 【core   】      修复`FileMagicNumber` SWF 魔数补齐 ZWS(LZMA 压缩) 签名（pr#1481@Gitee）
 * 【core   】      修复`Base32.decode`单字符输入抛出`ArrayIndexOutOfBoundsException`的问题（pr#4345@Github）
@@ -59,6 +58,7 @@
 * 【core   】      修复`BiMap`替换值后仍能用旧值反查到键的问题（pr#4450@Github）
 * 【core   】      修复`DateUtil.parseISO8601`解析 +0530 这类无冒号时区偏移时丢弃分钟的问题（pr#4455@Github）
 * 【core   】      修复`BiMap`删除和克隆后反向查询结果不正确的问题（pr#4463@Github）
+* 【core   】      修复`URLDecoder`使用UTF-16等编码时损坏未转义字符和查询参数名的问题（pr#4453@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
