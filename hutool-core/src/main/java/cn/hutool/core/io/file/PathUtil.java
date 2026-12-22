@@ -71,7 +71,7 @@ public class PathUtil {
 	 * 递归遍历目录以及子目录中的所有文件<br>
 	 * 如果提供path为文件，直接返回过滤结果
 	 *
-	 * @param path          当前遍历文件或目录
+	 * @param path          当前遍历文件或目录，必须位于默认文件系统上
 	 * @param maxDepth      遍历最大深度，-1表示遍历到没有目录为止
 	 * @param isFollowLinks 是否跟踪软链（快捷方式）
 	 * @param fileFilter    文件过滤规则对象，选择要保留的文件，只对文件有效，不过滤目录，null表示接收全部文件
@@ -83,7 +83,11 @@ public class PathUtil {
 
 		if (!exists(path, isFollowLinks)) {
 			return fileList;
-		} else if (!isDirectory(path, isFollowLinks)) {
+		}
+		// 返回List<File>，非默认文件系统（如zip包中的路径）无法转换为File，明确拒绝而非抛UnsupportedOperationException
+		Assert.isTrue(path.getFileSystem() == FileSystems.getDefault(),
+				"Path [{}] is not on the default file system and cannot be converted to File", path);
+		if (!isDirectory(path, isFollowLinks)) {
 			final File file = path.toFile();
 			if (null == fileFilter || fileFilter.accept(file)) {
 				fileList.add(file);

@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.Serializable;
 import java.net.URL;
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
 
 /**
@@ -36,11 +37,24 @@ public class FileResource implements Resource, Serializable {
 	/**
 	 * 构造，文件名使用文件本身的名字，带扩展名
 	 *
-	 * @param path 文件
+	 * @param path 文件，必须位于默认文件系统上，不能指向jar包或zip包中的文件
 	 * @since 4.4.1
 	 */
 	public FileResource(Path path) {
-		this(path.toFile());
+		this(toFile(path));
+	}
+
+	/**
+	 * 将Path转换为File，非默认文件系统（如jar包、zip包中的路径）无法转换
+	 *
+	 * @param path 文件路径
+	 * @return 文件
+	 */
+	private static File toFile(Path path) {
+		Assert.notNull(path, "Path must be not null !");
+		Assert.isTrue(path.getFileSystem() == FileSystems.getDefault(),
+				"Path [{}] is not on the default file system and cannot be converted to File", path);
+		return path.toFile();
 	}
 
 	/**

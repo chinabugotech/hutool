@@ -4,11 +4,18 @@ import cn.hutool.core.io.FileUtil;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PathUtilTest {
@@ -105,5 +112,30 @@ public class PathUtilTest {
 	public void delNullDirTest() {
 		Path path = null;
 		assertTrue(PathUtil.del(path));
+	}
+
+	/**
+	 * issue#4466：loopFiles返回List&lt;File&gt;、createRandomAccessFile基于File，
+	 * 非默认文件系统（如zip包内）的Path应明确抛IllegalArgumentException，而不是UnsupportedOperationException
+	 */
+	@Test
+	public void nonDefaultFileSystemPathTest() throws IOException {
+		final Path zip = Files.createTempFile("hutool-path", ".zip");
+		try {
+			try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
+				out.putNextEntry(new ZipEntry("dir/a.txt"));
+				out.write(new byte[]{1, 2, 3});
+				out.closeEntry();
+			}
+			try (FileSystem fs = FileSystems.newFileSystem(zip, (ClassLoader) null)) {
+				final Path file = fs.getPath("/dir/a.txt");
+				final Path dir = fs.getPath("/dir");
+				assertThrows(IllegalArgumentException.class, () -> PathUtil.loopFiles(file, null));
+				assertThrows(IllegalArgumentException.class, () -> PathUtil.loopFiles(dir, null));
+				assertThrows(IllegalArgumentException.class, () -> FileUtil.createRandomAccessFile(file, FileMode.r));
+			}
+		} finally {
+			Files.deleteIfExists(zip);
+		}
 	}
 }

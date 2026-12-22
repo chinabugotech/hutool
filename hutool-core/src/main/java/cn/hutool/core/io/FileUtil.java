@@ -3638,12 +3638,15 @@ public class FileUtil extends PathUtil {
 	/**
 	 * 创建{@link RandomAccessFile}
 	 *
-	 * @param path 文件Path
+	 * @param path 文件Path，必须位于默认文件系统上
 	 * @param mode 模式，见{@link FileMode}
 	 * @return {@link RandomAccessFile}
 	 * @since 4.5.2
 	 */
 	public static RandomAccessFile createRandomAccessFile(Path path, FileMode mode) {
+		// RandomAccessFile只能基于File打开，非默认文件系统（如zip包中的路径）无法转换，明确拒绝而非抛UnsupportedOperationException
+		Assert.isTrue(path.getFileSystem() == FileSystems.getDefault(),
+				"Path [{}] is not on the default file system and cannot be converted to File", path);
 		return createRandomAccessFile(path.toFile(), mode);
 	}
 
