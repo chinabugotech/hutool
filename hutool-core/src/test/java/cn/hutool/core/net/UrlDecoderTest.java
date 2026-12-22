@@ -4,8 +4,11 @@ import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.core.util.URLUtil;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 public class UrlDecoderTest {
@@ -18,6 +21,46 @@ public class UrlDecoderTest {
 	public void decodePlusTest() {
 		final String decode = URLDecoder.decode("+", CharsetUtil.CHARSET_UTF_8);
 		assertEquals(" ", decode);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"UTF-16", "UTF-16BE", "UTF-16LE"})
+	public void decodeLiteralCharactersTest(final String charsetName) {
+		final String value = "abcABC0123456789-xyz";
+		assertEquals(value, URLDecoder.decode(value, Charset.forName(charsetName)));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"UTF-8", "UTF-16", "UTF-16BE", "UTF-16LE", "GBK"})
+	public void decodeMixedCharactersTest(final String charsetName) throws UnsupportedEncodingException {
+		final Charset charset = Charset.forName(charsetName);
+		final String value = "abc\u6D4B\u8BD5def 123\u4F60\u597DABC";
+		final String encoded = java.net.URLEncoder.encode(value, charsetName);
+		assertEquals(value, URLDecoder.decode(encoded, charset));
+		assertEquals(value, URLUtil.decode(encoded, charset));
+	}
+
+	@Test
+	public void decodePercentRunsSeparatelyTest() {
+		assertEquals("abcAdefB123", URLDecoder.decode("abc%00%41def%00%42123", StandardCharsets.UTF_16BE));
+		assertEquals("\u4F60\u597DabcAdef", URLDecoder.decode("\u4F60\u597Dabc%00%41def", StandardCharsets.UTF_16BE));
+	}
+
+	@Test
+	public void decodeMalformedEscapesTest() {
+		final String[] values = {"%", "%2", "%XZ", "%A!", "abc%4Zdef", "abc%"};
+		for (final String value : values) {
+			assertEquals(value, URLDecoder.decode(value, StandardCharsets.UTF_16BE));
+		}
+		assertEquals("A%2B", URLDecoder.decode("%00%41%2%00%42", StandardCharsets.UTF_16BE));
+		assertEquals("%A", URLDecoder.decode("%%00%41", StandardCharsets.UTF_16BE));
+	}
+
+	@Test
+	public void decodePlusWithMultibyteCharsetTest() {
+		final String encoded = "abc+%00%2B+def";
+		assertEquals("abc + def", URLDecoder.decode(encoded, StandardCharsets.UTF_16BE));
+		assertEquals("abc+++def", URLDecoder.decodeForPath(encoded, StandardCharsets.UTF_16BE));
 	}
 
 	@Test

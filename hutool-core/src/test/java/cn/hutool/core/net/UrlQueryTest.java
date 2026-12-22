@@ -66,6 +66,14 @@ public class UrlQueryTest {
 	}
 
 	@Test
+	public void parseWithMultibyteCharsetTest() {
+		final UrlQuery query = UrlQuery.of("face=abc%00%41def&flag=true", StandardCharsets.UTF_16BE);
+		assertEquals("abcAdef", query.get("face"));
+		assertEquals("true", query.get("flag"));
+		assertEquals("face=abcAdef&flag=true", query.toString());
+	}
+
+	@Test
 	public void buildWithMapTest() {
 		Map<String, String> map = new LinkedHashMap<>();
 		map.put("username", "SSM");
