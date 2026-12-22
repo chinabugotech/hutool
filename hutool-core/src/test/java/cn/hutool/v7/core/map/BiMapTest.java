@@ -132,4 +132,44 @@ public class BiMapTest {
 		assertNull(biMap.getKey(111));
 		assertEquals("aaa", biMap.getKey(222));
 	}
+
+	@Test
+	public void removePreservesLookupForOtherKeyTest() {
+		final BiMap<String, Integer> map = new BiMap<>(new LinkedHashMap<>());
+		map.put("first", 1);
+		map.put("second", 1);
+		assertEquals("second", map.getKey(1));
+
+		assertEquals(Integer.valueOf(1), map.remove("second"));
+		assertEquals("first", map.getKey(1));
+		assertEquals(Integer.valueOf(1), map.remove("first"));
+		assertNull(map.getKey(1));
+	}
+
+	@Test
+	public void removeNullValueTest() {
+		final BiMap<String, Integer> map = new BiMap<>(new HashMap<>());
+		map.put("a", null);
+		assertEquals("a", map.getKey(null));
+
+		map.remove("a");
+		assertFalse(map.getInverse().containsKey(null));
+	}
+
+	@Test
+	public void cloneTest() throws CloneNotSupportedException {
+		final BiMap<String, Integer> map = new BiMap<>(new HashMap<>());
+		map.put("a", 1);
+		assertEquals("a", map.getKey(1));
+
+		final BiMap<String, Integer> copy = map.clone();
+		assertEquals("a", copy.getKey(1));
+		copy.put("b", 2);
+		assertEquals("b", copy.getKey(2));
+		assertFalse(map.containsKey("b"));
+		assertNull(map.getKey(2));
+
+		map.put("c", 3);
+		assertNull(copy.getKey(3));
+	}
 }
