@@ -80,9 +80,8 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 	@Override
 	public V remove(Object key) {
 		final V v = super.remove(key);
-		if (null != this.inverse && null != v) {
-			this.inverse.remove(v);
-		}
+		// 可能还有其他键对应同一个值
+		resetInverseMap();
 		return v;
 	}
 
@@ -159,6 +158,19 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 		final V result = super.merge(key, value, remappingFunction);
 		resetInverseMap();
 		return result;
+	}
+
+	/**
+	 * 克隆双向Map，副本在首次反向查找时独立构建反向Map。
+	 *
+	 * @return 克隆后的双向Map
+	 * @throws CloneNotSupportedException 不支持克隆时抛出
+	 */
+	@Override
+	public BiMap<K, V> clone() throws CloneNotSupportedException {
+		final BiMap<K, V> clone = (BiMap<K, V>) super.clone();
+		clone.resetInverseMap();
+		return clone;
 	}
 
 	/**
