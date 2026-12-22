@@ -765,7 +765,8 @@ public class PathUtil {
 			Files.delete(path);
 		} catch (AccessDeniedException e) {
 			// 可能遇到只读文件，无法删除.使用 file 方法删除
-			if (false == path.toFile().delete()) {
+			// java.io.File仅支持默认文件系统，非默认文件系统直接抛出原始异常
+			if (path.getFileSystem() != FileSystems.getDefault() || false == path.toFile().delete()) {
 				throw e;
 			}
 		}
