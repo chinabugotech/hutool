@@ -112,10 +112,8 @@ public class NamedSql extends BoundSql {
 			}
 		}
 
-		// 收尾，如果SQL末尾存在变量，处理之
-		if (!name.isEmpty()) {
-			replaceVar(nameStartChar, name, sqlBuilder, paramMap);
-		}
+		// 收尾
+		replaceVar(nameStartChar, name, sqlBuilder, paramMap);
 
 		setSql(sqlBuilder.toString());
 	}

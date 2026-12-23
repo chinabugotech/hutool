@@ -188,4 +188,14 @@ public class NamedSqlTest {
 		assertEquals("select * from user where id not in(?,?,?)", notIn.getSql());
 		assertEquals(ListUtil.of(1,2,3), notIn.getParams());
 	}
+
+	@Test
+	public void parseTrailingMarkerTest() {
+		final Map<String, Object> params = MapUtil.of("id", 1);
+		for (final char marker : new char[]{'?', ':', '@'}) {
+			final NamedSql namedSql = new NamedSql("select :id, " + marker, params);
+			assertEquals("select ?, " + marker, namedSql.getSql());
+			assertEquals(ListUtil.of(1), namedSql.getParams());
+		}
+	}
 }
