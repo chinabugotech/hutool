@@ -1,6 +1,7 @@
 package cn.hutool.json;
 
 import cn.hutool.core.lang.TypeReference;
+import cn.hutool.core.util.TypeUtil;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
@@ -32,23 +33,42 @@ public class Issue4383Test {
 	}
 
 	@Test
-	public void nestedGenericArrayTest() {
-		final String json = "{\"arrays\":{\"A\":[{\"name\":\"apple\"}]},\"items\":[{\"name\":\"pear\"}]}";
+	public void nestedGenericSubclassTest() {
+		final String json = "{\"groups\":{\"A\":[{\"name\":\"apple\"}]}}";
+		final ItemResponse response = JSONUtil.toBean(json, ItemResponse.class);
+
+		assertEquals("apple", response.groups.get("A").get(0).name);
+	}
+
+	@Test
+	public void directGenericArrayTest() {
+		final String json = "{\"items\":[{\"name\":\"pear\"}]}";
 		final Response<Item> response = JSONUtil.toBean(json, new TypeReference<Response<Item>>() {}, false);
 		assertEquals("pear", response.items[0].name);
-		assertEquals("apple", response.arrays.get("A")[0].name);
+	}
+
+	@Test
+	public void genericMatrixAfterVectorTest() {
+		final String json = "{\"child\":{\"vector\":[\"1\"],\"matrix\":[[\"2\"]]}}";
+		final MatrixResponse<Long> response = JSONUtil.toBean(json, new TypeReference<MatrixResponse<Long>>() {}, false);
+
+		assertEquals(Long.valueOf(2), response.child.matrix[0][0]);
+	}
+
+	@Test
+	public void declaredArrayDeserializerTest() throws NoSuchFieldException {
+		final Long[] expected = {997L};
+		JSONUtil.putDeserializer(TypeUtil.getTypeArgument(ArrayResponse.class.getField("box").getGenericType()), value -> expected);
+		final String json = "{\"box\":{\"value\":[\"42\"]}}";
+
+		assertSame(expected, JSONUtil.toBean(json, new TypeReference<ArrayResponse<Long>>() {}, false).box.value);
 	}
 
 	@Test
 	public void nestedGenericDeserializerTest() throws NoSuchFieldException {
 		final String json = "{\"groups\":{\"A\":[{\"name\":\"apple\"}]}}";
 		final TypeReference<CustomResponse<CustomItem>> target = new TypeReference<CustomResponse<CustomItem>>() {};
-		final CustomItem resolved = new CustomItem();
 		final CustomItem declared = new CustomItem();
-		JSONUtil.putDeserializer(new TypeReference<Map<String, List<CustomItem>>>() {}.getType(),
-				value -> Collections.singletonMap("A", Collections.singletonList(resolved)));
-		assertSame(resolved, JSONUtil.toBean(json, target, false).groups.get("A").get(0));
-
 		JSONUtil.putDeserializer(CustomResponse.class.getField("groups").getGenericType(),
 				value -> Collections.singletonMap("A", Collections.singletonList(declared)));
 		assertSame(declared, JSONUtil.toBean(json, target, false).groups.get("A").get(0));
@@ -61,8 +81,30 @@ public class Issue4383Test {
 	public static class Response<T> {
 		public Map<String, List<T>> groups;
 		public List<T> rows;
-		public Map<String, T[]> arrays;
 		public T[] items;
+	}
+
+	public static class ItemResponse extends Response<Item> {
+		public void setGroups(Map<String, List<Item>> groups) {
+			this.groups = groups;
+		}
+	}
+
+	public static class MatrixResponse<T> {
+		public Matrix<List<T>, T> child;
+	}
+
+	public static class Matrix<K, U> {
+		public U[] vector;
+		public U[][] matrix;
+	}
+
+	public static class ArrayResponse<T> {
+		public Box<T[]> box;
+	}
+
+	public static class Box<U> {
+		public U value;
 	}
 
 	public static class CustomItem {

@@ -12,6 +12,7 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Comparator;
@@ -196,7 +197,20 @@ public final class InternalJSONUtil {
 	 * @since 5.8.43
 	 */
 	static CopyOptions toCopyOptions(JSONConfig config, Filter<MutablePair<String, Object>> filter) {
-		CopyOptions copyOptions = CopyOptions.create()
+		return toCopyOptions(config, filter, null);
+	}
+
+	/**
+	 * 将 {@link JSONConfig} 的参数和过滤器 {@link Filter}转换为 Bean 拷贝所需的 {@link CopyOptions}，并保留目标类型的泛型绑定
+	 *
+	 * @param config     {@link JSONConfig}
+	 * @param filter     {@link Filter}
+	 * @param targetType 目标Bean类型
+	 * @return {@link CopyOptions}
+	 * @since 5.8.49
+	 */
+	static CopyOptions toCopyOptions(JSONConfig config, Filter<MutablePair<String, Object>> filter, Type targetType) {
+		CopyOptions copyOptions = CopyOptions.createForConversion(targetType)
 			.setIgnoreCase(config.isIgnoreCase())
 			.setIgnoreError(config.isIgnoreError())
 			.setIgnoreNullValue(config.isIgnoreNullValue())

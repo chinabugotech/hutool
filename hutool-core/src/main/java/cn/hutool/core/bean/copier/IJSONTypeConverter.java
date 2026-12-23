@@ -21,4 +21,17 @@ public interface IJSONTypeConverter {
 	 */
 	<T> T toBean(Type type);
 
+	/**
+	 * 使用原始类型调用自定义实现，内置JSON转换可使用泛型绑定
+	 *
+	 * @param <T>        Bean类型
+	 * @param lookupType 原始查找类型
+	 * @param targetType 带泛型绑定的转换类型
+	 * @return 实体类对象
+	 * @since 5.8.49
+	 */
+	default <T> T toBean(Type lookupType, Type targetType) {
+		return toBean(lookupType);
+	}
+
 }

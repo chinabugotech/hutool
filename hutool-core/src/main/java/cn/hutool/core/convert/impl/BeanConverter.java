@@ -40,7 +40,7 @@ public class BeanConverter<T> extends AbstractConverter<T> {
 	 * @param beanType 转换成的目标Bean类型
 	 */
 	public BeanConverter(Type beanType) {
-		this(beanType, CopyOptions.create().setIgnoreError(true));
+		this(beanType, CopyOptions.createForConversion(beanType).setIgnoreError(true));
 	}
 
 	/**
@@ -49,7 +49,7 @@ public class BeanConverter<T> extends AbstractConverter<T> {
 	 * @param beanClass 转换成的目标Bean类
 	 */
 	public BeanConverter(Class<T> beanClass) {
-		this(beanClass, CopyOptions.create().setIgnoreError(true));
+		this((Type) beanClass);
 	}
 
 	/**

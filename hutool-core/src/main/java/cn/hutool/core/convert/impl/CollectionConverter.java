@@ -2,7 +2,6 @@ package cn.hutool.core.convert.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Converter;
-import cn.hutool.core.convert.ConverterRegistry;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.TypeUtil;
 
@@ -36,7 +35,7 @@ public class CollectionConverter implements Converter<Collection<?>> {
 	 * @param collectionType 集合类型
 	 */
 	public CollectionConverter(Type collectionType) {
-		this(collectionType, ConverterRegistry.getConversionTypeArgument(collectionType, 0));
+		this(collectionType, TypeUtil.getTypeArgument(collectionType));
 	}
 
 	/**
