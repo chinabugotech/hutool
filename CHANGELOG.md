@@ -71,6 +71,7 @@
 * 【core   】      修复count calendar days in betweenDay/betweenWeek with isReset across DST changes（pr#4368@Github）
 * 【core   】      修复`Base32` decoding skips separators（pr#4459@Github）
 * 【core   】      修复`splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题（pr#4454@Github）
+* 【json   】      修复`JSONUtil.formatJsonStr`破坏含转义引号字符串的问题（pr#4454@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
