@@ -38,20 +38,24 @@ public class JSONStrFormatter {
 		for (int i = 0; i < length; i++) {
 			key = json.charAt(i);
 
-			if (CharUtil.DOUBLE_QUOTES == key || CharUtil.SINGLE_QUOTE == key) {
-				if (null == wrapChar) {
-					//字符串模式开始
-					wrapChar = key;
+			if (null != wrapChar) {
+				//字符串模式，原样输出
+				result.append(key);
+				if (isEscapeMode) {
+					//转义只对紧跟其后的一个字符有效
+					isEscapeMode = false;
+				} else if (CharUtil.BACKSLASH == key) {
+					isEscapeMode = true;
 				} else if (wrapChar.equals(key)) {
-					if (isEscapeMode) {
-						//字符串模式下，遇到结束符号，也同时结束转义
-						isEscapeMode = false;
-					}
-
 					//字符串包装结束
 					wrapChar = null;
 				}
+				continue;
+			}
 
+			if (CharUtil.DOUBLE_QUOTES == key || CharUtil.SINGLE_QUOTE == key) {
+				//字符串模式开始
+				wrapChar = key;
 				if ((i > 1) && (json.charAt(i - 1) == CharUtil.COLON)) {
 					result.append(CharUtil.SPACE);
 				}
@@ -61,20 +65,7 @@ public class JSONStrFormatter {
 			}
 
 			if (CharUtil.BACKSLASH == key) {
-				if (null != wrapChar) {
-					//字符串模式下转义有效
-					isEscapeMode = !isEscapeMode;
-					result.append(key);
-					continue;
-				} else {
-					result.append(key);
-				}
-			}
-
-			if (null != wrapChar) {
-				//字符串模式
 				result.append(key);
-				continue;
 			}
 
 			//如果当前字符是前方括号、前花括号做如下处理：
