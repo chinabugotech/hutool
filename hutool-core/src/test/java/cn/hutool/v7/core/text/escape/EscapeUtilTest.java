@@ -244,4 +244,26 @@ public class EscapeUtilTest {
 		assertEquals("\uE000", EscapeUtil.unescapeHtml4("&#xE000;"));
 		assertEquals("\uFFFF", EscapeUtil.unescapeHtml4("&#xFFFF;"));
 	}
+
+	/**
+	 * 成对代理项实体（如 &#xD83D;&#xDE00;）应合并解码为一个补充平面字符；
+	 * 单独出现的代理项实体仍保留原文，见 {@link #testUnescapeNumericEntitySurrogateCodePoint()}。
+	 *
+	 * @see <a href="https://github.com/chinabugotech/hutool/issues/4416">issue#4416</a>
+	 */
+	@Test
+	void testUnescapePairedSurrogateEntity() {
+		// 高代理项 + 紧随的低代理项实体合并为一个码点
+		assertEquals("😀", EscapeUtil.unescapeHtml4("&#xD83D;&#xDE00;"));
+		assertEquals("😀", EscapeUtil.unescapeXml("&#xD83D;&#xDE00;"));
+		assertEquals("😀", EscapeUtil.unescapeHtml4("&#55357;&#56832;"));
+		assertEquals("家🦖", EscapeUtil.unescapeHtml4("家&#xD83E;&#xDD96;"));
+		// 未成对出现时保持原文，不解出半个字符
+		assertEquals("&#xD83D;x&#xDE00;", EscapeUtil.unescapeHtml4("&#xD83D;x&#xDE00;"));
+		assertEquals("&#xD83D;A", EscapeUtil.unescapeHtml4("&#xD83D;&#65;"));
+		// 补充平面码点与非法码点行为不受影响
+		assertEquals("🦖", EscapeUtil.unescapeHtml4("&#x1f996;"));
+		assertEquals("🐶", EscapeUtil.unescapeHtml4("&#128054;"));
+		assertEquals("&#x110000;", EscapeUtil.unescapeHtml4("&#x110000;"));
+	}
 }
