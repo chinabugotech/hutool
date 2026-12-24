@@ -12,6 +12,7 @@
 * 【core   】      优化`DateUtil.parse`检查星期、月份缩写时只在字母位置匹配（pr#4369@Github）
 * 【core   】      增加 HKO 农历与节气全量离线校验（pr#4379@Github）
 * 【core   】      明确干支年月日边界并补回归测试（pr#4381@Github）
+* 【core   】      `UniqueKeySet`支持clone（pr#4462@Github）
 
 ### 🐞Bug修复
 * 【core   】      修复`ClassScanner`扫描jar后关闭共享JarFile导致`Zip file closed`的问题（pr#4340@Github）
