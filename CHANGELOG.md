@@ -67,6 +67,7 @@
 * 【core   】      修复`WeightListRandom.randomByWeight`未按传入的总权重抽取元素的问题（pr#4457@Github）
 * 【core   】      修复`WeightListRandom.randomByWeight`未按传入的总权重抽取元素的问题（pr#4457@Github）
 * 【db     】      修复`Wrapper`未包装嵌套`ConditionGroup`中字段名的问题（pr#4468@Github）
+* 【core   】      修复count calendar days in betweenDay/betweenWeek with isReset across DST changes（pr#4368@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
