@@ -30,12 +30,8 @@ public class CheckedUtilTest {
 	@Test
 	public void supplierTest() {
 		File noFile = new File("./no-file");
-		try {
-			//本行代码原本需要抛出受检查异常，现在只抛出运行时异常
-			CheckedUtil.uncheck(() -> new FileInputStream(noFile)).call();
-		} catch (Exception re) {
-			assertTrue(re instanceof RuntimeException);
-		}
+		//本行代码原本需要抛出受检查异常，现在只抛出运行时异常
+		assertThrows(RuntimeException.class, () -> CheckedUtil.uncheck(() -> new FileInputStream(noFile)).call());
 	}
 
 	@Test
@@ -50,12 +46,8 @@ public class CheckedUtilTest {
 		//afunc.apply("hello world"); 直接调用需要处理异常
 
 
-		try {
-			//本行代码原本需要抛出受检查异常，现在只抛出运行时异常
-			CheckedUtil.uncheck(afunc).call("hello world");
-		} catch (Exception re) {
-			assertTrue(re instanceof RuntimeException);
-		}
+		//本行代码原本需要抛出受检查异常，现在只抛出运行时异常
+		assertThrows(RuntimeException.class, () -> CheckedUtil.uncheck(afunc).call("hello world"));
 
 	}
 
