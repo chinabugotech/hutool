@@ -256,7 +256,9 @@ public class Base32Codec implements Encoder<byte[], String>, Decoder<CharSequenc
 					bytes[offset] |= (byte) (digit << (8 - index));
 				}
 			}
-			return bytes;
+
+			// pr#4459@Github avoid extra bytes when Base32 decoding skips separators
+			return offset == bytes.length ? bytes : Arrays.copyOf(bytes, offset);
 		}
 	}
 }
