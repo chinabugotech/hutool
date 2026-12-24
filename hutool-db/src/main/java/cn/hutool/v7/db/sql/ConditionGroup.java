@@ -70,4 +70,15 @@ public class ConditionGroup extends Condition {
 
 		return conditionStrBuilder.toString();
 	}
+
+	/**
+	 * 包装组内条件的字段名，保留原条件不变
+	 *
+	 * @param wrapper 字段名包装器
+	 */
+	void wrapFields(final QuoteWrapper wrapper) {
+		if (ArrayUtil.isNotEmpty(conditions)) {
+			this.conditions = wrapper.wrap(conditions);
+		}
+	}
 }

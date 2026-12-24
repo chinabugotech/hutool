@@ -39,6 +39,16 @@ public class QuoteWrapper implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
+	 * 新建包装器，使用相同的字符作为前后包装符号
+	 *
+	 * @param wrapQuote 单包装字符
+	 * @return {@link QuoteWrapper}
+	 */
+	public static QuoteWrapper of(final Character wrapQuote) {
+		return new QuoteWrapper(wrapQuote);
+	}
+
+	/**
 	 * 无需包装和解包装的关键字
 	 */
 	private static final String[] IGNORE_WRAPPER_KEYS = {"*", "(", " ", " as "};
@@ -254,7 +264,12 @@ public class QuoteWrapper implements Serializable {
 			Condition clonedCondition;
 			for (int i = 0; i < conditions.length; i++) {
 				clonedCondition = conditions[i].clone();
-				clonedCondition.setField(wrap(clonedCondition.getField()));
+				if (clonedCondition instanceof ConditionGroup) {
+					// pr#4468 条件组内部字段也需要包装
+					((ConditionGroup) clonedCondition).wrapFields(this);
+				} else {
+					clonedCondition.setField(wrap(clonedCondition.getField()));
+				}
 				clonedConditions[i] = clonedCondition;
 			}
 		}

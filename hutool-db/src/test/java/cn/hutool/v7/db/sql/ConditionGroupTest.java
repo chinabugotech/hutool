@@ -17,8 +17,9 @@
 package cn.hutool.v7.db.sql;
 
 import cn.hutool.v7.core.collection.ListUtil;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ConditionGroupTest {
 	@Test
@@ -38,7 +39,24 @@ public class ConditionGroupTest {
 
 		final ConditionBuilder conditionBuilder = ConditionBuilder.of(cg2, condition4);
 
-		Assertions.assertEquals("((a = ? OR b = ?) AND c = ?) AND d = ?", conditionBuilder.build());
-		Assertions.assertEquals(ListUtil.view("A", "B", "C", "D"), conditionBuilder.getParamValues());
+		assertEquals("((a = ? OR b = ?) AND c = ?) AND d = ?", conditionBuilder.build());
+		assertEquals(ListUtil.view("A", "B", "C", "D"), conditionBuilder.getParamValues());
+	}
+
+	@Test
+	public void wrapNestedConditionGroupTest() {
+		final Condition kind = new Condition("kind", "book");
+		kind.setLinkOperator(LogicalOperator.OR);
+		final ConditionGroup inner = new ConditionGroup();
+		inner.addConditions(new Condition("order", 2), kind);
+		final ConditionGroup outer = new ConditionGroup();
+		outer.addConditions(inner, new Condition("id", 1));
+
+		final SqlBuilder sql = SqlBuilder.of(new QuoteWrapper('`')).select("*").from("t").where(outer);
+		assertEquals("SELECT * FROM `t` WHERE ((`order` = ? OR `kind` = ?) AND `id` = ?)", sql.build());
+		assertEquals(ListUtil.of(2, "book", 1), sql.getParamValues());
+
+		// 同一条件组可用于不带包装符的查询
+		assertEquals("((order = ? OR kind = ?) AND id = ?)", ConditionBuilder.of(outer).build());
 	}
 }
