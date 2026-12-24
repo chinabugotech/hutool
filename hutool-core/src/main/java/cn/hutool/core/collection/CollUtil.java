@@ -491,7 +491,7 @@ public class CollUtil {
 	 * @return 是否包含自定义规则的值
 	 */
 	public static <T> boolean contains(Collection<T> collection, Predicate<? super T> containFunc) {
-		if (isEmpty(collection)) {
+		if (null == containFunc || isEmpty(collection)) {
 			return false;
 		}
 		for (T t : collection) {
