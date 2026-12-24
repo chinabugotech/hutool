@@ -42,7 +42,7 @@ import java.util.function.Function;
  * @author Looly
  * @since 5.7.23
  */
-public class UniqueKeySet<K, V> extends AbstractSet<V> implements Serializable {
+public class UniqueKeySet<K, V> extends AbstractSet<V> implements Serializable, Cloneable {
 	@Serial
 	private static final long serialVersionUID = 1L;
 
