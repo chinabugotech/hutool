@@ -66,10 +66,10 @@ public interface JSONGetter<K> extends TypeGetter<K> {
 
 	/**
 	 * 获得JSONArray对象<br>
-	 * 如果值为其它类型对象，尝试转换为{@link JSONArray}返回，否则抛出异常
+	 * 如果值为JSONObject，尝试解析为{@link JSONArray}返回；其它类型则尝试转换为{@link JSONArray}，转换失败抛出异常
 	 *
-	 * @param key KEY
-	 * @return JSONArray对象，如果值为{@code null}，返回{@code null}，非JSONArray类型，尝试转换，转换失败抛出异常
+	 * @param key 键
+	 * @return JSONArray对象，如果值为{@code null}返回{@code null}；非JSONArray类型尝试转换，转换失败抛出异常
 	 */
 	default JSONArray getJSONArray(final K key) {
 		final JSON json = getJSON(key);
