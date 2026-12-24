@@ -21,11 +21,7 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link JSONGetter#getJSONArray(Object)}单元测试
@@ -74,8 +70,8 @@ public class JSONGetterTest {
 		final JSONArray array = json.getJSONArray("list");
 
 		assertEquals(2, array.size());
-		assertTrue(array.get(0) instanceof JSONObject);
-		assertTrue(array.get(1) instanceof JSONObject);
+		assertInstanceOf(JSONObject.class, array.get(0));
+		assertInstanceOf(JSONObject.class, array.get(1));
 		assertEquals("{\"a\":1}", array.get(0).toString());
 		assertEquals("{\"b\":2}", array.get(1).toString());
 
