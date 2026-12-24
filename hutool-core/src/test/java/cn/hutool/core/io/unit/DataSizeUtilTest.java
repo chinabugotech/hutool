@@ -85,4 +85,14 @@ public class DataSizeUtilTest {
 		final long parse = DataSizeUtil.parse("279.40GiB");
 		Assertions.assertEquals(300003465625L, parse);
 	}
+
+	@Test
+	void formatRoundUpToNextUnitTest(){
+		// 保留两位小数后为1024时应进位到下一个单位
+		assertEquals("1 MB", DataSizeUtil.format(1048575));
+		assertEquals("1 GB", DataSizeUtil.format(1073741823L));
+		assertEquals("1 TB", DataSizeUtil.format(1099511627775L));
+		assertEquals("1,023.99 KB", DataSizeUtil.format(1048565));
+		assertEquals("1,023 B", DataSizeUtil.format(1023));
+	}
 }

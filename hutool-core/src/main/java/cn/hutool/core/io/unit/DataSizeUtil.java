@@ -2,6 +2,8 @@ package cn.hutool.core.io.unit;
 
 import cn.hutool.core.util.ArrayUtil;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 
 /**
@@ -34,8 +36,15 @@ public class DataSizeUtil {
 			return "0";
 		}
 		int digitGroups = Math.min(DataUnit.UNIT_NAMES.length-1, (int) (Math.log10(size) / Math.log10(1024)));
+		double value = size / Math.pow(1024, digitGroups);
+		// 保留两位小数后可能进位到1024（如1048575 B显示为1,024 KB），此时使用下一个单位
+		if (digitGroups < DataUnit.UNIT_NAMES.length - 1
+				&& new BigDecimal(value).setScale(2, RoundingMode.HALF_EVEN).compareTo(BigDecimal.valueOf(1024)) >= 0) {
+			digitGroups++;
+			value = size / Math.pow(1024, digitGroups);
+		}
 		return new DecimalFormat("#,##0.##")
-				.format(size / Math.pow(1024, digitGroups)) + " " + DataUnit.UNIT_NAMES[digitGroups];
+				.format(value) + " " + DataUnit.UNIT_NAMES[digitGroups];
 	}
 
 	/**
