@@ -19,6 +19,7 @@ package cn.hutool.v7.swing.img;
 import cn.hutool.v7.core.io.IORuntimeException;
 import cn.hutool.v7.core.io.IoUtil;
 import cn.hutool.v7.core.io.file.FileNameUtil;
+import cn.hutool.v7.core.io.file.PathUtil;
 import cn.hutool.v7.core.io.resource.Resource;
 import cn.hutool.v7.core.lang.Assert;
 import cn.hutool.v7.core.math.NumberUtil;
@@ -77,7 +78,8 @@ public class Img implements Flushable, Serializable {
 	 * @return Img
 	 */
 	public static Img from(final Path imagePath) {
-		return from(imagePath.toFile());
+		// return from(imagePath.toFile());
+		return from(PathUtil.getInputStream(imagePath));
 	}
 
 	/**

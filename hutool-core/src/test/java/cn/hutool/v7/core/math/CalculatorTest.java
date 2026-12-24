@@ -19,6 +19,7 @@ package cn.hutool.v7.core.math;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CalculatorTest {
 
@@ -144,5 +145,14 @@ public class CalculatorTest {
 
 		// 小数的 % 运算
 		assertEquals(0.9, Calculator.conversion("10.5 % 3.2"), 0.001);
+	}
+
+	@Test
+	public void calculateAfterDivisionByZeroTest() {
+		final Calculator calculator = new Calculator();
+
+		assertThrows(ArithmeticException.class, () -> calculator.calculate("1 + 2 / 0 + 3"));
+		assertEquals(9.0, calculator.calculate("4 + 5"), 0);
+		assertEquals(18.0, calculator.calculate("3 * 6"), 0);
 	}
 }
