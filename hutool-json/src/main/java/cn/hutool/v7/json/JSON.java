@@ -42,7 +42,7 @@ public interface JSON extends Serializable {
 	 *
 	 * @return JSON工厂
 	 */
-	JSONFactory getFactory();
+	JSONFactory factory();
 
 	/**
 	 * JSON大小，对于JSONObject，是键值对的多少，JSONArray则是元素的个数，JSON原始数据为1
@@ -66,7 +66,7 @@ public interface JSON extends Serializable {
 	 * @param appendable 追加器
 	 */
 	default void write(final Appendable appendable){
-		write(getFactory().ofWriter(appendable));
+		write(factory().ofWriter(appendable));
 	}
 
 	/**
@@ -76,7 +76,7 @@ public interface JSON extends Serializable {
 	 * @since 5.3.0
 	 */
 	default JSONConfig config(){
-		return getFactory().getConfig();
+		return factory().getConfig();
 	}
 
 	/**
@@ -243,7 +243,7 @@ public interface JSON extends Serializable {
 	 * @throws JSONException 包含非法数抛出此异常
 	 */
 	default String toJSONString(final int indentFactor) throws JSONException {
-		final JSONWriter jsonWriter = getFactory().ofWriter(new StringBuilder(), indentFactor);
+		final JSONWriter jsonWriter = factory().ofWriter(new StringBuilder(), indentFactor);
 		this.write(jsonWriter);
 		return jsonWriter.toString();
 	}
@@ -270,6 +270,6 @@ public interface JSON extends Serializable {
 	 * @return 实体类对象
 	 */
 	default <T> T toBean(final Type type) {
-		return getFactory().toBean(this, type);
+		return factory().toBean(this, type);
 	}
 }

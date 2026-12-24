@@ -108,7 +108,7 @@ public class JSONArray extends ListWrapper<JSON> implements JSON, JSONGetter<Int
 	// endregion
 
 	@Override
-	public JSONFactory getFactory() {
+	public JSONFactory factory() {
 		return this.factory;
 	}
 

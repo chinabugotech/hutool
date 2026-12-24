@@ -142,7 +142,7 @@ public class JSONNodeBeanFactory implements NodeBeanFactory<JSON> {
 						return ((JSONObject) jsonEle).get(name);
 					}
 					throw new UnsupportedOperationException("Can not get by name for: " + jsonEle.getClass());
-				}).collect(JSONArrayCollector.toJSONArray(bean.getFactory()));
+				}).collect(JSONArrayCollector.toJSONArray(bean.factory()));
 			}
 		}
 

@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class JSONEngineTest {
 
-	private final String[] engineNames = {"jackson", "gson", "fastjson", "moshi", "hutool"};
+	private final String[] engineNames = {"jackson", "jackson3" , "gson", "fastjson", "moshi", "hutool"};
 
 	@Test
 	void writeDateFormatTest() {
@@ -148,7 +148,7 @@ public class JSONEngineTest {
 
 		final TestBean testBean = new TestBean("张三", 18, true);
 		String jsonString = engine.toJsonString(testBean);
-		if("jackson".equals(engineName)){
+		if("jackson".equals(engineName) || "jackson3".equals(engineName)){
 			jsonString = jsonString.replace(" : ", ": ");
 			// 使用统一换行符
 			jsonString = StrUtil.removeAll(jsonString, '\r');

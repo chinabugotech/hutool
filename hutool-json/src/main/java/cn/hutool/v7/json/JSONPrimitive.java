@@ -126,7 +126,7 @@ public class JSONPrimitive implements Wrapper<Object>, JSON {
 	 * @return JSON工厂类
 	 */
 	@Override
-	public JSONFactory getFactory() {
+	public JSONFactory factory() {
 		return this.factory;
 	}
 

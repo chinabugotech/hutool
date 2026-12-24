@@ -21,7 +21,11 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 import java.io.Serial;
 
 /**
- * 时间相关序列化模块
+ * Hutool兼容的Jackson模块，主要兼容：
+ * <ul>
+ *   <li>时间戳和日期格式的兼容</li>
+ *   <li>Hutool的JSON序列化</li>
+ * </ul>
  *
  * @author Looly
  * @since 7.0.0

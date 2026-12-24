@@ -222,7 +222,7 @@ public final class InternalJSONUtil {
 		}
 
 		if (jsonArray.isEmpty()) {
-			return new JSONArray(0, jsonArray.getFactory());
+			return new JSONArray(0, jsonArray.factory());
 		}
 
 		final int size = jsonArray.size();
@@ -233,7 +233,7 @@ public final class InternalJSONUtil {
 			endExclude += size;
 		}
 		if (startInclude == size) {
-			return new JSONArray(0, jsonArray.getFactory());
+			return new JSONArray(0, jsonArray.factory());
 		}
 		if (startInclude > endExclude) {
 			final int tmp = startInclude;
@@ -242,7 +242,7 @@ public final class InternalJSONUtil {
 		}
 		if (endExclude > size) {
 			if (startInclude >= size) {
-				return new JSONArray(0, jsonArray.getFactory());
+				return new JSONArray(0, jsonArray.factory());
 			}
 			endExclude = size;
 		}
@@ -252,7 +252,7 @@ public final class InternalJSONUtil {
 		}
 
 		final int resultLength = (int) Math.ceil((endExclude - startInclude) / (double) step);
-		final JSONArray result = new JSONArray(resultLength, jsonArray.getFactory());
+		final JSONArray result = new JSONArray(resultLength, jsonArray.factory());
 		for (int i = startInclude; i < endExclude; i += step) {
 			result.add(jsonArray.get(i));
 		}

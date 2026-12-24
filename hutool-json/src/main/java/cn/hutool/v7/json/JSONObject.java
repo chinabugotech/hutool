@@ -108,7 +108,7 @@ public class JSONObject extends MapWrapper<String, JSON> implements JSON, JSONGe
 	// endregion
 
 	@Override
-	public JSONFactory getFactory() {
+	public JSONFactory factory() {
 		return this.factory;
 	}
 
