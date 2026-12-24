@@ -650,6 +650,18 @@ public class CalendarUtil {
 	}
 
 	/**
+	 * 获取日期在其时区中所在的日历日序号，即本地日期距1970-01-01的天数<br>
+	 * 使用日期自身的时区（{@link DateTime}的时区或默认时区）计算本地时间，不受夏令时导致的23或25小时的天影响
+	 *
+	 * @param calendar 日期
+	 * @return 日历日序号
+	 */
+	public static long getTimeInDays(final Calendar calendar) {
+		final long millis = calendar.getTimeInMillis();
+		return Math.floorDiv(millis + calendar.getTimeZone().getOffset(millis), DateUnit.DAY.getMillis());
+	}
+
+	/**
 	 * 将指定Calendar时间格式化为纯中文形式，比如：
 	 *
 	 * <pre>

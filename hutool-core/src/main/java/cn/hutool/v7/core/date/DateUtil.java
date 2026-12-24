@@ -1239,10 +1239,13 @@ public class DateUtil {
 	 * @return 日期差
 	 * @since 3.0.1
 	 */
-	public static long betweenDay(Date beginDate, Date endDate, final boolean isReset) {
+	public static long betweenDay(final Date beginDate, final Date endDate, final boolean isReset) {
 		if (isReset) {
-			beginDate = beginOfDay(beginDate);
-			endDate = beginOfDay(endDate);
+//			beginDate = beginOfDay(beginDate);
+//			endDate = beginOfDay(endDate);
+			// 按日历日计算，不能用两个零点的毫秒差除以一天的毫秒数：
+			// 在有夏令时的时区，切换当天只有23或25小时（如America/New_York的2024-03-10），零点之间的毫秒差不是一天的整数倍
+			return Math.abs(CalendarUtil.getTimeInDays(CalendarUtil.calendar(endDate)) - CalendarUtil.getTimeInDays(CalendarUtil.calendar(beginDate)));
 		}
 		return between(beginDate, endDate, DateUnit.DAY);
 	}
@@ -1255,10 +1258,9 @@ public class DateUtil {
 	 * @param isReset   是否重置时间为起始时间
 	 * @return 周数
 	 */
-	public static long betweenWeek(Date beginDate, Date endDate, final boolean isReset) {
+	public static long betweenWeek(final Date beginDate, final Date endDate, final boolean isReset) {
 		if (isReset) {
-			beginDate = beginOfDay(beginDate);
-			endDate = beginOfDay(endDate);
+			return betweenDay(beginDate, endDate, true) / 7;
 		}
 		return between(beginDate, endDate, DateUnit.WEEK);
 	}
