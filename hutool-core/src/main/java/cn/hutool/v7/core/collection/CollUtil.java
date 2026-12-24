@@ -441,6 +441,7 @@ public class CollUtil {
 		return CollectionOperation.of(coll1, coll2).subtract();
 	}
 
+	// region ----- contains
 	/**
 	 * 判断指定集合是否包含指定值，如果集合为空（null或者空），返回{@code false}，否则找到元素返回{@code true}
 	 *
@@ -482,6 +483,7 @@ public class CollUtil {
 	 * @return 是否包含自定义规则的值
 	 */
 	public static <T> boolean contains(final Collection<T> collection, final Predicate<? super T> containFunc) {
+		Assert.notNull(containFunc, "containFunc can not be null");
 		if (isEmpty(collection)) {
 			return false;
 		}
@@ -584,6 +586,7 @@ public class CollUtil {
 		}
 		return true;
 	}
+	// endregion
 
 	/**
 	 * 根据集合返回一个元素计数的 {@link Map}<br>
