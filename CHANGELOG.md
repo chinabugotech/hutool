@@ -13,6 +13,7 @@
 * 【core   】      增加 HKO 农历与节气全量离线校验（pr#4379@Github）
 * 【core   】      明确干支年月日边界并补回归测试（pr#4381@Github）
 * 【core   】      `UniqueKeySet`支持clone（pr#4462@Github）
+* 【core   】      成对代理项数字字符实体应合并解码（pr#4460@Github）
 
 ### 🐞Bug修复
 * 【core   】      修复`ClassScanner`扫描jar后关闭共享JarFile导致`Zip file closed`的问题（pr#4340@Github）
@@ -63,6 +64,7 @@
 * 【core   】      修复`Range`起止相同时忽略排除终点设置的问题- #4441（pr#4441@Github）
 * 【db     】      修复`NamedSql`解析时丢失 SQL 末尾单独占位符的问题（pr#4458@Github）
 * 【core   】      修复`Calculator`一次计算失败后污染下一次计算的问题（pr#4440@Github）
+* 【core   】      修复`WeightListRandom.randomByWeight`未按传入的总权重抽取元素的问题（pr#4457@Github）
 * 【core   】      修复`WeightListRandom.randomByWeight`未按传入的总权重抽取元素的问题（pr#4457@Github）
 
 -------------------------------------------------------------------------------------------------------------
