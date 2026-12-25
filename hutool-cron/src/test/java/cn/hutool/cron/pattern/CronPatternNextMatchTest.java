@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Calendar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CronPatternNextMatchTest {
@@ -257,5 +258,43 @@ public class CronPatternNextMatchTest {
 		// 当年已无匹配时间，跳到下一个匹配年份
 		pattern = new CronPattern("0 0 0 1 1 ? 2031,2026,2028");
 		assertEquals(DateUtil.parse("2028-01-01 00:00:00"), DateUtil.date(pattern.nextMatchAfter(date.toCalendar())));
+	}
+
+	@Test
+	public void nextMatchAfterWithMultiplePatternsTest() {
+		// 多个表达式时，应返回最早的匹配时间，与书写顺序无关
+		final DateTime date = DateUtil.parse("2024-01-01 08:00:00");
+		final DateTime expected = DateUtil.parse("2024-01-01 09:00:00");
+		assertEquals(expected, CronPatternUtil.nextDateAfter(new CronPattern("0 0 9 * * ?|0 0 18 * * ?"), date));
+		assertEquals(expected, CronPatternUtil.nextDateAfter(new CronPattern("0 0 18 * * ?|0 0 9 * * ?"), date));
+
+		// 2024-01-01为周一，周六10点的表达式当天不匹配，不影响另一个表达式当天14点的时间
+		final DateTime expected14 = DateUtil.parse("2024-01-01 14:00:00");
+		assertEquals(expected14, CronPatternUtil.nextDateAfter(new CronPattern("0 0 10 * * 6|0 0 14 * * ?"), date));
+		assertEquals(expected14, CronPatternUtil.nextDateAfter(new CronPattern("0 0 14 * * ?|0 0 10 * * 6"), date));
+
+		// 其中一个表达式的年份已过，不影响其它表达式
+		assertEquals(expected, CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 1 1 ? 2020|0 0 9 * * ?"), date));
+	}
+
+	@Test
+	public void nextMatchAfterWithoutMatchTest() {
+		final DateTime date = DateUtil.parse("2024-01-01 08:00:00");
+		// 不存在的日期
+		assertNull(CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 31 2 ?"), date));
+		assertNull(CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 31 4,6,9,11 ?"), date));
+		// 年份已过
+		assertNull(CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 1 1 ? 2020"), date));
+		assertNull(CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 1 1 ? 2024"), date));
+	}
+
+	@Test
+	public void nextMatchAfterWithLongIntervalTest() {
+		// 2月29日且为周一，2100年不是闰年，间隔40年
+		assertEquals(DateUtil.parse("2112-02-29 00:00:00"),
+			CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 29 2 1"), DateUtil.parse("2072-03-01 00:00:00")));
+		// 指定较远的年份
+		assertEquals(DateUtil.parse("2099-01-01 00:00:00"),
+			CronPatternUtil.nextDateAfter(new CronPattern("0 0 0 1 1 ? 2099"), DateUtil.parse("2024-01-01 00:00:00")));
 	}
 }
