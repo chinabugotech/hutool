@@ -2,7 +2,7 @@
 # 🚀Changelog
 
 -------------------------------------------------------------------------------------------------------------
-# 5.8.49(2026-12-23)
+# 5.8.49(2026-12-25)
 ### 🐣新特性
 * 【core   】      `URLUtil.getJarFile`增加可选使用缓存的版本（pr#4340@Github）
 * 【core   】      `Base85`decode时增加越界检查（pr#4342@Github）
@@ -14,6 +14,7 @@
 * 【core   】      明确干支年月日边界并补回归测试（pr#4381@Github）
 * 【core   】      `UniqueKeySet`支持clone（pr#4462@Github）
 * 【core   】      成对代理项数字字符实体应合并解码（pr#4460@Github）
+* 【core   】      `Convert.chineseMoneyToNumber`支持大金额模式（pr#4475@Github）
 
 ### 🐞Bug修复
 * 【core   】      修复`ListUtil.splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题
