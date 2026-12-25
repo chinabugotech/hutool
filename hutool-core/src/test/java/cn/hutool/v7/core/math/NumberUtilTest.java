@@ -698,7 +698,7 @@ public class NumberUtilTest {
 
 	@Test
 	public void rangeMinTest() {
-		assertThrows(NegativeArraySizeException.class, () -> NumberUtil.range(0, Integer.MIN_VALUE));
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(0, Integer.MIN_VALUE));
 	}
 
 	@Test
@@ -851,7 +851,7 @@ public class NumberUtilTest {
 	}
 
 	@Test
-	void issue4237Test(){
+	void issue4237Test() {
 		// 以 0 开头且第二位是数字的字符串应该被当作八进制数。
 		// 但 "0008" 包含了数字 '8'，超出了八进制的范围（0-7），因此被判定为非法数字。
 		assertFalse(NumberUtil.isNumber("0008"));
@@ -872,5 +872,36 @@ public class NumberUtilTest {
 		assertFalse(NumberUtil.isBeside(Long.MAX_VALUE, Long.MAX_VALUE));
 		assertTrue(NumberUtil.isBeside(Long.MIN_VALUE, Long.MIN_VALUE + 1));
 		assertTrue(NumberUtil.isBeside(Long.MAX_VALUE, Long.MAX_VALUE - 1));
+	}
+
+	@Test
+	public void rangeAtIntegerLimitsTest() {
+		assertArrayEquals(new int[]{Integer.MAX_VALUE - 1, Integer.MAX_VALUE},
+			NumberUtil.range(Integer.MAX_VALUE - 1, Integer.MAX_VALUE));
+		assertArrayEquals(new int[]{Integer.MIN_VALUE + 1, Integer.MIN_VALUE},
+			NumberUtil.range(Integer.MIN_VALUE + 1, Integer.MIN_VALUE));
+	}
+
+	@Test
+	public void rangeWithLargeSpanTest() {
+		assertArrayEquals(new int[]{-1500000000, 0, 1500000000},
+			NumberUtil.range(-1500000000, 1500000000, 1500000000));
+		assertArrayEquals(new int[]{Integer.MIN_VALUE, 0},
+			NumberUtil.range(Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE));
+		assertArrayEquals(new int[]{Integer.MAX_VALUE, -1},
+			NumberUtil.range(Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE));
+	}
+
+	@Test
+	public void rangeWithTooManyElementsTest() {
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(Integer.MIN_VALUE, Integer.MAX_VALUE, 2));
+	}
+
+	@Test
+	public void rangeStepTest() {
+		assertArrayEquals(new int[]{1, 3, 5}, NumberUtil.range(1, 6, -2));
+		assertArrayEquals(new int[]{6, 4, 2}, NumberUtil.range(6, 1, 2));
+		assertArrayEquals(new int[]{3}, NumberUtil.range(3, 3, -2));
+		assertArrayEquals(new int[]{1, 2, 3}, NumberUtil.range(1, 3, 0));
 	}
 }

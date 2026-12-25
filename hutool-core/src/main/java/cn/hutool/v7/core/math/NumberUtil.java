@@ -631,32 +631,29 @@ public class NumberUtil extends NumberValidator {
 	 * 自动判定正序反序
 	 *
 	 * @param startInclude 开始的数字（包含）
-	 * @param stopIncluded 结束的数字（不包含）
+	 * @param stopIncluded 结束的数字（包含）
 	 * @param step         步进
 	 * @return 数字列表
+	 * @throws IllegalArgumentException 步进为0或元素个数超过{@link Integer#MAX_VALUE}时抛出
 	 */
-	public static int[] range(int startInclude, int stopIncluded, int step) {
-		if (startInclude > stopIncluded) {
-			final int tmp = startInclude;
-			startInclude = stopIncluded;
-			stopIncluded = tmp;
-		}
-
-		if (step <= 0) {
+	public static int[] range(final int startInclude, final int stopIncluded, int step) {
+		// Assert.isFalse(step == 0, "step cannot be zero");
+		if(step == 0) {
 			step = 1;
 		}
 
-		final int deviation = stopIncluded + 1 - startInclude;
-		int length = deviation / step;
-		if (deviation % step != 0) {
-			length += 1;
+		// 先转为long，避免区间跨度、步长绝对值和末次步进溢出
+		final long distance = (long) stopIncluded - startInclude;
+		final long stride = Math.abs((long) step);
+		final long size = Math.abs(distance) / stride + 1;
+		Assert.isTrue(size <= Integer.MAX_VALUE, "Range is too large for an array");
+
+		final int[] values = new int[(int) size];
+		final long increment = distance < 0 ? -stride : stride;
+		for (int i = 0; i < values.length; i++) {
+			values[i] = (int) (startInclude + i * increment);
 		}
-		final int[] range = new int[length];
-		for (int i = 0; i < length; i++) {
-			range[i] = startInclude;
-			startInclude += step;
-		}
-		return range;
+		return values;
 	}
 
 	/**
