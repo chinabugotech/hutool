@@ -367,7 +367,11 @@ public class Ipv4Util {
 		long cBegin = ipv4ToLong("192.168.0.0");
 		long cEnd = ipv4ToLong("192.168.255.255");
 
-		isInnerIp = isInner(ipNum, aBegin, aEnd) || isInner(ipNum, bBegin, bEnd) || isInner(ipNum, cBegin, cEnd) || LOCAL_IP.equals(ipAddress);
+		// 环回地址，整个127网段
+		long loopbackBegin = ipv4ToLong("127.0.0.0");
+		long loopbackEnd = ipv4ToLong("127.255.255.255");
+
+		isInnerIp = isInner(ipNum, aBegin, aEnd) || isInner(ipNum, bBegin, bEnd) || isInner(ipNum, cBegin, cEnd) || isInner(ipNum, loopbackBegin, loopbackEnd);
 		return isInnerIp;
 	}
 
