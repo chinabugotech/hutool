@@ -3,6 +3,8 @@ package cn.hutool.core.convert;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 
+import java.math.BigDecimal;
+
 /**
  * 将浮点数类型的number转换成英语的表达方式 <br>
  * 参考博客：http://blog.csdn.net/eric_sunah/article/details/8713226<br>
@@ -19,7 +21,8 @@ public class NumberWordFormatter {
 		"FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN" };
 	private static final String[] NUMBER_TEN = new String[] { "TEN", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY",
 		"SEVENTY", "EIGHTY", "NINETY" };
-	private static final String[] NUMBER_MORE = new String[] { "", "THOUSAND", "MILLION", "BILLION", "TRILLION" };
+	private static final String[] NUMBER_MORE = new String[] { "", "THOUSAND", "MILLION", "BILLION", "TRILLION",
+		"QUADRILLION", "QUINTILLION" };
 
 	private static final String[] NUMBER_SUFFIX = new String[] { "k", "w", "m", "b", "t", "p", "e" };
 
@@ -33,7 +36,10 @@ public class NumberWordFormatter {
 	 * @return 英文表达式
 	 */
 	public static String format(Object x) {
-		if (x != null) {
+		if (x instanceof Number) {
+			// Double、Float和BigDecimal的toString可能返回科学计数法，例如1.23456789E7
+			return format(new BigDecimal(x.toString()).toPlainString());
+		} else if (x != null) {
 			return format(x.toString());
 		} else {
 			return StrUtil.EMPTY;
@@ -115,7 +121,6 @@ public class NumberWordFormatter {
 		}
 
 		String lstrrev = StrUtil.reverse(lstr); // 对左边的字串取反
-		String[] a = new String[5]; // 定义5个字串变量来存放解析出来的叁位一组的字串
 
 		switch (lstrrev.length() % 3) {
 			case 1:
@@ -127,18 +132,18 @@ public class NumberWordFormatter {
 		}
 		StringBuilder lm = new StringBuilder(); // 用来存放转换后的整数部分
 		for (int i = 0; i < lstrrev.length() / 3; i++) {
-			a[i] = StrUtil.reverse(lstrrev.substring(3 * i, 3 * i + 3)); // 截取第一个三位
-			if (!"000".equals(a[i])) { // 用来避免这种情况：1000000 = one million
+			final String three = StrUtil.reverse(lstrrev.substring(3 * i, 3 * i + 3)); // 截取第一个三位
+			if (!"000".equals(three)) { // 用来避免这种情况：1000000 = one million
 				// thousand only
 				if (i != 0) {
-					lm.insert(0, transThree(a[i]) + " " + parseMore(i) + " "); // 加:
+					lm.insert(0, transThree(three) + " " + parseMore(i) + " "); // 加:
 					// thousand、million、billion
 				} else {
 					// 防止i=0时， 在多加两个空格.
-					lm = new StringBuilder(transThree(a[i]));
+					lm = new StringBuilder(transThree(three));
 				}
 			} else {
-				lm.append(transThree(a[i]));
+				lm.append(transThree(three));
 			}
 		}
 

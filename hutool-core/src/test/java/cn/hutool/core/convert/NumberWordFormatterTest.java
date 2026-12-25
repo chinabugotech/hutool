@@ -3,6 +3,8 @@ package cn.hutool.core.convert;
 
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -61,5 +63,23 @@ public class NumberWordFormatterTest {
 		assertEquals("ZERO AND CENTS TEN ONLY", NumberWordFormatter.format(0.1));
 		assertEquals("ZERO AND CENTS ONE ONLY", NumberWordFormatter.format(0.01));
 	}
-}
 
+	// Double、Float、BigDecimal的toString返回科学计数法时，不能丢失数量级
+	@Test
+	public void testScientificNotation() {
+		assertEquals("TWELVE MILLION THREE HUNDRED AND FORTY FIVE THOUSAND SIX HUNDRED AND SEVENTY EIGHT AND CENTS NINETY ONLY",
+			NumberWordFormatter.format(12345678.9));
+		assertEquals("MINUS TEN MILLION ONLY", NumberWordFormatter.format(-1.0E7));
+		assertEquals("TEN BILLION ONLY", NumberWordFormatter.format(new BigDecimal("1E+10")));
+		assertEquals("ONE THOUSAND ONLY", Convert.numberToWord(new BigDecimal("1E+3")));
+	}
+
+	// 超过TRILLION的整数，覆盖long的取值范围
+	@Test
+	public void testBeyondTrillion() {
+		assertEquals("ONE QUADRILLION ONLY", NumberWordFormatter.format(1_000_000_000_000_000L));
+		assertEquals("NINE QUINTILLION TWO HUNDRED AND TWENTY THREE QUADRILLION THREE HUNDRED AND SEVENTY TWO TRILLION THIRTY SIX BILLION "
+			+ "EIGHT HUNDRED AND FIFTY FOUR MILLION SEVEN HUNDRED AND SEVENTY FIVE THOUSAND EIGHT HUNDRED AND SEVEN ONLY",
+			NumberWordFormatter.format(Long.MAX_VALUE));
+	}
+}
