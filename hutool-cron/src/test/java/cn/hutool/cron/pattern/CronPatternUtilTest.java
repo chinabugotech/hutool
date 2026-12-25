@@ -80,4 +80,20 @@ public class CronPatternUtilTest {
 		// 下一个匹配日期应为2025-03-01
 		Assertions.assertEquals("2025-03-01 00:00:00", nextDate.toString());
 	}
+
+	@Test
+	public void nextDateAfterLastMinuteTest() {
+		// 分钟为*且当前为59分时，不能跳过当天剩余的小时
+		assertNextDate("* */4 * * *", "2024-07-16 16:59:14", "2024-07-16 20:00:00");
+		assertNextDate("* 23 * * *", "2023-03-17 23:59:28", "2023-03-18 23:00:00");
+		// 秒为*
+		assertNextDate("* 0,30 * * * *", "2024-07-16 16:00:59", "2024-07-16 16:30:00");
+		// 每月最后一天的最后一分钟
+		assertNextDate("* * * 5,7 *", "2024-05-31 23:59:10", "2024-07-01 00:00:00");
+	}
+
+	private static void assertNextDate(final String pattern, final String start, final String expected) {
+		final Date next = CronPatternUtil.nextDateAfter(CronPattern.of(pattern), DateUtil.parse(start));
+		assertEquals(expected, DateUtil.formatDateTime(next));
+	}
 }

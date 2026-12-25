@@ -219,7 +219,8 @@ public class PatternMatcher {
 
 				nextValue = getNextMatch(values, i, 1);
 
-				if (nextValue > values[i]) {
+				// "*"的下一个值可能超出范围（如59分之后为60分），此时继续回到上一个部分
+				if (nextValue > values[i] && nextValue <= getMax(values, i)) {
 					values[i] = nextValue;
 					i--;
 					break;
@@ -260,6 +261,25 @@ public class PatternMatcher {
 		}
 
 		return matchers[partOrdinal].nextAfter(newValues[partOrdinal] + plusValue);
+	}
+
+	/**
+	 * 获取指定部分允许的最大值，日的最大值取决于年和月，年不做限制
+	 *
+	 * @param values      时间字段值，{second, minute, hour, dayOfMonth, monthBase1, dayOfWeekBase0, year}
+	 * @param partOrdinal 序号
+	 * @return 最大值
+	 */
+	private static int getMax(final int[] values, final int partOrdinal) {
+		final Part part = Part.of(partOrdinal);
+		switch (part) {
+			case DAY_OF_MONTH:
+				return getLastDay(values[Part.MONTH.ordinal()], values[Part.YEAR.ordinal()]);
+			case YEAR:
+				return Integer.MAX_VALUE;
+			default:
+				return part.getMax();
+		}
 	}
 
 	/**
