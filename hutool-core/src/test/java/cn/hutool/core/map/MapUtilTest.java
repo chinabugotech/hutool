@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -886,5 +888,12 @@ public class MapUtilTest {
 		}));
 		assertEquals("AAA", MapUtil.get(flattenMap, "home", new TypeReference<String>() {
 		}));
+	}
+
+	@Test
+	public void createMapTest() {
+		for (final Class<?> type : new Class<?>[]{SortedMap.class, NavigableMap.class, ConcurrentMap.class, ConcurrentNavigableMap.class}) {
+			assertInstanceOf(type, MapUtil.createMap(type));
+		}
 	}
 }

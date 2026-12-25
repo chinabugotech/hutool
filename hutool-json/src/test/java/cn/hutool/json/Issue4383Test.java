@@ -5,8 +5,10 @@ import cn.hutool.core.util.TypeUtil;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -30,6 +32,16 @@ public class Issue4383Test {
 
 		assertEquals("42", strings.groups.get("A").get(0));
 		assertEquals(Long.valueOf(42), longs.groups.get("A").get(0));
+	}
+
+	@Test
+	public void nestedGenericMapTest() {
+		final String json = "{\"groups\":{\"A\":[{\"RED\":\"42\"}]}}";
+		final EnumMap<Color, Long> enumMap = JSONUtil.toBean(json, new TypeReference<Response<EnumMap<Color, Long>>>() {}, false).groups.get("A").get(0);
+		final SortedMap<String, Long> sorted = JSONUtil.toBean(json, new TypeReference<Response<SortedMap<String, Long>>>() {}, false).groups.get("A").get(0);
+
+		assertEquals(Long.valueOf(42), enumMap.get(Color.RED));
+		assertEquals("RED", sorted.firstKey());
 	}
 
 	@Test
@@ -72,6 +84,10 @@ public class Issue4383Test {
 		JSONUtil.putDeserializer(CustomResponse.class.getField("groups").getGenericType(),
 				value -> Collections.singletonMap("A", Collections.singletonList(declared)));
 		assertSame(declared, JSONUtil.toBean(json, target, false).groups.get("A").get(0));
+	}
+
+	public enum Color {
+		RED
 	}
 
 	public static class CustomResponse<T> {
