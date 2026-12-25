@@ -16,6 +16,7 @@
 * 【core   】      成对代理项数字字符实体应合并解码（pr#4460@Github）
 * 【core   】      `Convert.chineseMoneyToNumber`支持大金额模式（pr#4475@Github）
 * 【core   】      `RadixUtil.encode`处理`Integer.MIN_VALUE`时溢出越界（pr#4474@Github）
+* 【core   】      `PunyCode` 对 Unicode 补充平面字符的编解码（pr#4429@Github）
 
 ### 🐞Bug修复
 * 【core   】      修复`ListUtil.splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题
