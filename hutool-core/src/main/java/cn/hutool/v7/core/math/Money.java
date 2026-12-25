@@ -746,26 +746,24 @@ public class Money implements Serializable, Comparable<Money> {
 	 * <p>
 	 * 将本货币对象尽可能平均分配成{@code targets}份。
 	 * 如果不能平均分配尽，则将零头放到开始的若干份中。分配
-	 * 运算能够确保不会丢失金额零头。
+	 * 运算能够确保不会丢失金额零头。负数金额的分配结果与其相反数的
+	 * 分配结果互为相反数。
 	 *
 	 * @param targets 待分配的份数
 	 * @return 货币对象数组，数组的长度与分配份数相同，数组元素
-	 * 从大到小排列，所有货币对象的金额最多只相差1分。
+	 * 按绝对值从大到小排列，所有货币对象的金额最多只相差1分。
 	 */
 	public Money[] allocate(final int targets) {
 		final Money[] results = new Money[targets];
 
-		final Money lowResult = newMoneyWithSameCurrency(cent / targets);
-		final Money highResult = newMoneyWithSameCurrency(lowResult.cent + 1);
+		final long lowCent = cent / targets;
+		// 金额为负数时，余数也为负数，此时零头为-1分
+		final long highCent = lowCent + Long.signum(cent);
+		final int remainder = (int) Math.abs(cent % targets);
 
-		final int remainder = (int) (cent % targets);
-
-		for (int i = 0; i < remainder; i++) {
-			results[i] = highResult;
-		}
-
-		for (int i = remainder; i < targets; i++) {
-			results[i] = lowResult;
+		for (int i = 0; i < targets; i++) {
+			// Money是可变对象，每一份都需要新建
+			results[i] = newMoneyWithSameCurrency(i < remainder ? highCent : lowCent);
 		}
 
 		return results;
@@ -798,8 +796,10 @@ public class Money implements Serializable, Comparable<Money> {
 			remainder -= results[i].cent;
 		}
 
-		for (int i = 0; i < remainder; i++) {
-			results[i].cent++;
+		// 金额为负数时，剩余的零头也为负数
+		final int step = Long.signum(remainder);
+		for (int i = 0; remainder != 0; i++, remainder -= step) {
+			results[i].cent += step;
 		}
 
 		return results;

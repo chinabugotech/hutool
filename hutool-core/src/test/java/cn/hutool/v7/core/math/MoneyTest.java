@@ -19,8 +19,10 @@ package cn.hutool.v7.core.math;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Currency;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class MoneyTest {
@@ -46,5 +48,32 @@ public class MoneyTest {
 		final Money jpyMoney = new Money(0, Currency.getInstance("JPY"));
 		jpyMoney.setAmount(BigDecimal.ONE);
 		assertEquals(1, jpyMoney.getCent());
+	}
+
+	@Test
+	public void allocateNegativeTest() {
+		assertArrayEquals(new long[]{334, 333, 333}, cents(new Money("10.00").allocate(3)));
+		assertArrayEquals(new long[]{-334, -333, -333}, cents(new Money("-10.00").allocate(3)));
+		assertArrayEquals(new long[]{-2, -2, -1}, cents(new Money("-0.05").allocate(3)));
+		assertArrayEquals(new long[]{-300, -300, -300}, cents(new Money("-9.00").allocate(3)));
+	}
+
+	@Test
+	public void allocateNegativeByRatiosTest() {
+		assertArrayEquals(new long[]{334, 333, 333}, cents(new Money("10.00").allocate(new long[]{1, 1, 1})));
+		assertArrayEquals(new long[]{-334, -333, -333}, cents(new Money("-10.00").allocate(new long[]{1, 1, 1})));
+		assertArrayEquals(new long[]{-7001, -3000}, cents(new Money("-100.01").allocate(new long[]{7, 3})));
+	}
+
+	@Test
+	public void allocateReturnsSeparateObjectsTest() {
+		final Money[] shares = new Money("10.01").allocate(3);
+		assertArrayEquals(new long[]{334, 334, 333}, cents(shares));
+		shares[0].addTo(new Money("1.00"));
+		assertArrayEquals(new long[]{434, 334, 333}, cents(shares));
+	}
+
+	private static long[] cents(final Money[] moneys) {
+		return Arrays.stream(moneys).mapToLong(Money::getCent).toArray();
 	}
 }
