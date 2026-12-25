@@ -650,6 +650,37 @@ public class NumberUtilTest {
 	}
 
 	@Test
+	public void rangeAtIntegerLimitsTest() {
+		assertArrayEquals(new int[]{Integer.MAX_VALUE - 1, Integer.MAX_VALUE},
+				NumberUtil.range(Integer.MAX_VALUE - 1, Integer.MAX_VALUE));
+		assertArrayEquals(new int[]{Integer.MIN_VALUE + 1, Integer.MIN_VALUE},
+				NumberUtil.range(Integer.MIN_VALUE + 1, Integer.MIN_VALUE));
+	}
+
+	@Test
+	public void rangeWithLargeSpanTest() {
+		assertArrayEquals(new int[]{-1500000000, 0, 1500000000},
+				NumberUtil.range(-1500000000, 1500000000, 1500000000));
+		assertArrayEquals(new int[]{Integer.MIN_VALUE, 0},
+				NumberUtil.range(Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE));
+		assertArrayEquals(new int[]{Integer.MAX_VALUE, -1},
+				NumberUtil.range(Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE));
+	}
+
+	@Test
+	public void rangeWithTooManyElementsTest() {
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(Integer.MIN_VALUE, Integer.MAX_VALUE, 2));
+	}
+
+	@Test
+	public void rangeStepTest() {
+		assertArrayEquals(new int[]{1, 3, 5}, NumberUtil.range(1, 6, -2));
+		assertArrayEquals(new int[]{6, 4, 2}, NumberUtil.range(6, 1, 2));
+		assertArrayEquals(new int[]{3}, NumberUtil.range(3, 3, -2));
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(1, 3, 0));
+	}
+
+	@Test
 	public void range() {
 		assertFalse(NumberUtil.isIn(new BigDecimal("1"), new BigDecimal("2"), new BigDecimal("12")));
 		assertTrue(NumberUtil.isIn(new BigDecimal("1"), new BigDecimal("1"), new BigDecimal("2")));

@@ -1466,24 +1466,21 @@ public class NumberUtil {
 	 * @param stop  结束（包含）
 	 * @param step  步进
 	 * @return 整数列表
+	 * @throws IllegalArgumentException 步进为0或元素个数超过{@link Integer#MAX_VALUE}时抛出
 	 */
 	public static int[] range(int start, int stop, int step) {
 		Assert.isFalse(step == 0, "step cannot be zero");
 
-		if (start < stop) {
-			step = Math.abs(step);
-		} else if (start > stop) {
-			step = -Math.abs(step);
-		} else {// start == end
-			return new int[]{start};
-		}
+		// 先转为long，避免区间跨度、步长绝对值和末次步进溢出
+		final long distance = (long) stop - start;
+		final long stride = Math.abs((long) step);
+		final long size = Math.abs(distance) / stride + 1;
+		Assert.isTrue(size <= Integer.MAX_VALUE, "Range is too large for an array");
 
-		int size = Math.abs((stop - start) / step) + 1;
-		int[] values = new int[size];
-		int index = 0;
-		for (int i = start; (step > 0) ? i <= stop : i >= stop; i += step) {
-			values[index] = i;
-			index++;
+		final int[] values = new int[(int) size];
+		final long increment = distance < 0 ? -stride : stride;
+		for (int i = 0; i < values.length; i++) {
+			values[i] = (int) (start + i * increment);
 		}
 		return values;
 	}
