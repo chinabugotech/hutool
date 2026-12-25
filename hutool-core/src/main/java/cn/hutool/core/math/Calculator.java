@@ -42,7 +42,9 @@ public class Calculator {
 		String firstValue, secondValue, currentOp;// 参与计算的第一个值，第二个值和算术运算符
 		while (false == postfixStack.isEmpty()) {
 			currentOp = postfixStack.pop();
-			if (false == isOperator(currentOp.charAt(0))) {// 如果不是运算符则存入操作数栈中
+			if ("~".equals(currentOp)) {// 括号前的一元负号，对括号内的结果取反
+				resultStack.push(NumberUtil.toBigDecimal(resultStack.pop().replace("~", "-")).negate().toString());
+			} else if (false == isOperator(currentOp.charAt(0))) {// 如果不是运算符则存入操作数栈中
 				currentOp = currentOp.replace("~", "-");
 				resultStack.push(currentOp);
 			} else {// 如果是运算符则从操作数栈中取两个值和该数值一起参与运算
@@ -79,7 +81,10 @@ public class Calculator {
 		char currentOp, peekOp;// 当前操作符和栈顶操作符
 		for (int i = 0; i < arr.length; i++) {
 			currentOp = arr[i];
-			if (isOperator(currentOp)) {// 如果当前字符是运算符
+			if (currentOp == '~' && count == 0 && i + 1 < arr.length && arr[i + 1] == '(') {// 括号前的一元负号
+				opStack.push(currentOp);
+				currentIndex = i + 1;
+			} else if (isOperator(currentOp)) {// 如果当前字符是运算符
 				if (count > 0) {
 					postfixStack.push(new String(arr, currentIndex, count));// 取两个运算符之间的数字
 				}
@@ -89,6 +94,9 @@ public class Calculator {
 						postfixStack.push(String.valueOf(opStack.pop()));
 					}
 					opStack.pop();
+					if (opStack.peek() == '~') {// 一元负号优先级最高，括号结束后立即作用于括号内的结果
+						postfixStack.push(String.valueOf(opStack.pop()));
+					}
 				} else {
 					while (currentOp != '(' && peekOp != ',' && compare(currentOp, peekOp)) {
 						postfixStack.push(String.valueOf(opStack.pop()));
@@ -254,15 +262,7 @@ public class Calculator {
 			out.append(c);
 		}
 
-		// 特殊处理：如果开头为 "~("，原实现会将其转为 "0~(" 形式改为以0开始的负括号处理
-		final String result = out.toString();
-		final char[] resArr = result.toCharArray();
-		if (resArr.length >= 2 && resArr[0] == '~' && resArr[1] == '(') {
-			resArr[0] = '-';
-			return "0" + new String(resArr);
-		} else {
-			return result;
-		}
+		return out.toString();
 	}
 
 	/**
