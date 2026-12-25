@@ -114,6 +114,9 @@ public class JSONArray extends ListWrapper<JSON> implements JSON, JSONGetter<Int
 
 	@Override
 	public JSON getJSON(final Integer key) {
+		if(key == null || key < 0 || key >= this.size()){
+			return null;
+		}
 		return this.raw.get(key);
 	}
 
