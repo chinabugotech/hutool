@@ -82,6 +82,7 @@
 * 【core   】      修复`Calculator`计算 `2*-(1+2)` 这类负括号时抛异常的问题（pr#4478@Github）
 * 【cron   】      修复`CronPatternUtil.nextDateAfter`对组合表达式返回错误时间及无匹配时间时抛异常的问题（pr#4482@Github）
 * 【cron   】      修复 CronPattern 在59分（秒）时跳过当天剩余时间的问题（pr#4483@Github）
+* 【json   】      修复`JSONUtil.toBean`解析 `Map<String, List<T>>` 时，内层元素仍是 JSONObject （pr#4409@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
