@@ -142,13 +142,16 @@ public class PatternMatcher {
 	 *
 	 * @param values 时间字段值，{second, minute, hour, dayOfMonth, month, dayOfWeek, year}
 	 * @param zone   时区
-	 * @return {@link Calendar}，毫秒数为0
+	 * @return {@link Calendar}，毫秒数为0，如果没有匹配的年份，返回{@code null}
 	 */
 	public Calendar nextMatchAfter(int[] values, TimeZone zone) {
+		final int[] newValues = nextMatchValuesAfter(values);
+		if (null == newValues) {
+			return null;
+		}
+
 		final Calendar calendar = Calendar.getInstance(zone);
 		calendar.set(Calendar.MILLISECOND, 0);
-
-		final int[] newValues = nextMatchValuesAfter(values);
 		for (int i = 0; i < newValues.length; i++) {
 			// 周无需设置
 			if (i != Part.DAY_OF_WEEK.ordinal()) {
@@ -174,7 +177,7 @@ public class PatternMatcher {
 	 * </pre>
 	 *
 	 * @param values 时间字段值，{second, minute, hour, dayOfMonth, month, dayOfWeek, year}
-	 * @return {@link Calendar}，毫秒数为0
+	 * @return 新的时间字段值，如果没有匹配的年份，返回{@code null}
 	 */
 	private int[] nextMatchValuesAfter(int[] values) {
 		int i = Part.YEAR.ordinal();
@@ -223,6 +226,11 @@ public class PatternMatcher {
 				}
 				i++;
 			}
+		}
+
+		if (i > Part.YEAR.ordinal()) {
+			// 指定的年份已过，没有下一个匹配
+			return null;
 		}
 
 		// 修改值以下的字段全部归最小值
