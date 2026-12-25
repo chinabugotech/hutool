@@ -17,11 +17,13 @@
 package cn.hutool.v7.cron.pattern.matcher;
 
 import cn.hutool.v7.core.date.DateUtil;
+import cn.hutool.v7.core.date.Month;
 import cn.hutool.v7.core.text.StrUtil;
 import cn.hutool.v7.cron.pattern.Part;
 
 import java.time.Year;
 import java.util.Calendar;
+import java.util.Objects;
 import java.util.TimeZone;
 
 /**
@@ -249,7 +251,8 @@ public class PatternMatcher {
 
 				nextValue = getNextMatch(values, i, 1);
 
-				if (nextValue > values[i]) {
+				// "*"的下一个值可能超出范围（如59分之后为60分），此时继续回到上一个部分
+				if (nextValue > values[i] && nextValue <= getMax(values, i)) {
 					values[i] = nextValue;
 					i--;
 					break;
@@ -267,6 +270,38 @@ public class PatternMatcher {
 		setToMin(values, i);
 		return values;
 	}
+
+	/**
+	 * 设置从指定部分到{@link Part#DAY_OF_MONTH}的部分为最小值
+	 *
+	 * @param monthBase1 月份，1-12
+	 * @param year       年份
+	 * @return 最大天数
+	 */
+	private static int getLastDay(final int monthBase1, final int year) {
+		return Objects.requireNonNull(Month.of(monthBase1 - 1))
+			.getLastDay(DateUtil.isLeapYear(year));
+	}
+
+	/**
+	 * 获取指定部分允许的最大值，日的最大值取决于年和月，年不做限制
+	 *
+	 * @param values      时间字段值，{second, minute, hour, dayOfMonth, monthBase1, dayOfWeekBase0, year}
+	 * @param partOrdinal 序号
+	 * @return 最大值
+	 */
+	private static int getMax(final int[] values, final int partOrdinal) {
+		final Part part = Part.of(partOrdinal);
+		switch (part) {
+			case DAY_OF_MONTH:
+				return getLastDay(values[Part.MONTH.ordinal()], values[Part.YEAR.ordinal()]);
+			case YEAR:
+				return Integer.MAX_VALUE;
+			default:
+				return part.getMax();
+		}
+	}
+
 
 	/**
 	 * 获取指定部分的下一个匹配值，三种结果：
