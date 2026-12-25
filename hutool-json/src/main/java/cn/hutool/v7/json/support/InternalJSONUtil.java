@@ -171,9 +171,15 @@ public final class InternalJSONUtil {
 		final int len = str.length();
 		final StringBuilder builder = new StringBuilder(len);
 		char c;
+		String escaped;
 		for (int i = 0; i < len; i++) {
 			c = str.charAt(i);
-			builder.append(escape(c));
+			escaped = escape(c);
+			if (null == escaped) {
+				builder.append(c);
+			} else {
+				builder.append(escaped);
+			}
 		}
 		return builder.toString();
 	}
@@ -286,17 +292,26 @@ public final class InternalJSONUtil {
 		if (isWrap) {
 			writer.append('"');
 		}
+		String escaped;
+		// 尚未写出的连续无需转义字符的起始位置，这些字符批量写出，避免逐字符创建字符串并写出
+		int start = 0;
 		for (int i = 0; i < len; i++) {
 			c = str.charAt(i);
-			switch (c) {
-				case '\\':
-				case '"':
-					writer.append("\\");
-					writer.append(c);
-					break;
-				default:
-					writer.append(escape(c));
+			escaped = switch (c) {
+				case '\\' -> "\\\\";
+				case '"' -> "\\\"";
+				default -> escape(c);
+			};
+			if (null != escaped) {
+				if (i > start) {
+					writer.append(str, start, i);
+				}
+				writer.append(escaped);
+				start = i + 1;
 			}
+		}
+		if (start < len) {
+			writer.append(str, start, len);
 		}
 		if (isWrap) {
 			writer.append('"');
@@ -309,7 +324,7 @@ public final class InternalJSONUtil {
 	 * 见：<a href="https://en.wikibooks.org/wiki/Unicode/Character_reference/0000-0FFF">https://en.wikibooks.org/wiki/Unicode/Character_reference/0000-0FFF</a>
 	 *
 	 * @param c 字符
-	 * @return 转义后的字符串
+	 * @return 转义后的字符串，无需转义时返回{@code null}
 	 */
 	@SuppressWarnings("UnnecessaryUnicodeEscape")
 	private static String escape(final char c) {
@@ -333,7 +348,9 @@ public final class InternalJSONUtil {
 				) {
 					return HexUtil.toUnicodeHex(c);
 				} else {
-					return Character.toString(c);
+					// return Character.toString(c);
+					// 无需转义
+					return null;
 				}
 		}
 	}
