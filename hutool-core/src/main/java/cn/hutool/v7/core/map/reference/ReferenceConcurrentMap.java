@@ -16,9 +16,9 @@
 
 package cn.hutool.v7.core.map.reference;
 
+import cn.hutool.v7.core.lang.mutable.MutableObj;
 import cn.hutool.v7.core.lang.ref.Ref;
 import cn.hutool.v7.core.lang.ref.ReferenceUtil;
-import cn.hutool.v7.core.map.MapUtil;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -152,21 +152,36 @@ public abstract class ReferenceConcurrentMap<K, V> implements ConcurrentMap<K, V
 
 	@Override
 	public V computeIfAbsent(final K key, final Function<? super K, ? extends V> mappingFunction) {
-		V result = null;
-		while (null == result) {
-			this.purgeStale();
-			final Ref<V> vReference = this.raw.computeIfAbsent(wrapKey(key),
-				kReference -> wrapValue(mappingFunction.apply(unwrap(kReference))));
+		this.purgeStale();
+		final Ref<V> existingRef = this.raw.get(wrapKey(key, null));
+		if (NullRef.NULL == existingRef) {
+			return null;
+		}
+		final V existingVal = unwrap(existingRef);
+		if (null != existingVal) {
+			return existingVal;
+		}
 
-			// issue#IA5GMH 如果vReference在此时被GC回收，则unwrap后为null，需要循环计算
-			// 但是当用户提供的值本身为null，则直接返回之
+		// issue#4425 / issue#IA5GMH:
+		// 1. 已有 entry 的值被 GC 回收但尚未入队时，直接通过 raw.compute 原子替换死值，避免 while 自旋
+		// 2. 使用局部强引用持有计算结果，避免在 wrapValue 与返回之间被 GC 回收导致返回 null
+		final MutableObj<V> resultHolder = new MutableObj<>();
+		this.raw.compute(wrapKey(key), (kReference, vReference) -> {
 			if (NullRef.NULL == vReference) {
 				// 用户提供的值本身为null
-				return null;
+				resultHolder.set(null);
+				return vReference;
 			}
-			result = unwrap(vReference);
-		}
-		return result;
+			final V current = unwrap(vReference);
+			if (null != current) {
+				resultHolder.set(current);
+				return vReference;
+			}
+			final V computed = mappingFunction.apply(key);
+			resultHolder.set(computed);
+			return wrapValue(computed);
+		});
+		return resultHolder.get();
 	}
 
 	@Override
@@ -363,8 +378,14 @@ public abstract class ReferenceConcurrentMap<K, V> implements ConcurrentMap<K, V
 			}
 
 			// 清除无效value对应的键值对
+			// 按引用身份匹配并条件删除，避免 JDK 8 下 entrySet().removeIf 无条件按 key 删除导致误删刚重算的新值
 			while ((value = (Ref<? extends V>) this.lastValueQueue.poll()) != null) {
-				MapUtil.removeByValue(this.raw, (Ref<V>) value);
+				final Ref<? extends V> stale = value;
+				this.raw.forEach((k, v) -> {
+					if (v == stale) {
+						this.raw.remove(k, v);
+					}
+				});
 				if (null != purgeListener) {
 					purgeListener.accept(null, value);
 				}

@@ -463,20 +463,32 @@ public class TypeUtil {
 	 * @param parameterizedType 泛型变量，例如List&lt;T&gt;等
 	 * @return 实际类型，可能为Class等
 	 */
-	public static Type getActualType(final Type type, ParameterizedType parameterizedType) {
+	public static Type getActualType(final Type type, final ParameterizedType parameterizedType) {
 		// 字段类型为泛型参数类型，解析对应泛型类型为真实类型，类似于List<T> a
-		Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
+		final Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
 
-		// 泛型对象中含有未被转换的泛型变量
-		if (TypeUtil.hasTypeVariable(actualTypeArguments)) {
-			actualTypeArguments = getActualTypes(type, parameterizedType.getActualTypeArguments());
-			if (ArrayUtil.isNotEmpty(actualTypeArguments)) {
-				// 替换泛型变量为实际类型，例如List<T>变为List<String>
-				parameterizedType = new ParameterizedTypeImpl(actualTypeArguments, parameterizedType.getOwnerType(), parameterizedType.getRawType());
+		// 泛型变量可能嵌套在泛型参数内部，如Map<String, List<T>>，需逐层递归解析实参
+		Type[] resolvedTypeArguments = null;
+		Type actualTypeArgument;
+		for (int i = 0; i < actualTypeArguments.length; i++) {
+			// 递归解析，同时支持泛型变量（T）、泛型对象（List<T>）和泛型数组（T[]）
+			actualTypeArgument = getActualType(type, actualTypeArguments[i]);
+			if (actualTypeArgument != actualTypeArguments[i]) {
+				if (null == resolvedTypeArguments) {
+					// 延迟创建，无泛型变量时不产生新对象
+					resolvedTypeArguments = actualTypeArguments.clone();
+				}
+				resolvedTypeArguments[i] = actualTypeArgument;
 			}
 		}
 
-		return parameterizedType;
+		// 泛型参数中没有需要替换的泛型变量，原样返回
+		if (null == resolvedTypeArguments) {
+			return parameterizedType;
+		}
+
+		// 替换泛型变量为实际类型，例如Map<String, List<T>>变为Map<String, List<Item>>
+		return new ParameterizedTypeImpl(resolvedTypeArguments, parameterizedType.getOwnerType(), parameterizedType.getRawType());
 	}
 
 	/**
