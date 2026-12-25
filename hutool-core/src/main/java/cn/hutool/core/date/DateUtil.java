@@ -881,8 +881,13 @@ public class DateUtil extends CalendarUtil {
 		if (iso8601String == null) {
 			return null;
 		}
-		final int length = iso8601String.length();
+		int length = iso8601String.length();
 		if (StrUtil.contains(iso8601String, 'Z')) {
+			if (StrUtil.contains(iso8601String, CharUtil.DOT)) {
+				// 毫秒部分超出3位（微秒、纳秒）时截断为3位，避免被当作毫秒数累加，见issue#2887
+				iso8601String = normalizeMillSeconds(iso8601String, ".", "Z");
+				length = iso8601String.length();
+			}
 			if (length == DatePattern.UTC_PATTERN.length() - 4) {
 				// 格式类似：2018-09-13T05:34:31Z，-4表示减去4个单引号的长度
 				return parse(iso8601String, DatePattern.UTC_FORMAT);
