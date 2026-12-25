@@ -155,4 +155,22 @@ public class CalculatorTest {
 		assertEquals(9.0, calculator.calculate("4 + 5"), 0);
 		assertEquals(18.0, calculator.calculate("3 * 6"), 0);
 	}
+
+	@Test
+	public void negatedParenthesesTest() {
+		// 运算符之后的负括号
+		assertEquals(-6.0, Calculator.conversion("2*-(1+2)"), 0.001);
+		assertEquals(-1.0, Calculator.conversion("1+-(2)"), 0.001);
+		assertEquals(7.0, Calculator.conversion("5--(1+1)"), 0.001);
+		assertEquals(-2.0, Calculator.conversion("6/-(1+2)"), 0.001);
+
+		// 左括号之后的负括号，包括嵌套
+		assertEquals(6.0, Calculator.conversion("3-(-(2+1))"), 0.001);
+		assertEquals(3.0, Calculator.conversion("-(-(1+2))"), 0.001);
+		assertEquals(-3.0, Calculator.conversion("-((1+2))"), 0.001);
+
+		// 负号的优先级高于其它运算符
+		assertEquals(-8.0, Calculator.conversion("4/-(1+1)*4"), 0.001);
+		assertEquals(-7.0, Calculator.conversion("-(1+2)*3+2"), 0.001);
+	}
 }
