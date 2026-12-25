@@ -38,7 +38,7 @@ public class CronPatternUtil {
 	 *
 	 * @param pattern 表达式
 	 * @param start 起始时间
-	 * @return 日期
+	 * @return 日期，如果没有下一个匹配的日期，返回{@code null}
 	 * @since 4.5.8
 	 */
 	public static Date nextDateAfter(final CronPattern pattern, final Date start) {
