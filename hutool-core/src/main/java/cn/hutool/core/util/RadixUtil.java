@@ -52,8 +52,8 @@ public class RadixUtil {
 	 * @return 自定义进制字符串
 	 */
 	public static String encode(String radixs, int num) {
-		//考虑到负数问题
-		long tmpNum = (num >= 0 ? num : (0x100000000L - (~num + 1)));
+		// 考虑到负数问题，使用无符号扩展避免 Integer.MIN_VALUE 取反加一溢出
+		long tmpNum = Integer.toUnsignedLong(num);
 		return encode(radixs, tmpNum, 32);
 	}
 
