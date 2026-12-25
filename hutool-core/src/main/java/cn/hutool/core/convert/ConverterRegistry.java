@@ -7,6 +7,7 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.lang.Opt;
 import cn.hutool.core.lang.Pair;
 import cn.hutool.core.lang.TypeReference;
+import cn.hutool.core.lang.reflect.ActualTypeMapperPool;
 import cn.hutool.core.map.SafeConcurrentHashMap;
 import cn.hutool.core.util.*;
 
@@ -167,7 +168,7 @@ public class ConverterRegistry implements Serializable {
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> Converter<T> getCustomConverter(Type type) {
-		return (null == customConverterMap) ? null : (Converter<T>) customConverterMap.get(type);
+		return (null == customConverterMap) ? null : (Converter<T>) customConverterMap.get(ActualTypeMapperPool.getConversionLookupType(type));
 	}
 
 	/**
@@ -214,7 +215,7 @@ public class ConverterRegistry implements Serializable {
 
 		// 自定义对象转换
 		if(value instanceof TypeConverter){
-			return ObjUtil.defaultIfNull((T) ((TypeConverter) value).convert(type, value), defaultValue);
+			return ObjUtil.defaultIfNull((T) ((TypeConverter) value).convert(ActualTypeMapperPool.getConversionLookupType(type), value), defaultValue);
 		}
 
 		// 标准转换器

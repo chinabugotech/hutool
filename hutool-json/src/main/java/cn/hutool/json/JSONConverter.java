@@ -8,6 +8,7 @@ import cn.hutool.core.convert.Converter;
 import cn.hutool.core.convert.ConverterRegistry;
 import cn.hutool.core.convert.impl.ArrayConverter;
 import cn.hutool.core.convert.impl.BeanConverter;
+import cn.hutool.core.lang.reflect.ActualTypeMapperPool;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -114,7 +115,7 @@ public class JSONConverter implements Converter<JSON> {
 		}
 
 		if(value instanceof JSON){
-			final JSONDeserializer<?> deserializer = GlobalSerializeMapping.getDeserializer(targetType);
+			final JSONDeserializer<?> deserializer = GlobalSerializeMapping.getDeserializer(ActualTypeMapperPool.getConversionLookupType(targetType));
 			if(null != deserializer) {
 				//noinspection unchecked
 				return (T) deserializer.deserialize((JSON) value);
@@ -130,7 +131,7 @@ public class JSONConverter implements Converter<JSON> {
 
 				final JSONConfig config = ((JSONGetter<?>) value).getConfig();
 				final Converter<T> converter = new BeanConverter<>(targetType,
-						InternalJSONUtil.toCopyOptions(config).setIgnoreError(ignoreError).setFormatIfDate(config.getDateFormat()));
+						InternalJSONUtil.toCopyOptions(config, null, targetType).setIgnoreError(ignoreError).setFormatIfDate(config.getDateFormat()));
 				return converter.convertWithCheck(value, null, ignoreError);
 			}
 		}
