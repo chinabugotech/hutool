@@ -216,8 +216,13 @@ public class ChineseNumberParser {
 				//单位
 				if (unit.secUnit) {
 					// 节单位，按照节求和
-					section = (section + number) * unit.value;
-					result += section;
+					section += number;
+					if (result < unit.value) {
+						// 更大的节单位作用于之前的所有节，如“一万二千亿”中的亿
+						result = (result + section) * unit.value;
+					} else {
+						result += section * unit.value;
+					}
 					section = 0;
 				} else {
 					// 非节单位，和单位前的单数字组合为值
