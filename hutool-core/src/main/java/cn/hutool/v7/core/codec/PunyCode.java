@@ -88,20 +88,20 @@ public class PunyCode {
 		int n = INITIAL_N;
 		int delta = 0;
 		int bias = INITIAL_BIAS;
-		final int length = input.length();
-		final StringBuilder output = new StringBuilder(length * 4);
+		final StringBuilder output = new StringBuilder();
 		// Copy all basic code points to the output
+		final int[] codePoints = input.codePoints().toArray();
+		final int length = codePoints.length;
 		int b = 0;
-		for (int i = 0; i < length; i++) {
-			final char c = input.charAt(i);
+		for (final int c : codePoints) {
 			if (isBasic(c)) {
-				output.append(c);
+				output.append((char) c);
 				b++;
 			}
 		}
 		// Append delimiter
 		if (b > 0) {
-			if(b == length){
+			if (b == length) {
 				// 无需要编码的字符
 				return output.toString();
 			}
@@ -111,8 +111,7 @@ public class PunyCode {
 		while (h < length) {
 			int m = Integer.MAX_VALUE;
 			// Find the minimum code point >= n
-			for (int i = 0; i < length; i++) {
-				final char c = input.charAt(i);
+			for (final int c : codePoints) {
 				if (c >= n && c < m) {
 					m = c;
 				}
@@ -122,8 +121,7 @@ public class PunyCode {
 			}
 			delta = delta + (m - n) * (h + 1);
 			n = m;
-			for (int j = 0; j < length; j++) {
-				final int c = input.charAt(j);
+			for (final int c : codePoints) {
 				if (c < n) {
 					delta++;
 					if (0 == delta) {
@@ -198,20 +196,21 @@ public class PunyCode {
 		int n = INITIAL_N;
 		int i = 0;
 		int bias = INITIAL_BIAS;
-		final int length = input.length();
-		final StringBuilder output = new StringBuilder(length / 4 + 1);
+		final int[] output = new int[input.length()];
+		int size = 0;
 		int d = input.lastIndexOf(DELIMITER);
 		if (d > 0) {
 			for (int j = 0; j < d; j++) {
 				final char c = input.charAt(j);
 				if (isBasic(c)) {
-					output.append(c);
+					output[size++] = c;
 				}
 			}
 			d++;
 		} else {
 			d = 0;
 		}
+		final int length = input.length();
 		while (d < length) {
 			final int oldi = i;
 			int w = 1;
@@ -238,17 +237,21 @@ public class PunyCode {
 				}
 				w = w * (BASE - t);
 			}
-			bias = adapt(i - oldi, output.length() + 1, oldi == 0);
-			if (i / (output.length() + 1) > Integer.MAX_VALUE - n) {
+			bias = adapt(i - oldi, size + 1, oldi == 0);
+			if (i / (size + 1) > Integer.MAX_VALUE - n) {
 				throw new HutoolException("OVERFLOW");
 			}
-			n = n + i / (output.length() + 1);
-			i = i % (output.length() + 1);
-			output.insert(i, (char) n);
-			i++;
+			n = n + i / (size + 1);
+			i = i % (size + 1);
+			if (!Character.isValidCodePoint(n)) {
+				throw new HutoolException("BAD_INPUT");
+			}
+			System.arraycopy(output, i, output, i + 1, size - i);
+			output[i++] = n;
+			size++;
 		}
 
-		return output.toString();
+		return new String(output, 0, size);
 	}
 
 	private static int adapt(int delta, final int numpoints, final boolean first) {
@@ -266,7 +269,7 @@ public class PunyCode {
 		return k + ((BASE - TMIN + 1) * delta) / (delta + SKEW);
 	}
 
-	private static boolean isBasic(final char c) {
+	private static boolean isBasic(final int c) {
 		return c < 0x80;
 	}
 
