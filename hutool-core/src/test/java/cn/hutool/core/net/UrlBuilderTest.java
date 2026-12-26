@@ -6,6 +6,7 @@ import cn.hutool.core.net.url.UrlPath;
 import cn.hutool.core.util.CharsetUtil;
 import org.junit.jupiter.api.Test;
 
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
@@ -491,5 +492,51 @@ public class UrlBuilderTest {
 	public void issueIAAOC1Test() {
 		final UrlBuilder urlBuilder = UrlBuilder.ofHttp("http://localhost:9999/getReportDataList?goodsName=工业硫酸98%&conReportTypeId=1");
 		assertEquals("http://localhost:9999/getReportDataList?goodsName=%E5%B7%A5%E4%B8%9A%E7%A1%AB%E9%85%B898%25&conReportTypeId=1", urlBuilder.build());
+	}
+
+	@Test
+	public void ofURIWithEncodedPathTest() {
+		// URI中path已编码的部分只能解码一次，且`%2F`不是路径分隔符，结果应与传入字符串一致
+		final String[] urls = {
+				"https://gitlab.com/api/v4/projects/group%2Fapp/issues",
+				"https://registry.npmjs.org/@babel%2Fcore",
+				"https://hutool.cn/a%252Fb",
+				"https://hutool.cn/100%25ab",
+		};
+		for (final String url : urls) {
+			assertEquals(url, UrlBuilder.of(URI.create(url), CharsetUtil.CHARSET_UTF_8).build());
+			assertEquals(url, UrlBuilder.of(url).build());
+		}
+	}
+
+	@Test
+	public void ofURIWithNullCharsetTest() throws MalformedURLException {
+		// 编码为null表示不解码也不编码，path保持原样
+		final URI uri = URI.create("https://hutool.cn/a%20b/c%2Fd");
+		final String build = UrlBuilder.of(uri, null).build();
+		assertEquals("https://hutool.cn/a%20b/c%2Fd", build);
+		assertEquals(UrlBuilder.of(uri.toURL(), null).build(), build);
+	}
+
+	@Test
+	public void ofURITest() {
+		final String[] urls = {
+				"https://hutool.cn",
+				"https://hutool.cn/",
+				"https://hutool.cn/aaa/bbb/",
+				"https://hutool.cn/a%20b",
+				"https://hutool.cn/%E4%BD%A0",
+				"https://hutool.cn/a%3Fb",
+				"https://hutool.cn:8080/aaa/bbb?ie=UTF-8&wd=test#frag",
+		};
+		for (final String url : urls) {
+			assertEquals(UrlBuilder.of(url).build(), UrlBuilder.of(URI.create(url), CharsetUtil.CHARSET_UTF_8).build());
+		}
+
+		// 从URI构建后追加参数
+		final String build = UrlBuilder.of(URI.create("https://hutool.cn/a%20b?wd=test"), CharsetUtil.CHARSET_UTF_8)
+				.addQuery("page", 1)
+				.build();
+		assertEquals("https://hutool.cn/a%20b?wd=test&page=1", build);
 	}
 }
