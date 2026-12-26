@@ -1,8 +1,10 @@
 package cn.hutool.cache.file;
 
 import java.io.File;
+import java.util.Iterator;
 
 import cn.hutool.cache.Cache;
+import cn.hutool.cache.impl.CacheObj;
 import cn.hutool.cache.impl.LRUCache;
 
 /**
@@ -51,6 +53,20 @@ public class LRUFileCache extends AbstractFileCache{
 			@Override
 			public boolean isFull() {
 				return LRUFileCache.this.usedSize > this.capacity;
+			}
+
+			@Override
+			protected int pruneCache() {
+				int count = super.pruneCache();
+				// 从最久未使用的文件开始移除，直到已使用空间不超过容量
+				final Iterator<CacheObj<File, byte[]>> values = cacheObjIter();
+				while (isFull() && values.hasNext()) {
+					final CacheObj<File, byte[]> co = values.next();
+					values.remove();
+					onRemove(co.getKey(), co.getValue());
+					count++;
+				}
+				return count;
 			}
 
 			@Override
