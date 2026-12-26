@@ -16,6 +16,7 @@ import java.nio.charset.Charset;
 import java.sql.*;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -27,9 +28,14 @@ import java.util.regex.Pattern;
 public class SqlUtil {
 
 	/**
-	 * 创建SQL中的order by语句的正则
+	 * 跳过引号和注释，匹配括号和 ORDER BY 子句的起始位置
 	 */
-	private static final Pattern PATTERN_ORDER_BY = PatternPool.get("(.*)\\s+order\\s+by\\s+[^\\s]+", Pattern.CASE_INSENSITIVE);
+	private static final Pattern PATTERN_ORDER_BY = PatternPool.get(
+			"'[^']*'|\"[^\"]*\"|`[^`]*`|\\[[^]]*]|\\$\\$.*?\\$\\$"
+					+ "|--[^\\r\\n]*[\\r\\n]*|/\\*.*?\\*/|[()]"
+					// 保留行注释后的换行，避免注释掉 count 子查询的右括号
+					+ "|(?:\\r\\n|\\s|(?<=\\s))(order\\s+by\\s+)(?=\\S)",
+			Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
 	/**
 	 * SQL中的in语句部分的正则
 	 */
@@ -262,16 +268,29 @@ public class SqlUtil {
 	}
 
 	/**
-	 * 移除 SQL中的 ORDER BY 子句
+	 * 移除 SQL 最外层的 ORDER BY 子句，保留子查询和窗口函数中的排序
 	 *
 	 * @param selectSql 原始 SQL
 	 * @return 移除 ORDER BY 子句后的 SQL
 	 * @since 5.8.41
 	 */
 	public static String removeOuterOrderBy(final String selectSql) {
-		// 去除order by 子句
-		String sql = ReUtil.getGroup1(PATTERN_ORDER_BY, selectSql);
-		return sql == null ? selectSql : sql;
+		if (StrUtil.isEmpty(selectSql)) {
+			return selectSql;
+		}
+		final Matcher matcher = PATTERN_ORDER_BY.matcher(selectSql);
+		int depth = 0;
+		while (matcher.find()) {
+			final char ch = selectSql.charAt(matcher.start());
+			if ('(' == ch) {
+				depth++;
+			} else if (')' == ch) {
+				depth--;
+			} else if (0 == depth && matcher.start(1) >= 0) {
+				return StrUtil.subPre(selectSql, matcher.start());
+			}
+		}
+		return selectSql;
 	}
 
 	/**
