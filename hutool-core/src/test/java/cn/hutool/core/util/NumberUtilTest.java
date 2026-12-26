@@ -776,6 +776,26 @@ public class NumberUtilTest {
 	}
 
 	@Test
+	public void testDivisorWithNegativeAndZero() {
+		// 最大公约数恒为非负，结果不应随参数顺序变化
+		assertEquals(6, NumberUtil.divisor(12, -18));
+		assertEquals(6, NumberUtil.divisor(-12, 18));
+		assertEquals(6, NumberUtil.divisor(-12, -18));
+		assertEquals(5, NumberUtil.divisor(5, 0));
+		assertEquals(5, NumberUtil.divisor(0, 5));
+		assertEquals(0, NumberUtil.divisor(0, 0));
+	}
+
+	@Test
+	public void testMultipleWithNegativeAndZero() {
+		// 最小公倍数恒为非负
+		assertEquals(12, NumberUtil.multiple(-4, 6));
+		assertEquals(12, NumberUtil.multiple(4, -6));
+		assertEquals(0, NumberUtil.multiple(5, 0));
+		assertEquals(0, NumberUtil.multiple(0, 5));
+	}
+
+	@Test
 	public void testGetFloatBinaryStr() {
 		// 获取浮点数的 IEEE 754 原始比特位字符串
 		final String result = NumberUtil.getBinaryStr(3.5);
