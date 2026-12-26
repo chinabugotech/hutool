@@ -1676,12 +1676,18 @@ public class NumberUtil {
 	 * @return 最大公约数
 	 */
 	public static int divisor(int m, int n) {
-		while (m % n != 0) {
-			int temp = m % n;
-			m = n;
-			n = temp;
-		}
-		return n;
+		// 转为 long 取绝对值，最大公约数恒为非负，且避免对 0 取余
+	long a = Math.abs((long) m);
+	long b = Math.abs((long) n);
+	while (b != 0) {
+		long temp = a % b;
+		a = b;
+		b = temp;
+	}
+	if (a > Integer.MAX_VALUE) {
+		throw new ArithmeticException("Integer overflow: gcd(" + m + ", " + n + ")");
+	}
+	return (int) a;
 	}
 
 	/**
@@ -1692,12 +1698,15 @@ public class NumberUtil {
 	 * @return 最小公倍数
 	 */
 	public static int multiple(int m, int n) {
-		// 先计算最大公约数
+		if (0 == m || 0 == n) {
+		return 0;
+	}
+	// 先计算最大公约数
 		int gcd = divisor(m, n);
-		// 使用长整型避免溢出，再转换回整型
-		long result = (long) m / gcd * (long) n;
+		// 使用长整型避免溢出，最小公倍数取非负值，再转换回整型
+		long result = Math.abs((long) m / gcd * (long) n);
 		// 检查结果是否在int范围内
-		if (result > Integer.MAX_VALUE || result < Integer.MIN_VALUE) {
+		if (result > Integer.MAX_VALUE) {
 			throw new ArithmeticException("Integer overflow: " + m + " * " + n + " / " + gcd);
 		}
 		return (int) result;
