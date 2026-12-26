@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import cn.hutool.cache.file.AbstractFileCache;
 import cn.hutool.cache.file.LFUFileCache;
 import cn.hutool.cache.file.LRUFileCache;
 import cn.hutool.core.io.FileUtil;
@@ -52,5 +53,15 @@ public class FileCacheTest {
 		largeFileCache.getFileBytes(FileUtil.writeBytes(new byte[900], new File(dir, "large.bin")));
 		assertEquals(1, largeFileCache.getCachedFilesCount());
 		assertEquals(900, largeFileCache.getUsedSize());
+	}
+
+	@Test
+	public void largeCapacityTest(@TempDir final File dir) {
+		// 容量为字节数，不应据此预先分配Map空间，否则会内存溢出
+		final File file = FileUtil.writeBytes(new byte[10], new File(dir, "small.bin"));
+		for (final AbstractFileCache cache : new AbstractFileCache[]{new LRUFileCache(1 << 30), new LFUFileCache(1 << 30)}) {
+			assertSame(cache.getFileBytes(file), cache.getFileBytes(file));
+			assertEquals(10, cache.getUsedSize());
+		}
 	}
 }

@@ -2,6 +2,7 @@ package cn.hutool.cache.file;
 
 import java.io.File;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 
 import cn.hutool.cache.Cache;
 import cn.hutool.cache.impl.CacheObj;
@@ -49,6 +50,11 @@ public class LRUFileCache extends AbstractFileCache{
 	protected Cache<File, byte[]> initCache() {
 		return new LRUCache<File, byte[]>(LRUFileCache.this.capacity, super.timeout) {
 			private static final long serialVersionUID = 1L;
+
+			{
+				// 文件缓存的容量为字节数，不能作为Map的初始大小
+				this.cacheMap = new LinkedHashMap<>(16, 0.75f, true);
+			}
 
 			@Override
 			public boolean isFull() {
