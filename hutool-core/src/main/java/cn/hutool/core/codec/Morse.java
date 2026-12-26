@@ -127,9 +127,9 @@ public class Morse {
 
 		text = text.toUpperCase(Locale.ROOT);
 		final StringBuilder morseBuilder = new StringBuilder();
-		final int len = text.codePointCount(0, text.length());
-		for (int i = 0; i < len; i++) {
+		for (int i = 0; i < text.length(); ) {
 			int codePoint = text.codePointAt(i);
+			i += Character.charCount(codePoint);
 			String word = ALPHABETS.get(codePoint);
 			if (word == null) {
 				word = Integer.toBinaryString(codePoint);
