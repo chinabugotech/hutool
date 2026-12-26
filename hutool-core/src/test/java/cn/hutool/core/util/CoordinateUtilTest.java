@@ -26,6 +26,18 @@ public class CoordinateUtilTest {
 	}
 
 	@Test
+	public void outOfChinaUnchangedTest() {
+		// GCJ-02只对国内有效，国外坐标两个方向都应原样返回
+		final CoordinateUtil.Coordinate tokyo = CoordinateUtil.wgs84ToGcj02(139.767, 35.681);
+		assertEquals(139.767, tokyo.getLng(), 0);
+		assertEquals(35.681, tokyo.getLat(), 0);
+
+		final CoordinateUtil.Coordinate london = CoordinateUtil.gcj02ToWgs84(-0.1276, 51.5074);
+		assertEquals(-0.1276, london.getLng(), 0);
+		assertEquals(51.5074, london.getLat(), 0);
+	}
+
+	@Test
 	public void wgs84toBd09Test() {
 		final CoordinateUtil.Coordinate coordinate = CoordinateUtil.wgs84ToBd09(116.404, 39.915);
 		assertEquals(116.41662724378733D, coordinate.getLng(), 0);
