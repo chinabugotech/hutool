@@ -73,7 +73,8 @@ public final class UrlBuilder implements Builder<String> {
 	 * @return UrlBuilder
 	 */
 	public static UrlBuilder of(URI uri, Charset charset) {
-		return of(uri.getScheme(), uri.getHost(), uri.getPort(), uri.getPath(), uri.getRawQuery(), uri.getFragment(), charset);
+		// getPath()返回的是已解码的内容，再次解析会重复解码，且%2F会被误认为路径分隔符，因此使用原始path
+		return of(uri.getScheme(), uri.getHost(), uri.getPort(), uri.getRawPath(), uri.getRawQuery(), uri.getFragment(), charset);
 	}
 
 	/**
