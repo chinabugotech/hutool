@@ -60,6 +60,9 @@ public class CoordinateUtil {
 	 * @return 火星坐标 (GCJ-02)
 	 */
 	public static Coordinate wgs84ToGcj02(double lng, double lat) {
+		if (outOfChina(lng, lat)) {
+			return new Coordinate(lng, lat);
+		}
 		return new Coordinate(lng, lat).offset(offset(lng, lat, true));
 	}
 
@@ -84,6 +87,9 @@ public class CoordinateUtil {
 	 * @return WGS84 坐标
 	 */
 	public static Coordinate gcj02ToWgs84(double lng, double lat) {
+		if (outOfChina(lng, lat)) {
+			return new Coordinate(lng, lat);
+		}
 		return new Coordinate(lng, lat).offset(offset(lng, lat, false));
 	}
 
