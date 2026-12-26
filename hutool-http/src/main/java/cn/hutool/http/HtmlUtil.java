@@ -23,7 +23,8 @@ public class HtmlUtil {
 	public static final String LT = StrUtil.HTML_LT;
 	public static final String GT = StrUtil.HTML_GT;
 
-	public static final String RE_HTML_MARK = "(<[^<]*?>)|(<[\\s]*?/[^<]*?>)|(<[^<]*?/[\\s]*?>)";
+	// 标签的 "<" 后须紧跟字母、"/"、"!" 或 "?"（"/" 前允许空白），避免误删 "1 < 2" 这样的普通文本
+	public static final String RE_HTML_MARK = "<(?=[a-zA-Z!?]|\\s*/)[^<]*?>";
 	public static final String RE_HTML_EMPTY_MARK = "<(\\w+)([^>]*)>\\s*</\\1>";
 	public static final String RE_SCRIPT = "<[\\s]*?script[^>]*?>.*?<[\\s]*?\\/[\\s]*?script[\\s]*?>";
 
