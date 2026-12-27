@@ -250,8 +250,8 @@ public class NumberConverter extends AbstractConverter<Number> {
 	 * @return 结果
 	 */
 	private static BigInteger toBigInteger(Object value, Function<Object, String> toStrFunc) {
-		if (value instanceof Long) {
-			return BigInteger.valueOf((Long) value);
+		if (value instanceof Number) {
+			return NumberUtil.toBigInteger((Number) value);
 		} else if (value instanceof Boolean) {
 			return (boolean) value ? BigInteger.ONE : BigInteger.ZERO;
 		}

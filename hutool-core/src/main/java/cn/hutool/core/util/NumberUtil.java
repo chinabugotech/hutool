@@ -2327,7 +2327,7 @@ public class NumberUtil {
 
 	/**
 	 * 数字转{@link BigInteger}<br>
-	 * null转换为0
+	 * null转换为0，小数部分被舍弃
 	 *
 	 * @param number 数字
 	 * @return {@link BigInteger}
@@ -2345,6 +2345,10 @@ public class NumberUtil {
 		}
 
 		Assert.isTrue(isValidNumber(number), "Number is invalid!");
+		if (number instanceof BigDecimal || number instanceof Double || number instanceof Float) {
+			// 可能超出long的范围，不能使用longValue
+			return toBigDecimal(number).toBigInteger();
+		}
 		return toBigInteger(number.longValue());
 	}
 
