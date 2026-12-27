@@ -47,6 +47,12 @@ public class MoneyTest {
 	}
 
 	@Test
+	public void allocateZeroRatioTest() {
+		assertArrayEquals(new long[]{0, 1, 0}, cents(new Money("0.01").allocate(new long[]{0, 1, 1})));
+		assertArrayEquals(new long[]{0, -1, 0}, cents(new Money("-0.01").allocate(new long[]{0, 1, 1})));
+	}
+
+	@Test
 	public void allocateReturnsSeparateObjectsTest() {
 		final Money[] shares = new Money("10.01").allocate(3);
 		assertArrayEquals(new long[]{334, 334, 333}, cents(shares));

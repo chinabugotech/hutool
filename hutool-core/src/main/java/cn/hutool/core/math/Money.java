@@ -748,7 +748,7 @@ public class Money implements Serializable, Comparable<Money> {
 	 *
 	 * <p>
 	 * 将本货币对象按照规定的比例分配成若干份。分配所剩的零头
-	 * 从第一份开始顺序分配。分配运算确保不会丢失金额零头。
+	 * 从第一份非零比例的份额开始顺序分配。分配运算确保不会丢失金额零头。
 	 * 负数金额的分配结果与其相反数的分配结果互为相反数。
 	 *
 	 * @param ratios 分配比例数组，每一个比例是一个长整型，代表
@@ -773,8 +773,12 @@ public class Money implements Serializable, Comparable<Money> {
 
 		// 金额为负数时，剩余的零头也为负数
 		final int step = Long.signum(remainder);
-		for (int i = 0; remainder != 0; i++, remainder -= step) {
+		for (int i = 0; remainder != 0; i++) {
+			if (ratios[i] == 0) {
+				continue;
+			}
 			results[i].cent += step;
+			remainder -= step;
 		}
 
 		return results;
