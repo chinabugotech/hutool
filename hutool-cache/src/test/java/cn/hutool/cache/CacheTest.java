@@ -4,9 +4,11 @@ import cn.hutool.cache.impl.TimedCache;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.ReflectUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -126,6 +128,25 @@ public class CacheTest {
 		timedCache.cancelPruneSchedule();
 	}
 
+	@Test
+	public void reschedulePruneTest() {
+		final TimedCache<String, String> cache = CacheUtil.newTimedCache(1000, 60_000);
+		// 直接检查任务状态，避免依赖定时器的执行时机。
+		final ScheduledFuture<?> first = (ScheduledFuture<?>) ReflectUtil.getFieldValue(cache, "pruneJobFuture");
+		try {
+			cache.schedulePrune(30_000);
+			assertTrue(first.isCancelled());
+
+			final ScheduledFuture<?> second = (ScheduledFuture<?>) ReflectUtil.getFieldValue(cache, "pruneJobFuture");
+			assertThrows(IllegalArgumentException.class, () -> cache.schedulePrune(0));
+			assertFalse(second.isDone());
+			cache.cancelPruneSchedule();
+			assertTrue(second.isCancelled());
+		} finally {
+			first.cancel(false);
+			cache.cancelPruneSchedule();
+		}
+	}
 
 	/**
 	 * TimedCache的数据过期后不是每次都触发监听器onRemove，而是偶尔触发onRemove
