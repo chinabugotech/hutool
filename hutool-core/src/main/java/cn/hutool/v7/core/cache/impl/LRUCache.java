@@ -42,7 +42,7 @@ public class LRUCache<K, V> extends LockedCache<K, V> {
 	/**
 	 * 构造<br>
 	 * 默认无超时
-	 * @param capacity 容量
+	 * @param capacity 容量，{@code 0}表示无大小限制
 	 */
 	public LRUCache(final int capacity) {
 		this(capacity, 0);
@@ -50,7 +50,7 @@ public class LRUCache<K, V> extends LockedCache<K, V> {
 
 	/**
 	 * 构造
-	 * @param capacity 容量
+	 * @param capacity 容量，{@code 0}表示无大小限制
 	 * @param timeout 默认超时时间，单位：毫秒
 	 */
 	public LRUCache(int capacity, final long timeout) {

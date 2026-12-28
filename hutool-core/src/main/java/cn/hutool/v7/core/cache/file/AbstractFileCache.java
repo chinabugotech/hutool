@@ -33,16 +33,16 @@ public abstract class AbstractFileCache implements Serializable{
 	@Serial
 	private static final long serialVersionUID = 1L;
 
-	/** 容量 */
+	/** 容量（字节数） */
 	protected final int capacity;
-	/** 缓存的最大文件大小，文件大于此大小时将不被缓存 */
+	/** 缓存的最大文件大小（字节数），文件大于此大小时将不被缓存 */
 	protected final int maxFileSize;
 	/** 默认超时时间，0表示无默认超时 */
 	protected final long timeout;
 	/** 缓存实现 */
 	protected final Cache<File, byte[]> cache;
 
-	/** 已使用缓存空间 */
+	/** 已使用缓存空间（字节数） */
 	protected int usedSize;
 
 	/**

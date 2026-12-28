@@ -41,7 +41,7 @@ public class LFUCache<K, V> extends LockedCache<K, V> {
 	/**
 	 * 构造
 	 *
-	 * @param capacity 容量
+	 * @param capacity 容量（键值对数量）
 	 */
 	public LFUCache(final int capacity) {
 		this(capacity, 0);
@@ -50,7 +50,7 @@ public class LFUCache<K, V> extends LockedCache<K, V> {
 	/**
 	 * 构造
 	 *
-	 * @param capacity 容量
+	 * @param capacity 容量（键值对数量）
 	 * @param timeout 过期时长
 	 */
 	public LFUCache(int capacity, final long timeout) {
@@ -60,8 +60,6 @@ public class LFUCache<K, V> extends LockedCache<K, V> {
 
 		this.capacity = capacity;
 		this.timeout = timeout;
-		//lock = new ReentrantLock();
-		//cacheMap = new HashMap<>(capacity + 1, 1.0f);
 		lock = NoLock.INSTANCE;
 		cacheMap = new ConcurrentHashMap<>(capacity + 1, 1.0f);
 	}

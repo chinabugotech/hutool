@@ -63,13 +63,14 @@ public class LFUFileCache extends AbstractFileCache{
 
 	@Override
 	protected Cache<File, byte[]> initCache() {
-		return new LFUCache<>(LFUFileCache.this.capacity, LFUFileCache.this.timeout) {
+		// 容量以文件字节数计量，内层缓存不限制条目数量，由pruneCache按usedSize淘汰
+		return new LFUCache<>(0, LFUFileCache.this.timeout) {
 			@Serial
 			private static final long serialVersionUID = 1L;
 
 			@Override
 			public boolean isFull() {
-				return LFUFileCache.this.usedSize > this.capacity;
+				return LFUFileCache.this.usedSize > LFUFileCache.this.capacity;
 			}
 
 			@Override

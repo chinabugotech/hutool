@@ -17,10 +17,12 @@
 package cn.hutool.v7.core.cache.file;
 
 import cn.hutool.v7.core.cache.Cache;
+import cn.hutool.v7.core.cache.impl.CacheObj;
 import cn.hutool.v7.core.cache.impl.LRUCache;
 
 import java.io.File;
 import java.io.Serial;
+import java.util.Iterator;
 
 /**
  *  使用LRU缓存文件，以解决频繁读取文件引起的性能问题
@@ -53,7 +55,7 @@ public class LRUFileCache extends AbstractFileCache{
 
 	/**
 	 * 构造
-	 * @param capacity 缓存容量
+	 * @param capacity 缓存容量（文件字节数）
 	 * @param maxFileSize 文件最大大小
 	 * @param timeout 默认超时时间，0表示无默认超时
 	 */
@@ -63,13 +65,28 @@ public class LRUFileCache extends AbstractFileCache{
 
 	@Override
 	protected Cache<File, byte[]> initCache() {
-		return new LRUCache<>(LRUFileCache.this.capacity, super.timeout) {
+		// 容量以文件字节数计量，内层缓存不限制条目数量，由pruneCache按usedSize淘汰
+		return new LRUCache<>(0, super.timeout) {
 			@Serial
 			private static final long serialVersionUID = 1L;
 
 			@Override
 			public boolean isFull() {
-				return LRUFileCache.this.usedSize > this.capacity;
+				return LRUFileCache.this.usedSize > LRUFileCache.this.capacity;
+			}
+
+			@Override
+			protected int pruneCache() {
+				int count = super.pruneCache();
+				// 从最久未使用的文件开始移除，直到已使用空间不超过容量
+				final Iterator<CacheObj<File, byte[]>> values = cacheObjIter();
+				while (isFull() && values.hasNext()) {
+					final CacheObj<File, byte[]> co = values.next();
+					values.remove();
+					onRemove(co.getKey(), co.getValue());
+					count++;
+				}
+				return count;
 			}
 
 			@Override
