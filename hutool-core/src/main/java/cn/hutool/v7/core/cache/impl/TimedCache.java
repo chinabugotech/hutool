@@ -100,16 +100,22 @@ public class TimedCache<K, V> extends LockedCache<K, V> {
 	 * @return this
 	 */
 	public TimedCache<K, V> schedulePrune(final long delay) {
+		final ScheduledFuture<?> previous = this.pruneJobFuture;
 		this.pruneJobFuture = GlobalPruneTimer.INSTANCE.schedule(this::prune, delay);
+		if (null != previous) {
+			// 新任务创建成功后再取消旧任务，避免中断正在执行的清理
+			previous.cancel(false);
+		}
 		return this;
 	}
 
 	/**
 	 * 取消定时清理
 	 */
-	public void cancelPruneSchedule() {
+	public synchronized void cancelPruneSchedule() {
 		if (null != pruneJobFuture) {
 			pruneJobFuture.cancel(true);
+			pruneJobFuture = null;
 		}
 	}
 

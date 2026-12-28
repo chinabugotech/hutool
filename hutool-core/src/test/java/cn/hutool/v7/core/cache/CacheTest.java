@@ -18,15 +18,15 @@ package cn.hutool.v7.core.cache;
 
 import cn.hutool.v7.core.cache.impl.TimedCache;
 import cn.hutool.v7.core.date.DateUnit;
+import cn.hutool.v7.core.reflect.FieldUtil;
 import cn.hutool.v7.core.thread.ThreadUtil;
 import cn.hutool.v7.core.util.RandomUtil;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 缓存测试用例
@@ -51,7 +51,7 @@ public class CacheTest {
 
 		//由于缓存容量只有3，当加入第四个元素的时候，根据FIFO规则，最先放入的对象将被移除
 		final String value1 = fifoCache.get("key1");
-		Assertions.assertNull(value1);
+		assertNull(value1);
 	}
 
 	@Test
@@ -77,16 +77,16 @@ public class CacheTest {
 		final String value1 = lfuCache.get("key1");
 		final String value2 = lfuCache.get("key2");
 		final String value3 = lfuCache.get("key3");
-		Assertions.assertNotNull(value1);
-		Assertions.assertNull(value2);
-		Assertions.assertNull(value3);
+		assertNotNull(value1);
+		assertNull(value2);
+		assertNull(value3);
 	}
 
 	@Test
 	public void lfuCacheTest2(){
 		final Cache<String, String> lfuCache = CacheUtil.newLFUCache(3);
 		final String s = lfuCache.get(null);
-		Assertions.assertNull(s);
+		assertNull(s);
 	}
 
 	@Test
@@ -102,10 +102,10 @@ public class CacheTest {
 		lruCache.put("key4", "value4", DateUnit.SECOND.getMillis() * 3);
 
 		final String value1 = lruCache.get("key1");
-		Assertions.assertNotNull(value1);
+		assertNotNull(value1);
 		//由于缓存容量只有3，当加入第四个元素的时候，根据LRU规则，最少使用的将被移除（2被移除）
 		final String value2 = lruCache.get("key2");
-		Assertions.assertNull(value2);
+		assertNull(value2);
 	}
 
 	@Test
@@ -124,13 +124,13 @@ public class CacheTest {
 
 		//5毫秒后由于value2设置了5毫秒过期，因此只有value2被保留下来
 		final String value1 = timedCache.get("key1");
-		Assertions.assertNull(value1);
+		assertNull(value1);
 		final String value2 = timedCache.get("key2");
 		assertEquals("value2", value2);
 
 		//5毫秒后，由于设置了默认过期，key3只被保留4毫秒，因此为null
 		final String value3 = timedCache.get("key3");
-		Assertions.assertNull(value3);
+		assertNull(value3);
 
 		final String value3Supplier = timedCache.get("key3", () -> "Default supplier");
 		assertEquals("Default supplier", value3Supplier);
@@ -178,6 +178,26 @@ public class CacheTest {
 		lruCache.put("key1","String4");//key已经存在，原始putWithoutLock方法存在资源泄露
 		lruCache.put("key4","String5");
 		lruCache.clear();//ReentrantCache类clear()方法存在资源泄露
-		Assertions.assertEquals(5, removeCount.get());
+		assertEquals(5, removeCount.get());
+	}
+
+	@Test
+	public void reschedulePruneTest() {
+		final TimedCache<String, String> cache = CacheUtil.newTimedCache(1000, 60_000);
+		// 直接检查任务状态，避免依赖定时器的执行时机。
+		final ScheduledFuture<?> first = (ScheduledFuture<?>) FieldUtil.getFieldValue(cache, "pruneJobFuture");
+		try {
+			cache.schedulePrune(30_000);
+			assertTrue(first.isCancelled());
+
+			final ScheduledFuture<?> second = (ScheduledFuture<?>) FieldUtil.getFieldValue(cache, "pruneJobFuture");
+			assertThrows(IllegalArgumentException.class, () -> cache.schedulePrune(0));
+			assertFalse(second.isDone());
+			cache.cancelPruneSchedule();
+			assertTrue(second.isCancelled());
+		} finally {
+			first.cancel(false);
+			cache.cancelPruneSchedule();
+		}
 	}
 }
