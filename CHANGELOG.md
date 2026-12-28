@@ -90,6 +90,7 @@
 * 【core   】      修复 UrlBuilder.of(URI, Charset) 对path重复解码的问题 （pr#4489@Github）
 * 【cache  】      修复`LRUFileCache`不按容量移除文件及文件缓存预先分配过多内存的问题 （pr#4492@Github）
 * 【http   】      修复`HtmlUtil.cleanHtmlTag` 误删除非标签的 "<" 文本问题（pr#4495@Github）
+* 【cache  】      修复`TimedCache`重复设置清理周期后旧任务无法取消的问题（pr#4498@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
