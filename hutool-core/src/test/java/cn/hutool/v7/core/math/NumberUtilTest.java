@@ -904,4 +904,19 @@ public class NumberUtilTest {
 		assertArrayEquals(new int[]{3}, NumberUtil.range(3, 3, -2));
 		assertArrayEquals(new int[]{1, 2, 3}, NumberUtil.range(1, 3, 0));
 	}
+
+	@Test
+	public void testDivisorWithNegativeAndZero() {
+		// 最大公约数恒为非负，结果不应随参数顺序变化
+		assertEquals(5, MathUtil.gcd(5, 0));
+		assertEquals(5, MathUtil.gcd(0, 5));
+		assertEquals(0, MathUtil.gcd(0, 0));
+	}
+
+	@Test
+	public void testMultipleWithNegativeAndZero() {
+		// 最小公倍数恒为非负
+		assertEquals(0, MathUtil.multiple(5, 0));
+		assertEquals(0, MathUtil.multiple(0, 5));
+	}
 }
