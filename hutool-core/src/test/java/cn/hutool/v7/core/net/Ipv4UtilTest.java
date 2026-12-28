@@ -18,14 +18,12 @@ package cn.hutool.v7.core.net;
 
 import cn.hutool.v7.core.regex.PatternPool;
 import cn.hutool.v7.core.regex.ReUtil;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.net.InetAddress;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class Ipv4UtilTest {
 
@@ -33,7 +31,7 @@ public class Ipv4UtilTest {
 	@Disabled
 	public void getLocalHostNameTest() {
 		// 注意此方法会触发反向DNS解析，导致阻塞，阻塞时间取决于网络！
-		Assertions.assertNotNull(Ipv4Util.getLocalHostName());
+		assertNotNull(Ipv4Util.getLocalHostName());
 	}
 
 	@Test
@@ -51,7 +49,7 @@ public class Ipv4UtilTest {
 
 	@Test
 	public void getMaskBitByIllegalMaskTest() {
-		Assertions.assertThrows(IllegalArgumentException.class, () -> Ipv4Util.getMaskBitByMask("255.255.0.255"), "非法掩码测试");
+		assertThrows(IllegalArgumentException.class, () -> Ipv4Util.getMaskBitByMask("255.255.0.255"), "非法掩码测试");
 	}
 
 	@Test
@@ -140,10 +138,10 @@ public class Ipv4UtilTest {
 
 	@Test
 	public void isMaskInvalidTest() {
-		Assertions.assertFalse(Ipv4Util.isMaskValid("255.255.0.255"), "掩码非法检验 - 255.255.0.255");
-		Assertions.assertFalse(Ipv4Util.isMaskValid(null), "掩码非法检验 - null值");
-		Assertions.assertFalse(Ipv4Util.isMaskValid(""), "掩码非法检验 - 空字符串");
-		Assertions.assertFalse(Ipv4Util.isMaskValid(" "), "掩码非法检验 - 空白字符串");
+		assertFalse(Ipv4Util.isMaskValid("255.255.0.255"), "掩码非法检验 - 255.255.0.255");
+		assertFalse(Ipv4Util.isMaskValid(null), "掩码非法检验 - null值");
+		assertFalse(Ipv4Util.isMaskValid(""), "掩码非法检验 - 空字符串");
+		assertFalse(Ipv4Util.isMaskValid(" "), "掩码非法检验 - 空白字符串");
 	}
 
 	@Test
@@ -156,7 +154,7 @@ public class Ipv4UtilTest {
 	@Test
 	public void isMaskBitInvalidTest() {
 		final boolean maskBitValid = Ipv4Util.isMaskBitValid(33);
-		Assertions.assertFalse(maskBitValid, "掩码位非法检验");
+		assertFalse(maskBitValid, "掩码位非法检验");
 	}
 
 	@Test
@@ -206,8 +204,8 @@ public class Ipv4UtilTest {
 		assertTrue(Ipv4Util.isInnerIP("192.168.5.12"));
 		assertTrue(Ipv4Util.isInnerIP("172.20.10.1"));
 
-		Assertions.assertFalse(Ipv4Util.isInnerIP("180.10.2.5"));
-		Assertions.assertFalse(Ipv4Util.isInnerIP("192.160.10.3"));
+		assertFalse(Ipv4Util.isInnerIP("180.10.2.5"));
+		assertFalse(Ipv4Util.isInnerIP("192.160.10.3"));
 	}
 
 	@Test
@@ -215,10 +213,10 @@ public class Ipv4UtilTest {
 		assertTrue(Ipv4Util.isPublicIP("180.10.2.5"));
 		assertTrue(Ipv4Util.isPublicIP("192.160.10.3"));
 
-		Assertions.assertFalse(Ipv4Util.isPublicIP(Ipv4Util.LOCAL_IP));
-		Assertions.assertFalse(Ipv4Util.isPublicIP("192.168.5.12"));
-		Assertions.assertFalse(Ipv4Util.isPublicIP("127.0.0.1"));
-		Assertions.assertFalse(Ipv4Util.isPublicIP("172.20.10.1"));
+		assertFalse(Ipv4Util.isPublicIP(Ipv4Util.LOCAL_IP));
+		assertFalse(Ipv4Util.isPublicIP("192.168.5.12"));
+		assertFalse(Ipv4Util.isPublicIP("127.0.0.1"));
+		assertFalse(Ipv4Util.isPublicIP("172.20.10.1"));
 	}
 
 	@Test
@@ -235,14 +233,14 @@ public class Ipv4UtilTest {
 	@Disabled
 	public void getLocalhostTest() {
 		final InetAddress localhost = Ipv4Util.getLocalhost();
-		Assertions.assertNotNull(localhost);
+		assertNotNull(localhost);
 	}
 
 	@Test
 	@Disabled
 	public void getLocalMacAddressTest() {
 		final String macAddress = Ipv4Util.getLocalMacAddress();
-		Assertions.assertNotNull(macAddress);
+		assertNotNull(macAddress);
 
 		// 验证MAC地址正确
 		final boolean match = ReUtil.isMatch(PatternPool.MAC_ADDRESS, macAddress);
@@ -255,7 +253,7 @@ public class Ipv4UtilTest {
 		assertTrue(matches1);
 
 		final boolean matches2 = Ipv4Util.matches("192.168.*.1", "127.0.0.1");
-		Assertions.assertFalse(matches2);
+		assertFalse(matches2);
 	}
 
 	@Test
@@ -268,5 +266,17 @@ public class Ipv4UtilTest {
 		// 全量地址不受影响
 		assertEquals(2, Ipv4Util.list("10.0.0.0", 31, true).size());
 		assertEquals(1, Ipv4Util.list("10.0.0.0", 32, true).size());
+	}
+
+	@Test
+	public void isInnerIPLoopbackTest() {
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.0"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.1.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.255.255.255"));
+
+		assertFalse(Ipv4Util.isInnerIP("126.255.255.255"));
+		assertFalse(Ipv4Util.isInnerIP("128.0.0.0"));
 	}
 }

@@ -526,7 +526,7 @@ public class Ipv4Util implements Ipv4Pool {
 		return isBetween(ipNum, IPV4_A_PRIVATE_NUM_MIN, IPV4_A_PRIVATE_NUM_MAX)
 			|| isBetween(ipNum, IPV4_B_PRIVATE_NUM_MIN, IPV4_B_PRIVATE_NUM_MAX)
 			|| isBetween(ipNum, IPV4_C_PRIVATE_NUM_MIN, IPV4_C_PRIVATE_NUM_MAX)
-			|| LOCAL_IP_NUM == ipNum;
+			|| isBetween(ipNum, IPV4_LOOPBACK_PRIVATE_NUM_MIN, IPV4_LOOPBACK_PRIVATE_NUM_MAX);
 	}
 
 	/**
