@@ -38,9 +38,10 @@ import java.util.regex.Pattern;
 public class HtmlUtil {
 
 	/**
-	 * HTML标签正则
+	 * HTML标签正则<br>
+	 * 标签的 "{@code <}" 后须紧跟字母、"/"、"!" 或 "?"（"/" 前允许空白），避免误删 "1 {@code <} 2" 这样的普通文本
 	 */
-	public static final Pattern RE_HTML_MARK = Pattern.compile("(<[^<]*?>)|(<\\s*?/[^<]*?>)|(<[^<]*?/\\s*?>)", Pattern.CASE_INSENSITIVE);
+	public static final Pattern RE_HTML_MARK = Pattern.compile("<(?=[a-zA-Z!?]|\\s*/)[^<]*?>", Pattern.CASE_INSENSITIVE);
 	/**
 	 * 正则：匹配空标签
 	 */

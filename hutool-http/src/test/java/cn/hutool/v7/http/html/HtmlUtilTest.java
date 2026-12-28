@@ -249,4 +249,12 @@ public class HtmlUtilTest {
 		result = HtmlUtil.cleanEmptyTag(str);
 		assertEquals("TEXTTEXT", result);
 	}
+
+	@Test
+	public void cleanHtmlTagKeepsLessThanInTextTest() {
+		// "<" 后是空格或数字时不是标签
+		assertEquals("1 < 2 and 3 > 2", HtmlUtil.cleanHtmlTag("1 < 2 and 3 > 2"));
+		assertEquals("a <= b => c", HtmlUtil.cleanHtmlTag("<p>a <= b => c</p>"));
+		assertEquals("x", HtmlUtil.cleanHtmlTag("<!DOCTYPE html><div>x< /div>"));
+	}
 }
