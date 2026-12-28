@@ -1,12 +1,12 @@
 package cn.hutool.cache.file;
 
-import java.io.File;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-
 import cn.hutool.cache.Cache;
 import cn.hutool.cache.impl.CacheObj;
 import cn.hutool.cache.impl.LRUCache;
+
+import java.io.File;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 
 /**
  *  使用LRU缓存文件，以解决频繁读取文件引起的性能问题
