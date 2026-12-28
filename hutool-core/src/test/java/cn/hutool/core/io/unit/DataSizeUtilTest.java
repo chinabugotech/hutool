@@ -50,6 +50,19 @@ public class DataSizeUtilTest {
 	}
 
 	@Test
+	void parseFormattedPetabytesAndExabytesTest(){
+		assertEquals(1L << 50, DataSizeUtil.parse(DataSizeUtil.format(1L << 50)));
+		assertEquals(1L << 60, DataSizeUtil.parse(DataSizeUtil.format(1L << 60)));
+		assertEquals(3L << 59, DataSizeUtil.parse("1.5 EiB"));
+	}
+
+	@Test
+	void parseExabytesBoundaryTest(){
+		assertEquals(Long.MIN_VALUE, DataSizeUtil.parse("-8 EB"));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> DataSizeUtil.parse("8 EB"));
+	}
+
+	@Test
 	public void formatTest(){
 		String format = DataSizeUtil.format(Long.MAX_VALUE);
 		assertEquals("8 EB", format);
