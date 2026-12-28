@@ -157,6 +157,7 @@ public class Ipv4UtilTest {
 	public void isInnerIPLoopbackTest() {
 		assertTrue(Ipv4Util.isInnerIP("127.0.0.0"));
 		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
 		assertTrue(Ipv4Util.isInnerIP("127.0.1.1"));
 		assertTrue(Ipv4Util.isInnerIP("127.255.255.255"));
 
