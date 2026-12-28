@@ -2,7 +2,7 @@
 # 🚀Changelog
 
 -------------------------------------------------------------------------------------------------------------
-# 5.8.49(2026-12-25)
+# 5.8.49(2026-12-28)
 ### 🐣新特性
 * 【core   】      `URLUtil.getJarFile`增加可选使用缓存的版本（pr#4340@Github）
 * 【core   】      `Base85`decode时增加越界检查（pr#4342@Github）
@@ -85,6 +85,7 @@
 * 【cron   】      修复`CronPatternUtil.nextDateAfter`对组合表达式返回错误时间及无匹配时间时抛异常的问题（pr#4482@Github）
 * 【cron   】      修复 CronPattern 在59分（秒）时跳过当天剩余时间的问题（pr#4483@Github）
 * 【json   】      修复`JSONUtil.toBean`解析 `Map<String, List<T>>` 时，内层元素仍是 JSONObject （pr#4409@Github）
+* 【core   】      修复 UrlBuilder.of(URI, Charset) 对path重复解码的问题 （pr#4489@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
