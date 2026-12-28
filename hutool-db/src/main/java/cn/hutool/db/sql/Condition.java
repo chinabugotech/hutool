@@ -11,6 +11,7 @@ import cn.hutool.core.util.StrUtil;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 条件对象<br>
@@ -522,7 +523,7 @@ public class Condition extends CloneSupport<Condition> {
 		}
 
 		// 处理常用符号和IN
-		final String firstPart = strs.get(0).trim().toUpperCase();
+		final String firstPart = strs.get(0).trim().toUpperCase(Locale.ROOT);
 		if (OPERATORS.contains(firstPart)) {
 			this.operator = firstPart;
 			// 比较符号后跟大部分为数字，此处做转换（IN不做转换）
