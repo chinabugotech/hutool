@@ -152,4 +152,15 @@ public class Ipv4UtilTest {
 		assertEquals(2, Ipv4Util.list("10.0.0.0", 31, true).size());
 		assertEquals(1, Ipv4Util.list("10.0.0.0", 32, true).size());
 	}
+
+	@Test
+	public void isInnerIPLoopbackTest() {
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.0"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.1.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.255.255.255"));
+
+		assertFalse(Ipv4Util.isInnerIP("126.255.255.255"));
+		assertFalse(Ipv4Util.isInnerIP("128.0.0.0"));
+	}
 }
