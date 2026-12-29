@@ -105,6 +105,7 @@
 * 【core   】      修复`LabColor`中 L 计算公式错误及未除以参考白点的问题（pr#4514@Github）
 * 【core   】      修复`CsvWriter`写出只能遍历一次的Iterable时丢失数据的问题（pr#4521@Github）
 * 【core   】      修复`GroupedMap`删除或清空键值对后 size 和 isEmpty 结果错误的问题（pr#4518@Github）
+* 【core   】      修复`FileNameUtil.mainName`对带路径的 tar.gz 等文件返回结果包含路径的问题（pr#4519@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
