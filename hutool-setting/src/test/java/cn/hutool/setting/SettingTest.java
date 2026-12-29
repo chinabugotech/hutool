@@ -57,6 +57,28 @@ public class SettingTest {
 	}
 
 	/**
+	 * 删除或清空后，总数应同步变化
+	 */
+	@Test
+	public void sizeAfterRemoveTest() {
+		final Setting setting = new Setting();
+		setting.setByGroup("user", "group1", "root");
+		setting.setByGroup("pass", "group1", "123");
+		setting.set("user", "root2");
+		assertEquals(3, setting.size());
+
+		setting.remove("group1", "user");
+		assertEquals(2, setting.size());
+
+		setting.clear("group1");
+		assertEquals(1, setting.size());
+
+		setting.remove("user");
+		assertEquals(0, setting.size());
+		assertTrue(setting.isEmpty());
+	}
+
+	/**
 	 * 测试写出是否正常
 	 */
 	@Test
