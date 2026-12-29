@@ -21,6 +21,7 @@
 * 【core   】      `NumberWordFormatter` 支持转换较大数字（pr#4484@Github）
 * 【core   】      `Ipv4Util.isInnerIP` 增加识别loopback地址（pr#4488@Github）
 * 【core   】      `NumberUtil.divisor/multiple` handling of negative numbers and zero（pr#4491@Github）
+* 【core   】      `Money`增加处理四位小数币种支持（pr#4513@Github）
 
 ### 🐞Bug修复
 * 【core   】      修复`ListUtil.splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题
