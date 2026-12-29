@@ -338,7 +338,9 @@ public class FileUtil {
 		if (StrUtil.isBlank(path)) {
 			throw new NullPointerException("File path is blank!");
 		}
-		return checkSlip(parent, buildFile(parent, path));
+		// return checkSlip(parent, buildFile(parent, path));
+		// checkSlip检查放在buildFile方法内，避免检查滞后问题
+		return buildFile(parent, path);
 	}
 
 	/**
@@ -2957,8 +2959,11 @@ public class FileUtil {
 	 * @since 5.0.5
 	 */
 	private static File buildFile(File outFile, String fileName) {
+		// 记录原始父目录，供slip检查使用
+		final File parent = outFile;
 		// 替换Windows路径分隔符为Linux路径分隔符，便于统一处理
 		fileName = fileName.replace(CharUtil.BACKSLASH, CharUtil.SLASH);
+		boolean needMkdirs = false;
 		if (!isWindows()
 			// 检查文件名中是否包含"/"，不考虑以"/"结尾的情况
 			&& fileName.lastIndexOf(CharUtil.SLASH, fileName.length() - 2) > 0) {
@@ -2970,11 +2975,18 @@ public class FileUtil {
 				//由于路径拆分，slip不检查，在最后一步检查
 				outFile = new File(outFile, pathParts.get(i));
 			}
-			//noinspection ResultOfMethodCallIgnored
-			outFile.mkdirs();
+			needMkdirs = true;
 			// 最后一个部分如果非空，作为文件名
 			fileName = pathParts.get(lastPartIndex);
 		}
-		return new File(outFile, fileName);
+
+		// 在创建目录之前完成slip检查，避免在父目录之外创建目录
+		final File target = checkSlip(parent, new File(outFile, fileName));
+		if (needMkdirs) {
+			//noinspection ResultOfMethodCallIgnored
+			target.toPath().toAbsolutePath().normalize().getParent().toFile().mkdirs();
+		}
+
+		return target;
 	}
 }
