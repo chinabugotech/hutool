@@ -138,4 +138,16 @@ public class DateBetweenTest {
 		// 期望 DateBetween 不受影响，间隔仍为 1 天
 		assertEquals(1, db.between(DateUnit.DAY));
 	}
+
+	@Test
+	public void formatWithDateUnitTest() {
+		final DateTime start = new DateTime(0L);
+		final Date end = new Date(3_661_500L);
+		final DateBetween between = new DateBetween(start, end);
+
+		assertEquals("1小时1分1秒500毫秒", between.toString());
+		assertEquals("1小时1分1秒", between.toString(DateUnit.SECOND, BetweenFormatter.Level.MILLISECOND));
+		assertEquals("1小时1分", between.toString(DateUnit.MINUTE, BetweenFormatter.Level.SECOND));
+		assertEquals("1小时", start.between(end, DateUnit.HOUR, BetweenFormatter.Level.MINUTE));
+	}
 }
