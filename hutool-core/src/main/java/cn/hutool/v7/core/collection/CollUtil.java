@@ -1864,7 +1864,7 @@ public class CollUtil {
 		for (final Collection<T> coll : colls) {
 			total += coll.size();
 		}
-		final long start = Math.max(0L, (long) pageNo) * pageSize;
+		final long start = Math.max(0L, pageNo) * pageSize;
 		final long end = start + pageSize;
 		if (pageSize > 0 && start >= total) {
 			return new ArrayList<>();

@@ -23,7 +23,7 @@ import cn.hutool.v7.core.math.NumberUtil;
 
 /**
  * 分页信息，通过提供的总数、页码、每页记录数等信息，计算总页数等信息<br>
- * 来自：https://bbs.csdn.net/topics/360010907
+ * 来自：<a href="https://bbs.csdn.net/topics/360010907">...</a>
  *
  * @author 莫取网名
  */
@@ -179,7 +179,9 @@ public class PageInfo {
 	 * @return 开始记录index（包含）
 	 */
 	public int getBeginIndex() {
-		return (getPageIndexBase1() -1) * this.pageSize;
+		// 相乘可能会导致越界，用long计算并饱和到Integer.MAX_VALUE，避免回绕为负数或0
+		final long begin = ((long) getPageIndexBase1() -1) * this.pageSize;
+		return begin > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) begin;
 	}
 
 	/**
@@ -207,12 +209,13 @@ public class PageInfo {
 	 * @return 结束记录index（包含）
 	 */
 	public int getEndIndex() {
-		final int begin = getBeginIndex();
-		int end = begin + this.pageSize - 1;
+		final long begin = getBeginIndex();
+		long end = begin + this.pageSize - 1;
 		if (begin <= this.total && end > this.total) {
 			end = this.total;
 		}
-		return end;
+		// 相加可能会导致越界，饱和到Integer.MAX_VALUE，避免回绕为负数
+		return end > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) end;
 	}
 
 	/**
