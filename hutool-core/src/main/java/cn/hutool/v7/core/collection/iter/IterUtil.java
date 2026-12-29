@@ -45,18 +45,6 @@ import java.util.function.UnaryOperator;
  */
 public class IterUtil {
 
-	/**
-	 * 获取{@link Iterator}
-	 *
-	 * @param iterable {@link Iterable}
-	 * @param <T>      元素类型
-	 * @return 当iterable为null返回{@code null}，否则返回对应的{@link Iterator}
-	 * @since 5.7.2
-	 */
-	public static <T> Iterator<T> getIter(final Iterable<T> iterable) {
-		return null == iterable ? null : iterable.iterator();
-	}
-
 	// region ----- isEmpty and isNotEmpty
 	/**
 	 * Iterable是否为空
@@ -1100,6 +1088,18 @@ public class IterUtil {
 		return strJoiner.toString();
 	}
 	// endregion
+
+	/**
+	 * 获取{@link Iterator}
+	 *
+	 * @param iterable {@link Iterable}
+	 * @param <T>      元素类型
+	 * @return 当iterable为null返回{@code null}，否则返回对应的{@link Iterator}
+	 * @since 5.7.2
+	 */
+	public static <T> Iterator<T> getIter(final Iterable<T> iterable) {
+		return null == iterable ? null : iterable.iterator();
+	}
 
 	/**
 	 * 从给定的对象中获取可能存在的{@link Iterator}，规则如下：
