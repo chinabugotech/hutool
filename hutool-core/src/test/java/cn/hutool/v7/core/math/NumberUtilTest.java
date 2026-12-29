@@ -919,4 +919,18 @@ public class NumberUtilTest {
 		assertEquals(0, MathUtil.multiple(5, 0));
 		assertEquals(0, MathUtil.multiple(0, 5));
 	}
+
+	@Test
+	public void toBigIntegerBeyondLongTest() {
+		final BigInteger expected = new BigInteger("100000000000000000000");
+		assertEquals(expected, NumberUtil.toBigInteger(new BigDecimal("100000000000000000000")));
+		assertEquals(expected, NumberUtil.toBigInteger(1e20d));
+		assertEquals(expected.negate(), NumberUtil.toBigInteger(-1e20f));
+	}
+
+	@Test
+	public void toBigIntegerDropsFractionTest() {
+		assertEquals(BigInteger.valueOf(123), NumberUtil.toBigInteger(123.9d));
+		assertEquals(BigInteger.valueOf(-123), NumberUtil.toBigInteger(new BigDecimal("-123.9")));
+	}
 }

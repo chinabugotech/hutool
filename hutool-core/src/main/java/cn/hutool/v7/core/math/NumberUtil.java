@@ -942,7 +942,7 @@ public class NumberUtil extends NumberValidator {
 
 	/**
 	 * 数字转{@link BigInteger}<br>
-	 * null或"NaN"转换为0
+	 * null或"NaN"转换为0，小数部分被舍弃
 	 *
 	 * @param number 数字
 	 * @return {@link BigInteger}
@@ -956,14 +956,16 @@ public class NumberUtil extends NumberValidator {
 			return (BigInteger) number;
 		} else if (number instanceof Long) {
 			return BigInteger.valueOf((Long) number);
+		} else if (number instanceof BigDecimal || number instanceof Double || number instanceof Float) {
+			// 可能超出long的范围，不能使用longValue
+			return toBigDecimal(number).toBigInteger();
 		}
-
 		return toBigInteger(number.longValue());
 	}
 
 	/**
 	 * 数字转{@link BigInteger}<br>
-	 * null或""或空白符转换为0
+	 * null或""或空白符转换为0，小数部分被舍弃
 	 *
 	 * @param numberStr 数字字符串
 	 * @return {@link BigInteger}

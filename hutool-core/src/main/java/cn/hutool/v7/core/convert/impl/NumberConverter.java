@@ -264,8 +264,8 @@ public class NumberConverter extends AbstractConverter implements MatcherConvert
 	 * @return 结果
 	 */
 	private static BigInteger toBigInteger(final Object value, final Function<Object, String> toStrFunc) {
-		if (value instanceof Long) {
-			return BigInteger.valueOf((Long) value);
+		if (value instanceof Number) {
+			return NumberUtil.toBigInteger((Number) value);
 		} else if (value instanceof Boolean) {
 			return (boolean) value ? BigInteger.ONE : BigInteger.ZERO;
 		}
