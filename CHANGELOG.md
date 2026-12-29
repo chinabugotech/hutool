@@ -104,6 +104,7 @@
 * 【core   】      修复`NumberUtil.toBigInteger` and `Convert.toBigInteger` losing large and decimal numbers（pr#4512@Github）
 * 【core   】      修复`LabColor`中 L 计算公式错误及未除以参考白点的问题（pr#4514@Github）
 * 【core   】      修复`CsvWriter`写出只能遍历一次的Iterable时丢失数据的问题（pr#4521@Github）
+* 【core   】      修复`GroupedMap`删除或清空键值对后 size 和 isEmpty 结果错误的问题（pr#4518@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
