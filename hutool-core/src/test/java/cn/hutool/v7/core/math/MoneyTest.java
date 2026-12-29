@@ -79,6 +79,16 @@ public class MoneyTest {
 		assertArrayEquals(new long[]{0, -1, 0}, cents(new Money("-0.01").allocate(new long[]{0, 1, 1})));
 	}
 
+	@Test
+	public void fourFractionDigitsTest() {
+		final Currency clf = Currency.getInstance("CLF");
+		final Money money = new Money("1.2345", clf);
+		assertEquals(10000, money.getCentFactor());
+		assertEquals(money, new Money(1, 2345, clf));
+		assertEquals(money, new Money(1.2345, clf));
+		assertArrayEquals(new long[]{6173, 6172}, cents(money.allocate(2)));
+	}
+
 	private static long[] cents(final Money[] moneys) {
 		return Arrays.stream(moneys).mapToLong(Money::getCent).toArray();
 	}
