@@ -17,9 +17,11 @@
 package cn.hutool.v7.setting;
 
 import cn.hutool.v7.core.lang.Console;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Setting单元测试
@@ -34,19 +36,19 @@ public class SettingTest {
 		final Setting setting = new Setting("test.setting", true);
 
 		final String driver = setting.getStrByGroup("driver", "demo");
-		Assertions.assertEquals("com.mysql.jdbc.Driver", driver);
+		assertEquals("com.mysql.jdbc.Driver", driver);
 
 		//本分组变量替换
 		final String user = setting.getStrByGroup("user", "demo");
-		Assertions.assertEquals("rootcom.mysql.jdbc.Driver", user);
+		assertEquals("rootcom.mysql.jdbc.Driver", user);
 
 		//跨分组变量替换
 		final String user2 = setting.getStrByGroup("user2", "demo");
-		Assertions.assertEquals("rootcom.mysql.jdbc.Driver", user2);
+		assertEquals("rootcom.mysql.jdbc.Driver", user2);
 
 		//默认值测试
 		final String value = setting.getStr("keyNotExist", "defaultTest");
-		Assertions.assertEquals("defaultTest", value);
+		assertEquals("defaultTest", value);
 	}
 
 	@Test
@@ -66,10 +68,10 @@ public class SettingTest {
 		setting.setByGroup("user", "group3", "root3");
 		setting.set("user", "root4");
 
-		Assertions.assertEquals("root", setting.getStrByGroup("user", "group1"));
-		Assertions.assertEquals("root2", setting.getStrByGroup("user", "group2"));
-		Assertions.assertEquals("root3", setting.getStrByGroup("user", "group3"));
-		Assertions.assertEquals("root4", setting.get("user"));
+		assertEquals("root", setting.getStrByGroup("user", "group1"));
+		assertEquals("root2", setting.getStrByGroup("user", "group2"));
+		assertEquals("root3", setting.getStrByGroup("user", "group3"));
+		assertEquals("root4", setting.get("user"));
 	}
 
 	/**
@@ -81,5 +83,27 @@ public class SettingTest {
 		setting.set("testKey", "testValue");
 
 		setting.store();
+	}
+
+	/**
+	 * 删除或清空后，总数应同步变化
+	 */
+	@Test
+	public void sizeAfterRemoveTest() {
+		final Setting setting = new Setting();
+		setting.setByGroup("user", "group1", "root");
+		setting.setByGroup("pass", "group1", "123");
+		setting.set("user", "root2");
+		assertEquals(3, setting.size());
+
+		setting.remove("group1", "user");
+		assertEquals(2, setting.size());
+
+		setting.clear("group1");
+		assertEquals(1, setting.size());
+
+		setting.remove("user");
+		assertEquals(0, setting.size());
+		assertTrue(setting.isEmpty());
 	}
 }

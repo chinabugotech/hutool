@@ -44,7 +44,6 @@ public class GroupedMap extends LinkedHashMap<String, LinkedHashMap<String, Stri
 	private final ReentrantReadWriteLock cacheLock = new ReentrantReadWriteLock();
 	private final ReadLock readLock = cacheLock.readLock();
 	private final WriteLock writeLock = cacheLock.writeLock();
-	private int size = -1;
 
 	/**
 	 * 获取分组对应的值，如果分组不存在或者值不存在则返回null
@@ -83,18 +82,17 @@ public class GroupedMap extends LinkedHashMap<String, LinkedHashMap<String, Stri
 	 */
 	@Override
 	public int size() {
-		writeLock.lock();
+		readLock.lock();
 		try {
-			if (this.size < 0) {
-				this.size = 0;
-				for (final LinkedHashMap<String, String> value : this.values()) {
-					this.size += value.size();
-				}
+			// 分组中的Map可能被直接修改，因此不缓存总数
+			int size = 0;
+			for (final LinkedHashMap<String, String> value : this.values()) {
+				size += value.size();
 			}
+			return size;
 		} finally {
-			writeLock.unlock();
+			readLock.unlock();
 		}
-		return this.size;
 	}
 
 	/**
@@ -110,7 +108,6 @@ public class GroupedMap extends LinkedHashMap<String, LinkedHashMap<String, Stri
 		writeLock.lock();
 		try {
 			final LinkedHashMap<String, String> valueMap = this.computeIfAbsent(group, k -> new LinkedHashMap<>());
-			this.size = -1;
 			return valueMap.put(key, value);
 		} finally {
 			writeLock.unlock();
