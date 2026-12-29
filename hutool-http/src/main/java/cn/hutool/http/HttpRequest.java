@@ -873,9 +873,7 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 			}
 		} else {
 			// 手动强制关闭重定向，此时不受全局重定向设置影响
-			if (config.maxRedirectCount < 0) {
-				return setMaxRedirectCount(0);
-			}
+			return setMaxRedirectCount(0);
 		}
 		return this;
 	}
