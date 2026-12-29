@@ -250,4 +250,32 @@ public class MaskingUtil {
 	public static String macAddress(final CharSequence macAddress) {
 		return MaskingManager.EMPTY.macAddress(macAddress);
 	}
+
+	/**
+	 * 护照脱敏，保留前2后1位。
+	 * <pre>
+	 * EM1234567 -》 EM*****67
+	 * </pre>
+	 * 非法格式不做处理。
+	 *
+	 * @param passport 护照号
+	 * @return 脱敏后的护照号
+	 */
+	public static String passport(final CharSequence passport) {
+		return MaskingManager.EMPTY.passport(passport);
+	}
+
+	/**
+	 * 统一社会信用代码脱敏，保留前4后4位。
+	 * <pre>
+	 * 91110108MA01ABCDE7 -》 9111**********CDE7
+	 * </pre>
+	 * 非法格式不做处理。
+	 *
+	 * @param creditCode 社会信用代码
+	 * @return 脱敏后的社会信用代码
+	 */
+	public static String creditCode(final CharSequence creditCode) {
+		return MaskingManager.EMPTY.creditCode(creditCode);
+	}
 }

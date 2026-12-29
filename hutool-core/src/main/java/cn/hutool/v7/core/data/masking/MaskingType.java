@@ -75,6 +75,14 @@ public enum MaskingType {
 	 */
 	MAC_ADDRESS,
 	/**
+	 * 统一社会信用代码
+	 */
+	CREDIT_CODE,
+	/**
+	 * 护照
+	 */
+	PASSPORT,
+	/**
 	 * 定义了一个first_mask的规则，只显示第一个字符。
 	 */
 	FIRST_MASK,

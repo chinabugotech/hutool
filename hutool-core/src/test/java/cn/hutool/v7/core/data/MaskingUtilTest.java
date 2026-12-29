@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 脱敏工具类 MaskingUtil 安全测试
@@ -158,5 +159,28 @@ public class MaskingUtilTest {
 		assertEquals("001A2B******", MaskingUtil.macAddress("001A2B3C4D5E"));
 		assertEquals("00:1A:2B:3C:4D", MaskingUtil.macAddress("00:1A:2B:3C:4D"));
 		assertEquals("GG:1A:2B:3C:4D:5E", MaskingUtil.macAddress("GG:1A:2B:3C:4D:5E"));
+	}
+
+	@Test
+	public void passportTest() {
+		assertNull(MaskingUtil.passport(null));
+		assertEquals("", MaskingUtil.passport(""));
+		assertEquals("EM*****67", MaskingUtil.passport("EM1234567"));
+		assertEquals("*", MaskingUtil.passport("3"));
+		// 长度不超过前2后2保留位数时全部隐藏，不能原样返回
+		assertEquals("***", MaskingUtil.passport("AB1"));
+		assertEquals("****", MaskingUtil.passport("AB12"));
+		assertEquals("AB*23", MaskingUtil.passport("AB123"));
+	}
+
+	@Test
+	public void creditCodeTest() {
+		assertNull(MaskingUtil.creditCode(null));
+		assertEquals("", MaskingUtil.creditCode(""));
+		assertEquals("9111**********CDE7", MaskingUtil.creditCode("91110108MA01ABCDE7"));
+		// 长度不超过前4后4保留位数时全部隐藏，不能原样返回
+		assertEquals("*******", MaskingUtil.creditCode("9111010"));
+		assertEquals("********", MaskingUtil.creditCode("91110108"));
+		assertEquals("9111*1089", MaskingUtil.creditCode("911101089"));
 	}
 }

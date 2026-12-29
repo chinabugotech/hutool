@@ -153,6 +153,9 @@ public class MaskingManager {
 		manager.register(IPV6.name(), manager::ipv6);
 		// pr#4361@Github
 		manager.register(MAC_ADDRESS.name(), manager::macAddress);
+		manager.register(CREDIT_CODE.name(), manager::creditCode);
+		manager.register(PASSPORT.name(), manager::passport);
+
 		manager.register(FIRST_MASK.name(), manager::firstMask);
 		manager.register(CLEAR_TO_EMPTY.name(), (str) -> StrUtil.EMPTY);
 		manager.register(CLEAR_TO_NULL.name(), (str) -> null);
@@ -395,5 +398,44 @@ public class MaskingManager {
 			result.append(i < 3 ? part : StrUtil.repeat(maskChar, 2));
 		}
 		return result.toString();
+	}
+
+	/**
+	 * 护照号脱敏
+	 * 规则：前2后2，长度不足时保留最小有效信息
+	 * 示例：PJ1234567 → PJ*****67
+	 *
+	 * @param passport 护照号
+	 * @return 脱敏后的护照号
+	 */
+	public String passport(final CharSequence passport) {
+		if (StrUtil.isBlank(passport)) {
+			return StrUtil.toStringOrNull(passport);
+		}
+		final int length = passport.length();
+		if (length <= 4) {
+			return StrUtil.replaceByCodePoint(passport, 0, length, maskChar);
+		}
+		return StrUtil.replaceByCodePoint(passport, 2, length - 2, maskChar);
+	}
+
+	/**
+	 * 统一社会信用代码脱敏
+	 * 规则：前4后4，长度不足时保留最小有效信息
+	 * 统一社会信用代码由18位数字或大写英文字母组成
+	 * 示例：91110108MA01ABCDE7   → 9111**********CDE7
+	 *
+	 * @param code 统一社会信用代码
+	 * @return 脱敏后的统一社会信用代码
+	 */
+	public String creditCode(final CharSequence code) {
+		if (StrUtil.isBlank(code)) {
+			return StrUtil.toStringOrNull(code);
+		}
+		final int length = code.length();
+		if (length <= 8) {
+			return StrUtil.replaceByCodePoint(code, 0, length, maskChar);
+		}
+		return StrUtil.replaceByCodePoint(code, 4, length - 4, maskChar);
 	}
 }
