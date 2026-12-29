@@ -16,9 +16,11 @@
 
 package cn.hutool.v7.core.codec;
 
+import cn.hutool.v7.core.exception.HutoolException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class PunyCodeTest {
 
@@ -94,5 +96,16 @@ public class PunyCodeTest {
 		final String label = "a𠀀中𠀀b";
 		assertEquals("ab-qy2cz991oba", PunyCode.encode(label));
 		assertEquals(label, PunyCode.decode("ab-qy2cz991oba"));
+	}
+
+	@Test
+	public void decodeInvalidCharTest() {
+		// https://github.com/chinabugotech/hutool/issues/4515
+		// 非PunyCode字符应抛出UtilException，而非数组越界
+		assertThrows(HutoolException.class, () -> PunyCode.decode("a?"));
+		assertThrows(HutoolException.class, () -> PunyCode.decode("xn--a_b"));
+		assertThrows(HutoolException.class, () -> PunyCode.decodeDomain("xn--a_b.com"));
+		// 此前空格被当作负数参与计算，返回乱码
+		assertThrows(HutoolException.class, () -> PunyCode.decode("a b"));
 	}
 }

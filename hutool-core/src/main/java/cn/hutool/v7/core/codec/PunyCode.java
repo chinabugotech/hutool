@@ -65,7 +65,8 @@ public class PunyCode {
 	}
 
 	/**
-	 * 将内容编码为PunyCode
+	 * 将内容编码为PunyCode<br>
+	 * 如果内容全部为ASCII字符，则无需编码，原样返回（不加前缀），此时结果不能使用{@link #decode(String)}解码
 	 *
 	 * @param input 字符串
 	 * @return PunyCode字符串
@@ -76,7 +77,8 @@ public class PunyCode {
 	}
 
 	/**
-	 * 将内容编码为PunyCode
+	 * 将内容编码为PunyCode<br>
+	 * 如果内容全部为ASCII字符，则无需编码，原样返回（不加前缀），此时结果不能使用{@link #decode(String)}解码
 	 *
 	 * @param input      字符串
 	 * @param withPrefix 是否包含 "xn--"前缀
@@ -183,11 +185,13 @@ public class PunyCode {
 	}
 
 	/**
-	 * 解码 PunyCode为字符串
+	 * 解码 PunyCode为字符串<br>
+	 * 传入内容必须为PunyCode编码后的内容，"xn--"前缀可选。由于无前缀时无法区分普通ASCII字符串和PunyCode，
+	 * 未经编码的ASCII字符串也会被当作PunyCode解码，解码域名请使用{@link #decodeDomain(String)}
 	 *
 	 * @param input PunyCode
 	 * @return 字符串
-	 * @throws HutoolException 计算异常
+	 * @throws HutoolException 计算异常或传入内容不是有效的PunyCode
 	 */
 	public static String decode(String input) throws HutoolException {
 		Assert.notNull(input, "input must not be null!");
@@ -319,10 +323,10 @@ public class PunyCode {
 	 * @throws HutoolException 无效字符
 	 */
 	private static int codepoint2digit(final int c) throws HutoolException {
-		if (c - '0' < 10) {
+		if (c >= '0' && c <= '9') {
 			// '0'..'9' : 26..35
 			return c - '0' + 26;
-		} else if (c - 'a' < 26) {
+		} else if (c >= 'a' && c <= 'z') {
 			// 'a'..'z' : 0..25
 			return c - 'a';
 		} else {
