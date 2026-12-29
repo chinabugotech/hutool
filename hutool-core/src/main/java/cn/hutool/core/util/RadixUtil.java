@@ -107,7 +107,8 @@ public class RadixUtil {
 			if (idx < 0) {
 				throw new IllegalArgumentException("Illegal character '" + c + "' for radixs");
 			}
-			res = res * rl + idx;
+			// 超过 Long.MAX_VALUE 时抛 ArithmeticException，避免溢出回绕成负数或与小数值碰撞
+			res = Math.addExact(Math.multiplyExact(res, rl), idx);
 		}
 		return res;
 	}
