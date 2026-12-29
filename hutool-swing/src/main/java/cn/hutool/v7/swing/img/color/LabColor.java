@@ -95,8 +95,9 @@ public class LabColor {
 	/**
 	 * 从xyz换算<br>
 	 * L=116f(y)-16<br>
-	 * a=500[f(x/0.982)-f(y)]<br>
-	 * b=200[f(y)-f(z/1.183 )]<br>
+	 * a=500[f(x/0.9642)-f(y)]<br>
+	 * b=200[f(y)-f(z/0.8249)]<br>
+	 * 0.9642和0.8249为D50白点，即{@link ColorSpace#CS_CIEXYZ}的参考白<br>
 	 * 其中： f(x)=7.787x+0.138, x<0.008856; f(x)=(x)1/3,x>0.008856
 	 *
 	 * @param x X
@@ -105,9 +106,9 @@ public class LabColor {
 	 * @return Lab
 	 */
 	private static float[] fromXyz(final float x, final float y, final float z) {
-		final double l = (f(y) - 16.0) * 116.0;
-		final double a = (f(x) - f(y)) * 500.0;
-		final double b = (f(y) - f(z)) * 200.0;
+		final double l = 116.0 * f(y) - 16.0;
+		final double a = (f(x / 0.9642) - f(y)) * 500.0;
+		final double b = (f(y) - f(z / 0.8249)) * 200.0;
 		return new float[]{(float) l, (float) a, (float) b};
 	}
 
