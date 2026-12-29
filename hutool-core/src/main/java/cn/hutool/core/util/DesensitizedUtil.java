@@ -447,9 +447,13 @@ public class DesensitizedUtil {
 	 * @return 脱敏后的护照号
 	 */
 	public static String passport(String passport) {
-		if (StrUtil.isBlank(passport)) return passport;
+		if (StrUtil.isBlank(passport)) {
+			return passport;
+		}
 		final int length = passport.length();
-		if (length <= 4) return StrUtil.hide(passport, 0, length);
+		if (length <= 4) {
+			return StrUtil.hide(passport, 0, length);
+		}
 		return StrUtil.hide(passport, 2, length - 2);
 	}
 
@@ -463,9 +467,13 @@ public class DesensitizedUtil {
 	 * @return 脱敏后的统一社会信用代码
 	 */
 	public static String creditCode(String code) {
-		if (StrUtil.isBlank(code)) return code;
+		if (StrUtil.isBlank(code)) {
+			return code;
+		}
 		final int length = code.length();
-		if (length <= 8) return StrUtil.hide(code, 0, length);
+		if (length <= 8) {
+			return StrUtil.hide(code, 0, length);
+		}
 		return StrUtil.hide(code, 4, length - 4);
 	}
 

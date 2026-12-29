@@ -100,7 +100,7 @@ public class DesensitizedUtilTest {
 	}
 
 	@Test
-	public void bankCardTest(){
+	public void bankCardTest() {
 		assertNull(DesensitizedUtil.bankCard(null));
 		assertEquals("", DesensitizedUtil.bankCard(""));
 		assertEquals("1234 **** **** **** **** 9", DesensitizedUtil.bankCard("1234 2222 3333 4444 6789 9"));
@@ -110,28 +110,28 @@ public class DesensitizedUtilTest {
 
 	}
 
-    @Test
-    public void passportTest(){
+	@Test
+	public void passportTest() {
 		assertNull(DesensitizedUtil.passport(null));
-        assertEquals("", DesensitizedUtil.passport(""));
-        assertEquals("EM*****67", DesensitizedUtil.passport("EM1234567"));
-        assertEquals("*", DesensitizedUtil.passport("3"));
+		assertEquals("", DesensitizedUtil.passport(""));
+		assertEquals("EM*****67", DesensitizedUtil.passport("EM1234567"));
+		assertEquals("*", DesensitizedUtil.passport("3"));
 		// 长度不超过前2后2保留位数时全部隐藏，不能原样返回
 		assertEquals("***", DesensitizedUtil.passport("AB1"));
 		assertEquals("****", DesensitizedUtil.passport("AB12"));
 		assertEquals("AB*23", DesensitizedUtil.passport("AB123"));
-    }
+	}
 
-    @Test
-    public void creditCodeTest(){
+	@Test
+	public void creditCodeTest() {
 		assertNull(DesensitizedUtil.creditCode(null));
-        assertEquals("", DesensitizedUtil.creditCode(""));
-        assertEquals("9111**********CDE7", DesensitizedUtil.creditCode("91110108MA01ABCDE7"));
+		assertEquals("", DesensitizedUtil.creditCode(""));
+		assertEquals("9111**********CDE7", DesensitizedUtil.creditCode("91110108MA01ABCDE7"));
 		// 长度不超过前4后4保留位数时全部隐藏，不能原样返回
 		assertEquals("*******", DesensitizedUtil.creditCode("9111010"));
 		assertEquals("********", DesensitizedUtil.creditCode("91110108"));
 		assertEquals("9111*1089", DesensitizedUtil.creditCode("911101089"));
-    }
+	}
 
 	@Test
 	public void macAddressTest() {
