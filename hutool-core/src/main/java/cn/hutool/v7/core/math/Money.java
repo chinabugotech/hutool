@@ -798,8 +798,16 @@ public class Money implements Serializable, Comparable<Money> {
 
 		// 金额为负数时，剩余的零头也为负数
 		final int step = Long.signum(remainder);
-		for (int i = 0; remainder != 0; i++, remainder -= step) {
-			results[i].cent += step;
+		int i = 0;
+		while (remainder != 0) {
+			if (ratios[i] != 0) {
+				results[i].cent += step;
+				remainder -= step;
+			}
+			i++;
+			if (i == results.length) {
+				i = 0;
+			}
 		}
 
 		return results;

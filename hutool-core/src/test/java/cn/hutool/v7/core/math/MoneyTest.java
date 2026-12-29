@@ -73,6 +73,12 @@ public class MoneyTest {
 		assertArrayEquals(new long[]{434, 334, 333}, cents(shares));
 	}
 
+	@Test
+	public void allocateZeroRatioTest() {
+		assertArrayEquals(new long[]{0, 1, 0}, cents(new Money("0.01").allocate(new long[]{0, 1, 1})));
+		assertArrayEquals(new long[]{0, -1, 0}, cents(new Money("-0.01").allocate(new long[]{0, 1, 1})));
+	}
+
 	private static long[] cents(final Money[] moneys) {
 		return Arrays.stream(moneys).mapToLong(Money::getCent).toArray();
 	}
