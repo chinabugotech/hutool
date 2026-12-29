@@ -255,7 +255,9 @@ public class FileNameUtil {
 		//issue#2642，多级扩展名的主文件名
 		for (final CharSequence specialSuffix : SPECIAL_SUFFIX) {
 			if (StrUtil.endWith(fileName, "." + specialSuffix)) {
-				return StrUtil.subPre(fileName, len - specialSuffix.length() - 1);
+				// return StrUtil.subPre(fileName, len - specialSuffix.length() - 1);
+				// 传入路径时，只保留文件名部分
+				return StrUtil.removeSuffix(getName(fileName), "." + specialSuffix);
 			}
 		}
 

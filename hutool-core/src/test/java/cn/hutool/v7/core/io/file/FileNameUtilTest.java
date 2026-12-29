@@ -79,4 +79,12 @@ public class FileNameUtilTest {
 		// 当前代码会失败，预期后缀结果 "gz"，但是输出 "star.gz"
 		assertEquals("gz", FileNameUtil.extName("app-v2.3.1-star.gz"));
 	}
+
+	@Test
+	public void mainNameOfPathTest() {
+		assertEquals("abc", FileNameUtil.mainName("/data/abc.tar.gz"));
+		assertEquals("abc", FileNameUtil.mainName("d:\\data\\abc.tar.bz2"));
+		assertEquals("abc", FileNameUtil.mainName("/data.d/abc.txt"));
+		assertEquals("", FileNameUtil.mainName("/data/.tar.gz"));
+	}
 }
