@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.Serializable;
 import java.lang.reflect.Method;
+import java.lang.reflect.Type;
 import java.util.Objects;
 import java.util.function.*;
 import java.util.stream.Stream;
@@ -49,6 +50,16 @@ public class LambdaUtilTest {
 	}
 
 	@Test
+	void getParameterTypesTest(){
+		// 数组构造函数引用(此处数组构造参数)
+		final SerFunction<Integer, MyTeacher[]> lambda = MyTeacher[]::new;
+		final LambdaInfo lambdaInfo = LambdaUtil.resolve(lambda);
+		final Type paramType = lambdaInfo.getParameterTypes()[0];
+		assertSame(int.class, paramType, "Unexpected parameter type: " + paramType);
+		assertEquals(MyTeacher[].class, lambdaInfo.getReturnType());
+	}
+
+	@Test
 	public void resolveTest() {
 		Stream.<Runnable>of(() -> {
 			// 引用构造函数
@@ -60,7 +71,9 @@ public class LambdaUtilTest {
 			// 数组构造函数引用(此处数组构造参数)
 			final SerFunction<Integer, MyTeacher[]> lambda = MyTeacher[]::new;
 			final LambdaInfo lambdaInfo = LambdaUtil.resolve(lambda);
-			assertEquals(int.class, lambdaInfo.getParameterTypes()[0]);
+			// 不同JDK编译器生成的合成方法参数类型不同：JDK 17为int，JDK 25为Integer（方法体内拆箱）
+			final Type paramType = lambdaInfo.getParameterTypes()[0];
+			assertTrue(int.class == paramType || Integer.class == paramType, "Unexpected parameter type: " + paramType);
 			assertEquals(MyTeacher[].class, lambdaInfo.getReturnType());
 		}, () -> {
 			// 引用静态方法

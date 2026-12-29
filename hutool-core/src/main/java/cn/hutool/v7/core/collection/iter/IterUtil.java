@@ -136,13 +136,24 @@ public class IterUtil {
 		if (null == strs) {
 			return true;
 		}
-		final Iterator<? extends CharSequence> iterator = strs.iterator();
-		if (IterUtil.isEmpty(iterator)) {
+		return hasEmpty(strs.iterator());
+	}
+
+	/**
+	 * <p>是否包含空字符串。</p>
+	 * <p>如果指定的字符串数组的长度为 0，或者其中的任意一个元素是空字符串，则返回 true。</p>
+	 *
+	 * @param strs 字符串列表
+	 * @return 是否包含空字符串
+	 * @since 7.0.0
+	 */
+	public static boolean hasEmpty(final Iterator<? extends CharSequence> strs) {
+		if (IterUtil.isEmpty(strs)) {
 			return true;
 		}
 
-		while (iterator.hasNext()){
-			if (StrUtil.isEmpty(iterator.next())) {
+		while (strs.hasNext()){
+			if (StrUtil.isEmpty(strs.next())) {
 				return true;
 			}
 		}
@@ -165,12 +176,26 @@ public class IterUtil {
 		if (null == strs) {
 			return true;
 		}
-		final Iterator<? extends CharSequence> iterator = strs.iterator();
-		if (IterUtil.isEmpty(iterator)) {
+		return hasBlank(strs.iterator());
+	}
+
+	/**
+	 * 指定字符串集合中，是否包含空字符串。
+	 * <ul>
+	 *     <li>如果字符串列表为空，返回true</li>
+	 *     <li>如果字符串列表中包含空字符串，返回true</li>
+	 * </ul>
+	 *
+	 * @param strs 字符串列表
+	 * @return 批量判断字符串是否全部为空白
+	 * @since 7.0.0
+	 */
+	public static boolean hasBlank(final Iterator<? extends CharSequence> strs) {
+		if (IterUtil.isEmpty(strs)) {
 			return true;
 		}
-		while (iterator.hasNext()) {
-			if (StrUtil.isBlank(iterator.next())) {
+		while (strs.hasNext()) {
+			if (StrUtil.isBlank(strs.next())) {
 				return true;
 			}
 		}
@@ -210,13 +235,28 @@ public class IterUtil {
 	 */
 	public static boolean isAllEmpty(final Iterable<? extends CharSequence> strs) {
 		if (null != strs) {
-			for (final CharSequence str : strs) {
+			return isAllEmpty(strs.iterator());
+		}
+
+		return true;
+	}
+
+	/**
+	 * <p>指定字符串数组中的元素，是否全部为空字符串。</p>
+	 * <p>如果指定的字符串数组的长度为 0，或者所有元素都是空字符串，则返回 true。</p>
+	 *
+	 * @param strs 字符串列表
+	 * @return 所有字符串是否为空白
+	 */
+	public static boolean isAllEmpty(final Iterator<? extends CharSequence> strs) {
+		if (null != strs) {
+			while (strs.hasNext()) {
+				final CharSequence str = strs.next();
 				if (StrUtil.isNotEmpty(str)) {
 					return false;
 				}
 			}
 		}
-
 		return true;
 	}
 
@@ -233,7 +273,26 @@ public class IterUtil {
 	 */
 	public static boolean isAllBlank(final Iterable<? extends CharSequence> strs) {
 		if (null != strs) {
-			for (final CharSequence str : strs) {
+			return isAllBlank(strs.iterator());
+		}
+		return true;
+	}
+
+	/**
+	 * 批量判断字符串是否全部为空白
+	 * <ul>
+	 *     <li>如果字符串列表为空，返回true</li>
+	 *     <li>如果字符串列表中包含非空白字符，返回false</li>
+	 * </ul>
+	 *
+	 * @param strs 字符串列表
+	 * @return 批量判断字符串是否全部为空白
+	 * @since 7.0.0
+	 */
+	public static boolean isAllBlank(final Iterator<? extends CharSequence> strs) {
+		if (null != strs) {
+			while (strs.hasNext()) {
+				final CharSequence str = strs.next();
 				if (StrUtil.isNotBlank(str)) {
 					return false;
 				}
