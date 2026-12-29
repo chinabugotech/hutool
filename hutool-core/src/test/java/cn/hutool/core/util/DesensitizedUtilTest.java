@@ -116,6 +116,10 @@ public class DesensitizedUtilTest {
         assertEquals("", DesensitizedUtil.passport(""));
         assertEquals("EM*****67", DesensitizedUtil.passport("EM1234567"));
         assertEquals("*", DesensitizedUtil.passport("3"));
+		// 长度不超过前2后2保留位数时全部隐藏，不能原样返回
+		assertEquals("***", DesensitizedUtil.passport("AB1"));
+		assertEquals("****", DesensitizedUtil.passport("AB12"));
+		assertEquals("AB*23", DesensitizedUtil.passport("AB123"));
     }
 
     @Test
@@ -123,6 +127,10 @@ public class DesensitizedUtilTest {
 		assertNull(DesensitizedUtil.creditCode(null));
         assertEquals("", DesensitizedUtil.creditCode(""));
         assertEquals("9111**********CDE7", DesensitizedUtil.creditCode("91110108MA01ABCDE7"));
+		// 长度不超过前4后4保留位数时全部隐藏，不能原样返回
+		assertEquals("*******", DesensitizedUtil.creditCode("9111010"));
+		assertEquals("********", DesensitizedUtil.creditCode("91110108"));
+		assertEquals("9111*1089", DesensitizedUtil.creditCode("911101089"));
     }
 
 	@Test
