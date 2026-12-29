@@ -99,6 +99,7 @@
 * 【core   】      修复`RadixUtil.decode` silently overflowing past Long.MAX_VALUE（pr#4506@Github）
 * 【core   】      修复`PageUtil` start/end overflowing to negative values for large page numbers（pr#4509@Github）
 * 【core   】      修复`Money.allocate`零比例份额分到零头的问题（pr#4511@Github）
+* 【core   】      修复`DateBetween`格式化非毫秒单位时长时结果错误的问题（pr#4507@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
