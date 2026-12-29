@@ -132,7 +132,7 @@ public class Base58Codec implements Encoder<byte[], String>, Decoder<CharSequenc
 			final byte[] input58 = new byte[encoded.length()];
 			for (int i = 0; i < encoded.length(); ++i) {
 				char c = encoded.charAt(i);
-				int digit = c < 128 ? lookupTable[c] : -1;
+				int digit = c < lookupTable.length ? lookupTable[c] : -1;
 				if (digit < 0) {
 					throw new IllegalArgumentException(StrUtil.format("Invalid char '{}' at [{}]", c, i));
 				}
