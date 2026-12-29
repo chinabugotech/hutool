@@ -16,8 +16,8 @@
 
 package cn.hutool.v7.core.text;
 
-import cn.hutool.v7.core.collection.CollUtil;
 import cn.hutool.v7.core.array.ArrayUtil;
+import cn.hutool.v7.core.collection.iter.IterUtil;
 
 import java.util.function.Predicate;
 
@@ -213,6 +213,22 @@ public class StrValidator {
 	}
 
 	/**
+	 * 指定字符串集合中，是否包含空字符串。
+	 * <ul>
+	 *     <li>如果字符串列表为空，返回true</li>
+	 *     <li>如果字符串列表中包含空字符串，返回true</li>
+	 * </ul>
+	 *
+	 * @param strs 字符串列表
+	 * @return 批量判断字符串是否全部为空白
+	 * @since 7.0.0
+	 * @see IterUtil#hasBlank(Iterable)
+	 */
+	public static boolean hasBlank(final Iterable<? extends CharSequence> strs) {
+		return IterUtil.hasBlank(strs);
+	}
+
+	/**
 	 * 是否全都不为{@code null}或空对象或空白符的对象，通过{@link #hasBlank(CharSequence...)} 判断元素
 	 *
 	 * @param args 被检查的对象,一个或者多个
@@ -246,6 +262,22 @@ public class StrValidator {
 	 */
 	public static boolean isAllBlank(final CharSequence... strs) {
 		return ArrayUtil.isAllBlank(strs);
+	}
+
+	/**
+	 * 批量判断字符串是否全部为空白
+	 * <ul>
+	 *     <li>如果字符串列表为空，返回true</li>
+	 *     <li>如果字符串列表中包含非空白字符，返回false</li>
+	 * </ul>
+	 *
+	 * @param strs 字符串列表
+	 * @return 批量判断字符串是否全部为空白
+	 * @since 7.0.0
+	 * @see IterUtil#isAllBlank(Iterable)
+	 */
+	public static boolean isAllBlank(final Iterable<? extends CharSequence> strs) {
+		return IterUtil.isAllBlank(strs);
 	}
 
 	/**
@@ -291,18 +323,10 @@ public class StrValidator {
 	 * @param strs 字符串列表
 	 * @return 是否包含空字符串
 	 * @since 7.0.0
+	 * @see IterUtil#hasEmpty(Iterable)
 	 */
 	public static boolean hasEmpty(final Iterable<? extends CharSequence> strs) {
-		if (CollUtil.isEmpty(strs)) {
-			return true;
-		}
-
-		for (final CharSequence str : strs) {
-			if (isEmpty(str)) {
-				return true;
-			}
-		}
-		return false;
+		return IterUtil.hasEmpty(strs);
 	}
 
 	/**
@@ -346,17 +370,11 @@ public class StrValidator {
 	 *
 	 * @param strs 字符串列表
 	 * @return 所有字符串是否为空白
+	 * @since 7.0.0
+	 * @see IterUtil#isAllEmpty(Iterable)
 	 */
 	public static boolean isAllEmpty(final Iterable<? extends CharSequence> strs) {
-		if (CollUtil.isNotEmpty(strs)) {
-			for (final CharSequence str : strs) {
-				if (isNotEmpty(str)) {
-					return false;
-				}
-			}
-		}
-
-		return true;
+		return IterUtil.isAllEmpty(strs);
 	}
 
 	/**

@@ -188,17 +188,6 @@ public class CollUtil {
 	}
 
 	/**
-	 * Iterable是否为空
-	 *
-	 * @param iterable Iterable对象
-	 * @return 是否为空
-	 * @see IterUtil#isNotEmpty(Iterable)
-	 */
-	public static boolean isNotEmpty(final Iterable<?> iterable) {
-		return IterUtil.isNotEmpty(iterable);
-	}
-
-	/**
 	 * Iterator是否为空
 	 *
 	 * @param iterator Iterator对象

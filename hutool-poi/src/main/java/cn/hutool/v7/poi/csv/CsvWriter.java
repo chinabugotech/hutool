@@ -227,7 +227,7 @@ public final class CsvWriter implements Closeable, Flushable, Serializable {
 	 * @throws IORuntimeException IO异常
 	 */
 	public CsvWriter write(final Iterable<?> lines) throws IORuntimeException {
-		if (CollUtil.isNotEmpty(lines)) {
+		if (null != lines) {
 			for (final Object values : lines) {
 				appendLine(ConvertUtil.toStrArray(values));
 			}
@@ -278,7 +278,7 @@ public final class CsvWriter implements Closeable, Flushable, Serializable {
 	 */
 	@SuppressWarnings("resource")
 	public CsvWriter writeBeans(final Iterable<?> beans, final boolean writeHeaderLine, final String... properties) {
-		if (CollUtil.isNotEmpty(beans)) {
+		if (null != beans) {
 			boolean isFirst = writeHeaderLine;
 			Map<String, Object> map;
 			for (final Object bean : beans) {

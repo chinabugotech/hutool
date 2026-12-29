@@ -16,8 +16,6 @@
 
 package cn.hutool.v7.core.lang.selector;
 
-import cn.hutool.v7.core.collection.CollUtil;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.SortedMap;
@@ -88,7 +86,7 @@ public class WeightRandomSelector<T> implements Selector<T>, Serializable {
 	 */
 	public WeightRandomSelector(final Iterable<WeightObj<T>> weightObjs) {
 		this();
-		if (CollUtil.isNotEmpty(weightObjs)) {
+		if (null != weightObjs) {
 			for (final WeightObj<T> weightObj : weightObjs) {
 				add(weightObj);
 			}

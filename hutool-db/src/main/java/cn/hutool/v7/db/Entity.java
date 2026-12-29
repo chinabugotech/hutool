@@ -208,12 +208,14 @@ public class Entity extends Dict {
 	 * @return 自身
 	 */
 	public Entity setFieldNames(final Iterable<String> fieldNames) {
-		if (CollUtil.isNotEmpty(fieldNames)) {
+		if (null != fieldNames) {
 			final HashSet<String> fieldNameSet = SetUtil.of(true, fieldNames);
-			if (null == this.meta) {
-				this.meta = new Meta(null, fieldNameSet);
-			} else {
-				this.meta.setFieldNames(fieldNameSet);
+			if(CollUtil.isNotEmpty(fieldNameSet)){
+				if (null == this.meta) {
+					this.meta = new Meta(null, fieldNameSet);
+				} else {
+					this.meta.setFieldNames(fieldNameSet);
+				}
 			}
 		}
 		return this;

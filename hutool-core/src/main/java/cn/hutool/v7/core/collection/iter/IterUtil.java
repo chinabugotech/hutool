@@ -17,7 +17,6 @@
 package cn.hutool.v7.core.collection.iter;
 
 import cn.hutool.v7.core.array.ArrayUtil;
-import cn.hutool.v7.core.collection.CollUtil;
 import cn.hutool.v7.core.collection.ListUtil;
 import cn.hutool.v7.core.convert.ConvertUtil;
 import cn.hutool.v7.core.func.SerBiConsumer;
@@ -58,6 +57,7 @@ public class IterUtil {
 		return null == iterable ? null : iterable.iterator();
 	}
 
+	// region ----- isEmpty and isNotEmpty
 	/**
 	 * Iterable是否为空
 	 *
@@ -97,7 +97,9 @@ public class IterUtil {
 	public static boolean isNotEmpty(final Iterator<?> iterator) {
 		return null != iterator && iterator.hasNext();
 	}
+	// endregion
 
+	// region ----- hasXXX
 	/**
 	 * 是否包含{@code null}元素<br>
 	 * <ul>
@@ -123,6 +125,61 @@ public class IterUtil {
 	}
 
 	/**
+	 * <p>是否包含空字符串。</p>
+	 * <p>如果指定的字符串数组的长度为 0，或者其中的任意一个元素是空字符串，则返回 true。</p>
+	 *
+	 * @param strs 字符串列表
+	 * @return 是否包含空字符串
+	 * @since 7.0.0
+	 */
+	public static boolean hasEmpty(final Iterable<? extends CharSequence> strs) {
+		if (null == strs) {
+			return true;
+		}
+		final Iterator<? extends CharSequence> iterator = strs.iterator();
+		if (IterUtil.isEmpty(iterator)) {
+			return true;
+		}
+
+		while (iterator.hasNext()){
+			if (StrUtil.isEmpty(iterator.next())) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * 指定字符串集合中，是否包含空字符串。
+	 * <ul>
+	 *     <li>如果字符串列表为空，返回true</li>
+	 *     <li>如果字符串列表中包含空字符串，返回true</li>
+	 * </ul>
+	 *
+	 * @param strs 字符串列表
+	 * @return 批量判断字符串是否全部为空白
+	 * @since 7.0.0
+	 */
+	public static boolean hasBlank(final Iterable<? extends CharSequence> strs) {
+		if (null == strs) {
+			return true;
+		}
+		final Iterator<? extends CharSequence> iterator = strs.iterator();
+		if (IterUtil.isEmpty(iterator)) {
+			return true;
+		}
+		while (iterator.hasNext()) {
+			if (StrUtil.isBlank(iterator.next())) {
+				return true;
+			}
+		}
+		return false;
+	}
+	// endregion
+
+	// region ----- isAllXXX
+	/**
 	 * 是否全部元素为null
 	 *
 	 * @param iter iter 被检查的{@link Iterable}对象，如果为{@code null} 返回true
@@ -145,31 +202,37 @@ public class IterUtil {
 	}
 
 	/**
-	 * 指定字符串集合中，是否包含空字符串。
+	 * <p>指定字符串数组中的元素，是否全部为空字符串。</p>
+	 * <p>如果指定的字符串数组的长度为 0，或者所有元素都是空字符串，则返回 true。</p>
+	 *
+	 * @param strs 字符串列表
+	 * @return 所有字符串是否为空白
+	 */
+	public static boolean isAllEmpty(final Iterable<? extends CharSequence> strs) {
+		if (null != strs) {
+			for (final CharSequence str : strs) {
+				if (StrUtil.isNotEmpty(str)) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * 批量判断字符串是否全部为空白
+	 * <ul>
+	 *     <li>如果字符串列表为空，返回true</li>
+	 *     <li>如果字符串列表中包含非空白字符，返回false</li>
+	 * </ul>
 	 *
 	 * @param strs 字符串列表
 	 * @return 批量判断字符串是否全部为空白
 	 * @since 7.0.0
 	 */
-	public static boolean hasBlank(final Iterable<? extends CharSequence> strs) {
-		if (CollUtil.isEmpty(strs)) {
-			return true;
-		}
-		for (final CharSequence str : strs) {
-			if (StrUtil.isBlank(str)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * @param strs 字符串列表
-	 * @return 批量判断字符串是否全部为空白
-	 * @since 7.0.0
-	 */
 	public static boolean isAllBlank(final Iterable<? extends CharSequence> strs) {
-		if (CollUtil.isNotEmpty(strs)) {
+		if (null != strs) {
 			for (final CharSequence str : strs) {
 				if (StrUtil.isNotBlank(str)) {
 					return false;
@@ -178,6 +241,7 @@ public class IterUtil {
 		}
 		return true;
 	}
+	// endregion
 
 	/**
 	 * 根据集合返回一个元素计数的 {@link Map}<br>
@@ -201,6 +265,7 @@ public class IterUtil {
 		return countMap;
 	}
 
+	// region ----- fieldValue
 	/**
 	 * 字段值与列表值对应的Map，常用于元素对象中有唯一ID时需要按照这个ID查找对象的情况<br>
 	 * 例如：车牌号 =》车
@@ -272,7 +337,9 @@ public class IterUtil {
 		}
 		return result;
 	}
+	// endregion
 
+	// region ----- join
 	/**
 	 * 以 conjunction 为分隔符将集合转换为字符串<br>
 	 * 如果集合元素为数组、{@link Iterable}或{@link Iterator}，则递归组合其为字符串
@@ -324,7 +391,9 @@ public class IterUtil {
 
 		return StrJoiner.of(conjunction).append(iterator, func).toString();
 	}
+	// endregion
 
+	// region ----- toMap
 	/**
 	 * 将键列表和值列表转换为Map<br>
 	 * 以键为准，值与键位置需对应。如果键元素数多于值元素，多余部分值用null代替。<br>
@@ -484,6 +553,7 @@ public class IterUtil {
 	public static <T, K, V> Map<K, V> toMap(final Iterable<T> iterable, final Function<T, K> keyMapper, final Function<T, V> valueMapper) {
 		return MapUtil.putAll(MapUtil.newHashMap(), iterable, keyMapper, valueMapper);
 	}
+	// endregion
 
 	/**
 	 * Enumeration转换为Iterator
@@ -509,6 +579,7 @@ public class IterUtil {
 		return () -> iter;
 	}
 
+	// region ----- get
 	/**
 	 * 遍历{@link Iterator}，获取指定index位置的元素
 	 *
@@ -604,6 +675,7 @@ public class IterUtil {
 		final Object ele = getFirstNoneNull(iterator);
 		return null == ele ? null : ele.getClass();
 	}
+	// endregion
 
 	/**
 	 * 编辑，此方法产生一个新{@link ArrayList}<br>
@@ -819,8 +891,8 @@ public class IterUtil {
 	 *     <li>如果不忽略顺序，两个{@link Iterable}所有具有相同下标的元素皆满足{@link Objects#equals(Object, Object)}；</li>
 	 * </ul>
 	 *
-	 * @param iterable1 集合1
-	 * @param iterable2 集合2
+	 * @param iterable1   集合1
+	 * @param iterable2   集合2
 	 * @param ignoreOrder 是否忽略顺序
 	 * @return 是否相同
 	 */
@@ -834,11 +906,11 @@ public class IterUtil {
 			return false;
 		}
 
-		if(ignoreOrder){
+		if (ignoreOrder) {
 			final Map<?, Integer> countMap1 = countMap(iterable1.iterator());
 			final Map<?, Integer> countMap2 = countMap(iterable2.iterator());
 
-			if(countMap1.size() != countMap2.size()){
+			if (countMap1.size() != countMap2.size()) {
 				// 如果两个Iterable中元素种类不同，则肯定不等
 				return false;
 			}
@@ -851,7 +923,7 @@ public class IterUtil {
 			}
 			// 如果所有元素的出现次数比较都满足子集合关系，则返回true
 			return true;
-		} else{
+		} else {
 			final Iterator<?> iter1 = iterable1.iterator();
 			final Iterator<?> iter2 = iterable2.iterator();
 			Object obj1;
@@ -921,6 +993,7 @@ public class IterUtil {
 		}
 	}
 
+	// region ----- toStr
 	/**
 	 * 拼接 {@link Iterator}为字符串
 	 *
@@ -967,6 +1040,7 @@ public class IterUtil {
 		strJoiner.append(iterator, transFunc);
 		return strJoiner.toString();
 	}
+	// endregion
 
 	/**
 	 * 从给定的对象中获取可能存在的{@link Iterator}，规则如下：

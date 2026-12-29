@@ -17,7 +17,6 @@
 package cn.hutool.v7.core.map;
 
 import cn.hutool.v7.core.array.ArrayUtil;
-import cn.hutool.v7.core.collection.CollUtil;
 import cn.hutool.v7.core.collection.ListUtil;
 import cn.hutool.v7.core.collection.iter.ArrayIter;
 import cn.hutool.v7.core.collection.iter.IterUtil;
@@ -524,7 +523,7 @@ public class MapUtil extends MapGetUtil {
 	 */
 	public static <K, V> Map<K, List<V>> toListMap(final Iterable<? extends Map<K, V>> mapList) {
 		final Map<K, List<V>> resultMap = new HashMap<>();
-		if (CollUtil.isEmpty(mapList)) {
+		if (null == mapList) {
 			return resultMap;
 		}
 
@@ -1316,15 +1315,20 @@ public class MapUtil extends MapGetUtil {
 	 * @since 5.8.6
 	 */
 	public static <K, V> Map<K, List<V>> grouping(final Iterable<Map.Entry<K, V>> entries) {
-		if (CollUtil.isEmpty(entries)) {
+		if (null == entries) {
+			return zero();
+		}
+		final Iterator<Entry<K, V>> iterator = entries.iterator();
+		if(IterUtil.isEmpty(iterator)) {
 			return zero();
 		}
 
 		final Map<K, List<V>> map = new HashMap<>();
-		for (final Map.Entry<K, V> pair : entries) {
-			final List<V> values = map.computeIfAbsent(pair.getKey(), k -> new ArrayList<>());
-			values.add(pair.getValue());
-		}
+		iterator.forEachRemaining(entry -> {
+			final List<V> values = map.computeIfAbsent(entry.getKey(), k -> new ArrayList<>());
+			values.add(entry.getValue());
+		});
+
 		return map;
 	}
 

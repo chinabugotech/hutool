@@ -22,6 +22,7 @@ import cn.hutool.v7.core.map.MapUtil;
 import cn.hutool.v7.core.text.StrUtil;
 import cn.hutool.v7.core.util.ObjUtil;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -333,10 +334,10 @@ public class Assert {
 	 * @param errorSupplier 错误抛出异常附带的消息生产接口
 	 * @return 非空集合
 	 * @throws X if the collection is {@code null} or has no elements
-	 * @see CollUtil#isNotEmpty(Iterable)
+	 * @see CollUtil#isNotEmpty(Collection)
 	 * @since 5.4.5
 	 */
-	public static <E, T extends Iterable<E>, X extends Throwable> T notEmpty(final T collection, final Supplier<X> errorSupplier) throws X {
+	public static <E, T extends Collection<E>, X extends Throwable> T notEmpty(final T collection, final Supplier<X> errorSupplier) throws X {
 		if (CollUtil.isEmpty(collection)) {
 			throw errorSupplier.get();
 		}
@@ -357,7 +358,7 @@ public class Assert {
 	 * @return 非空集合
 	 * @throws IllegalArgumentException if the collection is {@code null} or has no elements
 	 */
-	public static <E, T extends Iterable<E>> T notEmpty(final T collection, final String errorMsgTemplate, final Object... params) throws IllegalArgumentException {
+	public static <E, T extends Collection<E>> T notEmpty(final T collection, final String errorMsgTemplate, final Object... params) throws IllegalArgumentException {
 		return notEmpty(collection, () -> new IllegalArgumentException(StrUtil.format(errorMsgTemplate, params)));
 	}
 
@@ -373,7 +374,7 @@ public class Assert {
 	 * @return 被检查集合
 	 * @throws IllegalArgumentException if the collection is {@code null} or has no elements
 	 */
-	public static <E, T extends Iterable<E>> T notEmpty(final T collection) throws IllegalArgumentException {
+	public static <E, T extends Collection<E>> T notEmpty(final T collection) throws IllegalArgumentException {
 		return notEmpty(collection, "[Assertion failed] - this collection must not be empty: it must contain at least 1 element");
 	}
 
