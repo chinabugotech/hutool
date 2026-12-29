@@ -1,5 +1,6 @@
 package cn.hutool.core.codec;
 
+import cn.hutool.core.exceptions.UtilException;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
@@ -58,5 +59,16 @@ public class PunyCodeTest {
 		final String label = "a𠀀中𠀀b";
 		assertEquals("ab-qy2cz991oba", PunyCode.encode(label));
 		assertEquals(label, PunyCode.decode("ab-qy2cz991oba"));
+	}
+
+	@Test
+	public void decodeInvalidCharTest() {
+		// https://github.com/chinabugotech/hutool/issues/4515
+		// 非PunyCode字符应抛出UtilException，而非数组越界
+		assertThrows(UtilException.class, () -> PunyCode.decode("a?"));
+		assertThrows(UtilException.class, () -> PunyCode.decode("xn--a_b"));
+		assertThrows(UtilException.class, () -> PunyCode.decodeDomain("xn--a_b.com"));
+		// 此前空格被当作负数参与计算，返回乱码
+		assertThrows(UtilException.class, () -> PunyCode.decode("a b"));
 	}
 }
