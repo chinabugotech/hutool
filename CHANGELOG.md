@@ -107,6 +107,7 @@
 * 【core   】      修复`GroupedMap`删除或清空键值对后 size 和 isEmpty 结果错误的问题（pr#4518@Github）
 * 【core   】      修复`FileNameUtil.mainName`对带路径的 tar.gz 等文件返回结果包含路径的问题（pr#4519@Github）
 * 【core   】      修复`PunyCode.decode`遇到无效字符时抛出数组越界异常或返回乱码的问题（pr#4520@Github）
+* 【http   】      修复`HttpRequest.setFollowRedirects(false)` 无法关闭重定向的问题（pr#1494@Gitee）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
