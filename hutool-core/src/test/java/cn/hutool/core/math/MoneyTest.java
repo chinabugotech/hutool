@@ -32,6 +32,16 @@ public class MoneyTest {
 	}
 
 	@Test
+	public void fourFractionDigitsTest() {
+		final Currency clf = Currency.getInstance("CLF");
+		final Money money = new Money("1.2345", clf);
+		assertEquals(10000, money.getCentFactor());
+		assertEquals(money, new Money(1, 2345, clf));
+		assertEquals(money, new Money(1.2345, clf));
+		assertArrayEquals(new long[]{6173, 6172}, cents(money.allocate(2)));
+	}
+
+	@Test
 	public void allocateNegativeTest() {
 		assertArrayEquals(new long[]{334, 333, 333}, cents(new Money("10.00").allocate(3)));
 		assertArrayEquals(new long[]{-334, -333, -333}, cents(new Money("-10.00").allocate(3)));
