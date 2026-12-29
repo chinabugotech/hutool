@@ -219,17 +219,25 @@ public class Version implements Comparable<Version>, Serializable {
 	 */
 	private static int takeNumber(final String s, int i, final List<Object> acc) {
 		char c = s.charAt(i);
-		int d = (c - '0');
+		long d = (c - '0');
 		final int n = s.length();
 		while (++i < n) {
 			c = s.charAt(i);
 			if (CharUtil.isNumber(c)) {
-				d = d * 10 + (c - '0');
+				// d = d * 10 + (c - '0');
+				final int digit = c - '0';
+				// 数字段超过long范围时饱和到Long.MAX_VALUE，避免溢出回绕成负数或小数值
+				d = d > (Long.MAX_VALUE - digit) / 10 ? Long.MAX_VALUE : d * 10 + digit;
 				continue;
 			}
 			break;
 		}
-		acc.add(d);
+		// acc.add(d);
+		if (d <= Integer.MAX_VALUE) {
+			acc.add((int) d);
+		} else {
+			acc.add(d);
+		}
 		return i;
 	}
 
@@ -273,8 +281,14 @@ public class Version implements Comparable<Version>, Serializable {
 		for (int i = 0; i < n; i++) {
 			final Object o1 = ts1.get(i);
 			final Object o2 = ts2.get(i);
-			if ((o1 instanceof Integer && o2 instanceof Integer)
-				|| (o1 instanceof String && o2 instanceof String)) {
+			if (o1 instanceof Number && o2 instanceof Number) {
+				final int c = Long.compare(((Number) o1).longValue(), ((Number) o2).longValue());
+				if (c == 0){
+					continue;
+				}
+				return c;
+			}
+			if (o1 instanceof String && o2 instanceof String) {
 				final int c = CompareUtil.compare(o1, o2, null);
 				if (c == 0){
 					continue;
@@ -292,7 +306,7 @@ public class Version implements Comparable<Version>, Serializable {
 		final int e = rest.size();
 		for (int i = n; i < e; i++) {
 			final Object o = rest.get(i);
-			if (o instanceof Integer && ((Integer) o) == 0){
+			if (o instanceof Number && ((Number) o).longValue() == 0){
 				continue;
 			}
 			return ts1.size() - ts2.size();
@@ -308,7 +322,8 @@ public class Version implements Comparable<Version>, Serializable {
 	 */
 	private static int tokenHash(final List<Object> tokens) {
 		int size = tokens.size();
-		while (size > 0 && Integer.valueOf(0).equals(tokens.get(size - 1))) {
+		while (size > 0 && tokens.get(size - 1) instanceof Number
+			&& ((Number) tokens.get(size - 1)).longValue() == 0) {
 			size--;
 		}
 		int hash = 1;
