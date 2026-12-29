@@ -98,6 +98,7 @@
 * 【core   】      修复`Version` numeric segment overflowing int and comparing incorrectly（pr#4504@Github）
 * 【core   】      修复`RadixUtil.decode` silently overflowing past Long.MAX_VALUE（pr#4506@Github）
 * 【core   】      修复`PageUtil` start/end overflowing to negative values for large page numbers（pr#4509@Github）
+* 【core   】      修复`Money.allocate`零比例份额分到零头的问题（pr#4511@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
