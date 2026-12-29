@@ -121,7 +121,9 @@ public class RadixUtil {
 		for (final char c : encodeStr.toCharArray()) {
 			final int idx = radixs.indexOf(c);
 			Assert.isTrue(idx >= 0, "Illegal character '" + c + "' for radixs");
-			res = res * rl + idx;
+			// res = res * rl + idx;
+			// 超过 Long.MAX_VALUE 时抛 ArithmeticException，避免溢出回绕成负数或与小数值碰撞
+			res = Math.addExact(Math.multiplyExact(res, rl), idx);
 		}
 		return res;
 	}
