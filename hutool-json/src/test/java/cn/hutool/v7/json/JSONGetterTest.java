@@ -120,6 +120,8 @@ public class JSONGetterTest {
 
 		assertSame(nested, json.getJSONArray(0));
 		assertNull(json.getJSONArray(2));
+		assertNull(json.getJSONArray(-1));
+		assertNull(json.getJSONArray(null));
 		assertEquals("[1,2]", nested.toString());
 	}
 

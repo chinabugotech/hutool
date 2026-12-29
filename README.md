@@ -77,7 +77,6 @@ Hutool目前主要版本4.x、5.x、6.x、7.x，选择如下：
 | hutool-poi     | POI中Excel和Word的封装以及OFD封装                      |
 | hutool-socket  | 基于Java的NIO和AIO的Socket封装                       |
 | hutool-swing   | Swing和JWT相关封装                                 |
-| hutool-ai      | AI大模型封装                                       |
 
 可以根据需求对每个模块单独引入，也可以通过引入`hutool-all`方式引入所有模块。
 

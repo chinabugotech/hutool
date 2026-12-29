@@ -87,13 +87,11 @@ methods for encapsulation，composing various Util tool classes, as well as prov
 | hutool-extra   | Extension modules, third-party wrappers (template engine, mail, servlet, QR code, Emoji, FTP, word splitting, etc.) |
 | hutool-http    | Http client                                                                                                         |
 | hutool-log     | Log (facade)                                                                                                        |
-| hutool-script  | Script execution encapsulation, e.g. Javascript                                                                     |
 | hutool-setting | Stronger Setting Profile tools and Properties tools                                                                 |
 | hutool-json    | JSON                                                                                                                |
 | hutool-poi     | Tools for working with Excel and Word in POI                                                                        |
 | hutool-socket  | Java-based tool classes for NIO and AIO sockets                                                                     |
 | hutool-swing   | Swing and AWT tools                                                                                                 |
-| hutool-ai      | AI tools                                                                                                            |
 
 Each module can be introduced individually, or all modules can be introduced by introducing `hutool-all` as required.
 
@@ -197,5 +195,5 @@ request) that meets some specifications in order to care for the patient.：
 ## 📌WeChat Official Account
 
 <div align="center">
-    <img src="https://dromara.org/img/qrcode/qrcode_1.png" height="150">
+    <img src="https://dromara.org/img/qrcode/qrcode_1.png" height="150" alt="qrcode">
 </div>
