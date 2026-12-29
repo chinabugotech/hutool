@@ -95,6 +95,7 @@
 * 【db     】      修复`SqlUtil.removeOuterOrderBy`处理多行 SQL 时丢失查询前缀的问题（pr#4494@Github）
 * 【core   】      修复`DesensitizedUtil.passport/creditCode` returning short input unmasked（pr#4497@Github）
 * 【core   】      修复`Morse.encode` misaligning supplementary code points and dropping following characters（pr#4502@Github）
+* 【core   】      修复`Version` numeric segment overflowing int and comparing incorrectly（pr#4504@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
