@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class ConvertToNumberTest {
@@ -40,5 +41,13 @@ public class ConvertToNumberTest {
 
 		bigDecimal = Convert.toBigDecimal("1L");
 		assertEquals(1L, bigDecimal.longValue());
+	}
+
+	@Test
+	public void numberToBigIntegerTest(){
+		assertEquals(BigInteger.valueOf(123), Convert.toBigInteger(123));
+		assertEquals(BigInteger.valueOf(123), Convert.toBigInteger(123.0d));
+		assertEquals(BigInteger.valueOf(100), Convert.toBigInteger(new BigDecimal("100.00")));
+		assertEquals(new BigInteger("100000000000000000000"), Convert.toBigInteger(new BigDecimal("1E+20")));
 	}
 }
