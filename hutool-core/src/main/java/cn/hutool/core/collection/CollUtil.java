@@ -1782,8 +1782,12 @@ public class CollUtil {
 	 * @param iterable Iterable对象
 	 * @return 是否为空
 	 * @see IterUtil#isEmpty(Iterable)
+	 * @deprecated Use {@link IterUtil#isEmpty(Iterable)} instead.
 	 */
 	public static boolean isEmpty(Iterable<?> iterable) {
+		if (iterable instanceof Collection) {
+			return ((Collection<?>) iterable).isEmpty();
+		}
 		return IterUtil.isEmpty(iterable);
 	}
 
@@ -1840,6 +1844,9 @@ public class CollUtil {
 	 * @see IterUtil#isNotEmpty(Iterable)
 	 */
 	public static boolean isNotEmpty(Iterable<?> iterable) {
+		if(iterable instanceof Collection) {
+			return !((Collection<?>)iterable).isEmpty();
+		}
 		return IterUtil.isNotEmpty(iterable);
 	}
 

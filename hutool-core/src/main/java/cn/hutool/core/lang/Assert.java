@@ -555,7 +555,6 @@ public class Assert {
 	 * @param collection    被检查的集合
 	 * @param errorSupplier 错误抛出异常附带的消息生产接口
 	 * @throws X if the collection is not {@code null} or has elements
-	 * @see CollUtil#isEmpty(Iterable)
 	 * @since 5.8.39
 	 */
 	public static <E, T extends Iterable<E>, X extends Throwable> void empty(T collection, Supplier<X> errorSupplier) throws X {

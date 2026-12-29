@@ -53,6 +53,7 @@ public class IterUtil {
 	 *
 	 * @param iterable Iterable对象
 	 * @return 是否为空
+	 * @deprecated Use {@link #isEmpty(Iterator)} instead.
 	 */
 	public static boolean isEmpty(Iterable<?> iterable) {
 		return null == iterable || isEmpty(iterable.iterator());

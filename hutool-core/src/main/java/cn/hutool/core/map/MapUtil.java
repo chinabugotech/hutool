@@ -405,7 +405,7 @@ public class MapUtil {
 	 */
 	public static <K, V> Map<K, List<V>> toListMap(Iterable<? extends Map<K, V>> mapList) {
 		final HashMap<K, List<V>> resultMap = new HashMap<>();
-		if (CollUtil.isEmpty(mapList)) {
+		if (null == mapList) {
 			return resultMap;
 		}
 
@@ -502,7 +502,7 @@ public class MapUtil {
 	 */
 	public static <K, V> Map<K, List<V>> grouping(Iterable<Map.Entry<K, V>> entries) {
 		final Map<K, List<V>> map = new HashMap<>();
-		if (CollUtil.isEmpty(entries)) {
+		if (null == entries) {
 			return map;
 		}
 		for (final Map.Entry<K, V> pair : entries) {
