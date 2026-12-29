@@ -102,6 +102,7 @@
 * 【core   】      修复`Money.allocate`零比例份额分到零头的问题（pr#4511@Github）
 * 【core   】      修复`DateBetween`格式化非毫秒单位时长时结果错误的问题（pr#4507@Github）
 * 【core   】      修复`NumberUtil.toBigInteger` and `Convert.toBigInteger` losing large and decimal numbers（pr#4512@Github）
+* 【core   】      修复`LabColor`中 L 计算公式错误及未除以参考白点的问题（pr#4514@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
