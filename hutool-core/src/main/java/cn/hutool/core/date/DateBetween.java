@@ -174,7 +174,7 @@ public class DateBetween implements Serializable {
 	 * @since 5.7.17
 	 */
 	public String toString(DateUnit unit, BetweenFormatter.Level level) {
-		return DateUtil.formatBetween(between(unit), level);
+		return DateUtil.formatBetween(between(unit) * unit.getMillis(), level);
 	}
 
 	/**

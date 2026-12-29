@@ -65,6 +65,18 @@ public class DateBetweenTest {
 	}
 
 	@Test
+	public void formatWithDateUnitTest() {
+		final DateTime start = new DateTime(0L);
+		final Date end = new Date(3_661_500L);
+		final DateBetween between = new DateBetween(start, end);
+
+		assertEquals("1小时1分1秒500毫秒", between.toString());
+		assertEquals("1小时1分1秒", between.toString(DateUnit.SECOND, Level.MILLISECOND));
+		assertEquals("1小时1分", between.toString(DateUnit.MINUTE, Level.SECOND));
+		assertEquals("1小时", start.between(end, DateUnit.HOUR, Level.MINUTE));
+	}
+
+	@Test
 	public void betweenMinuteTest() {
 		Date date1 = DateUtil.parse("2017-03-01 20:33:23");
 		Date date2 = DateUtil.parse("2017-03-01 23:33:23");
