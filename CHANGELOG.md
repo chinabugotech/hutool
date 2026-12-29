@@ -97,6 +97,7 @@
 * 【core   】      修复`Morse.encode` misaligning supplementary code points and dropping following characters（pr#4502@Github）
 * 【core   】      修复`Version` numeric segment overflowing int and comparing incorrectly（pr#4504@Github）
 * 【core   】      修复`RadixUtil.decode` silently overflowing past Long.MAX_VALUE（pr#4506@Github）
+* 【core   】      修复`PageUtil` start/end overflowing to negative values for large page numbers（pr#4509@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
