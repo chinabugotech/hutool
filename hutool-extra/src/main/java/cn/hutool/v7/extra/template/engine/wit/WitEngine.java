@@ -18,16 +18,19 @@ package cn.hutool.v7.extra.template.engine.wit;
 
 import cn.hutool.v7.core.io.file.FileUtil;
 import cn.hutool.v7.core.lang.Assert;
-import cn.hutool.v7.core.map.Dict;
 import cn.hutool.v7.extra.template.Template;
 import cn.hutool.v7.extra.template.TemplateConfig;
 import cn.hutool.v7.extra.template.engine.TemplateEngine;
 import cn.hutool.v7.extra.template.TemplateException;
-import org.febit.wit.Engine;
-import org.febit.wit.exceptions.ResourceNotFoundException;
-import org.febit.wit.util.Props;
+import org.febit.wit.Script;
+import org.febit.wit.Wit;
+import org.febit.wit.exception.NoSuchSourceException;
+import org.febit.wit.io.Loader;
+import org.febit.wit.io.Loaders;
+import org.febit.wit.io.Source;
 
 import java.io.File;
+import java.nio.charset.Charset;
 
 /**
  * Wit(http://zqq90.github.io/webit-script/)模板引擎封装
@@ -36,7 +39,7 @@ import java.io.File;
  */
 public class WitEngine implements TemplateEngine {
 
-	private Engine engine;
+	private Wit engine;
 
 	// --------------------------------------------------------------------------------- Constructor start
 	/**
@@ -44,7 +47,7 @@ public class WitEngine implements TemplateEngine {
 	 */
 	public WitEngine() {
 		// SPI方式加载时检查库是否引入
-		Assert.notNull(Engine.class);
+		Assert.notNull(Wit.class);
 	}
 
 	/**
@@ -59,9 +62,9 @@ public class WitEngine implements TemplateEngine {
 	/**
 	 * 构造
 	 *
-	 * @param engine {@link Engine}
+	 * @param engine {@link Wit}
 	 */
-	public WitEngine(final Engine engine) {
+	public WitEngine(final Wit engine) {
 		init(engine);
 	}
 	// --------------------------------------------------------------------------------- Constructor end
@@ -77,7 +80,7 @@ public class WitEngine implements TemplateEngine {
 	 * 初始化引擎
 	 * @param engine 引擎
 	 */
-	private void init(final Engine engine){
+	private void init(final Wit engine){
 		this.engine = engine;
 	}
 
@@ -87,8 +90,12 @@ public class WitEngine implements TemplateEngine {
 			init(TemplateConfig.DEFAULT);
 		}
 		try {
-			return WitTemplate.wrap(engine.getTemplate(resource));
-		} catch (final ResourceNotFoundException e) {
+			final Script script = engine.script(resource);
+			if (!script.source().exists()) {
+				throw new TemplateException("No such template resource: {}", resource);
+			}
+			return WitTemplate.wrap(script);
+		} catch (final NoSuchSourceException e) {
 			throw new TemplateException(e);
 		}
 	}
@@ -96,11 +103,11 @@ public class WitEngine implements TemplateEngine {
 	/**
 	 * 获取原始引擎的钩子方法，用于自定义特殊属性，如插件等
 	 *
-	 * @return {@link Engine}
+	 * @return {@link Wit}
 	 * @since 5.8.7
 	 */
 	@Override
-	public Engine getRaw() {
+	public Wit getRaw() {
 		return this.engine;
 	}
 
@@ -108,37 +115,64 @@ public class WitEngine implements TemplateEngine {
 	 * 创建引擎
 	 *
 	 * @param config 模板配置
-	 * @return {@link Engine}
+	 * @return {@link Wit}
 	 */
-	private static Engine createEngine(final TemplateConfig config) {
-		final Props configProps = Engine.createConfigProps("");
-		Dict dict = null;
+	private static Wit createEngine(final TemplateConfig config) {
+		final Charset charset = null == config ? null : config.getCharset();
+		return Wit.builder()
+				.charset(charset)
+				.loader(createLoader(config))
+				.build();
+	}
 
-		if (null != config) {
-			dict = Dict.of();
-			// 自定义编码
-			dict.set("DEFAULT_ENCODING", config.getCharset());
+	/**
+	 * 根据模板配置创建资源加载器
+	 *
+	 * @param config 模板配置
+	 * @return {@link Loader}
+	 */
+	private static Loader createLoader(final TemplateConfig config) {
+		final Charset charset = null == config ? null : config.getCharset();
+		final boolean cacheEnabled = null == config || config.isUseCache();
+		final Source.BeginWith beginWith = Source.BeginWith.TEMPLATE;
 
-			switch (config.getResourceMode()){
-				case CLASSPATH:
-					configProps.set("pathLoader.root", config.getPath());
-					configProps.set("routeLoader.defaultLoader", "classpathLoader");
-					break;
-				case STRING:
-					configProps.set("routeLoader.defaultLoader", "stringLoader");
-					break;
-				case FILE:
-					configProps.set("pathLoader.root", config.getPath());
-					configProps.set("routeLoader.defaultLoader", "fileLoader");
-					break;
-				case WEB_ROOT:
-					final File root = FileUtil.file(FileUtil.getWebRoot(), config.getPath());
-					configProps.set("pathLoader.root", FileUtil.getAbsolutePath(root));
-					configProps.set("routeLoader.defaultLoader", "fileLoader");
-					break;
-			}
+		if (null == config) {
+			return Loaders.classpath()
+					.charset(charset)
+					.beginWith(beginWith)
+					.cacheEnabled(cacheEnabled)
+					.build();
 		}
 
-		return Engine.create(configProps,dict);
+		switch (config.getResourceMode()) {
+			case STRING:
+				return Loaders.string()
+						.beginWith(beginWith)
+						.cacheEnabled(cacheEnabled)
+						.build();
+			case FILE:
+				return Loaders.fileSystem()
+						.charset(charset)
+						.beginWith(beginWith)
+						.cacheEnabled(cacheEnabled)
+						.root(config.getPath())
+						.build();
+			case WEB_ROOT:
+				final File root = FileUtil.file(FileUtil.getWebRoot(), config.getPath());
+				return Loaders.fileSystem()
+						.charset(charset)
+						.beginWith(beginWith)
+						.cacheEnabled(cacheEnabled)
+						.root(FileUtil.getAbsolutePath(root))
+						.build();
+			case CLASSPATH:
+			default:
+				return Loaders.classpath()
+						.charset(charset)
+						.beginWith(beginWith)
+						.cacheEnabled(cacheEnabled)
+						.root(config.getPath())
+						.build();
+		}
 	}
 }

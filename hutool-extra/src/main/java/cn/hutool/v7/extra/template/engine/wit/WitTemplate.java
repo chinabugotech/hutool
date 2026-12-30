@@ -18,7 +18,8 @@ package cn.hutool.v7.extra.template.engine.wit;
 
 import cn.hutool.v7.core.convert.ConvertUtil;
 import cn.hutool.v7.core.reflect.TypeReference;
-import org.febit.wit.Template;
+import org.febit.wit.Script;
+import org.febit.wit.Vars;
 
 import java.io.OutputStream;
 import java.io.Serial;
@@ -35,24 +36,24 @@ public class WitTemplate implements cn.hutool.v7.extra.template.Template, Serial
 	@Serial
 	private static final long serialVersionUID = 1L;
 
-	private final Template rawTemplate;
+	private final Script rawTemplate;
 
 	/**
 	 * 包装Wit模板
 	 *
-	 * @param witTemplate Wit的模板对象 {@link Template}
+	 * @param witTemplate Wit的模板对象 {@link Script}
 	 * @return WitTemplate
 	 */
-	public static WitTemplate wrap(final Template witTemplate) {
+	public static WitTemplate wrap(final Script witTemplate) {
 		return (null == witTemplate) ? null : new WitTemplate(witTemplate);
 	}
 
 	/**
 	 * 构造
 	 *
-	 * @param witTemplate Wit的模板对象 {@link Template}
+	 * @param witTemplate Wit的模板对象 {@link Script}
 	 */
-	public WitTemplate(final Template witTemplate) {
+	public WitTemplate(final Script witTemplate) {
 		this.rawTemplate = witTemplate;
 	}
 
@@ -60,14 +61,14 @@ public class WitTemplate implements cn.hutool.v7.extra.template.Template, Serial
 	public void render(final Map<?, ?> bindingMap, final Writer writer) {
 		final Map<String, Object> map = ConvertUtil.convert(new TypeReference<>() {
 		}, bindingMap);
-		rawTemplate.merge(map, writer);
+		rawTemplate.eval(Vars.of(map), writer);
 	}
 
 	@Override
 	public void render(final Map<?, ?> bindingMap, final OutputStream out) {
 		final Map<String, Object> map = ConvertUtil.convert(new TypeReference<>() {
 		}, bindingMap);
-		rawTemplate.merge(map, out);
+		rawTemplate.eval(Vars.of(map), out);
 	}
 
 }

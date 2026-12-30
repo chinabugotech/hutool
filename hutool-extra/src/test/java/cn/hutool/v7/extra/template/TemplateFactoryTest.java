@@ -30,12 +30,15 @@ import cn.hutool.v7.extra.template.engine.rythm.RythmEngine;
 import cn.hutool.v7.extra.template.engine.thymeleaf.ThymeleafEngine;
 import cn.hutool.v7.extra.template.engine.velocity.VelocityEngine;
 import cn.hutool.v7.extra.template.engine.wit.WitEngine;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 模板引擎单元测试
@@ -51,13 +54,13 @@ public class TemplateFactoryTest {
 		TemplateEngine engine = TemplateEngineFactory.createEngine(new TemplateConfig());
 		final Template template = engine.getTemplate("hello,${name}");
 		final String result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result);
+		assertEquals("hello,hutool", result);
 
 		// classpath中获取模板
 		engine = TemplateEngineFactory.createEngine(new TemplateConfig("templates", ResourceMode.CLASSPATH));
 		final Template template2 = engine.getTemplate("beetl_test.btl");
 		final String result2 = template2.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result2);
+		assertEquals("hello,hutool", result2);
 	}
 
 	@Test
@@ -66,13 +69,13 @@ public class TemplateFactoryTest {
 		TemplateEngine engine = new BeetlEngine(new TemplateConfig("templates"));
 		final Template template = engine.getTemplate("hello,${name}");
 		final String result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result);
+		assertEquals("hello,hutool", result);
 
 		// classpath中获取模板
 		engine = new BeetlEngine(new TemplateConfig("templates", ResourceMode.CLASSPATH));
 		final Template template2 = engine.getTemplate("beetl_test.btl");
 		final String result2 = template2.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result2);
+		assertEquals("hello,hutool", result2);
 	}
 
 	@Test
@@ -82,12 +85,12 @@ public class TemplateFactoryTest {
 				new TemplateConfig("templates").setCustomEngine(RythmEngine.class));
 		final Template template = engine.getTemplate("hello,@name");
 		final String result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result);
+		assertEquals("hello,hutool", result);
 
 		// classpath中获取模板
 		final Template template2 = engine.getTemplate("rythm_test.tmpl");
 		final String result2 = template2.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result2);
+		assertEquals("hello,hutool", result2);
 	}
 
 	@Test
@@ -97,14 +100,14 @@ public class TemplateFactoryTest {
 				new TemplateConfig("templates", ResourceMode.STRING).setCustomEngine(FreemarkerEngine.class));
 		Template template = engine.getTemplate("hello,${name}");
 		String result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result);
+		assertEquals("hello,hutool", result);
 
 		//ClassPath模板
 		engine = TemplateEngineFactory.createEngine(
 				new TemplateConfig("templates", ResourceMode.CLASSPATH).setCustomEngine(FreemarkerEngine.class));
 		template = engine.getTemplate("freemarker_test.ftl");
 		result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", result);
+		assertEquals("hello,hutool", result);
 	}
 
 	@Test
@@ -114,18 +117,18 @@ public class TemplateFactoryTest {
 				new TemplateConfig("templates", ResourceMode.STRING).setCustomEngine(VelocityEngine.class));
 		Template template = engine.getTemplate("你好,$name");
 		String result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("你好,hutool", result);
+		assertEquals("你好,hutool", result);
 
 		//ClassPath模板
 		engine = TemplateEngineFactory.createEngine(
 				new TemplateConfig("templates", ResourceMode.CLASSPATH).setCustomEngine(VelocityEngine.class));
 		template = engine.getTemplate("velocity_test.vtl");
 		result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("你好,hutool", result);
+		assertEquals("你好,hutool", result);
 
 		template = engine.getTemplate("templates/velocity_test.vtl");
 		result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("你好,hutool", result);
+		assertEquals("你好,hutool", result);
 	}
 
 	@Test
@@ -135,14 +138,14 @@ public class TemplateFactoryTest {
 				new TemplateConfig("templates").setCustomEngine(EnjoyEngine.class));
 		Template template = engine.getTemplate("#(x + 123)");
 		String result = template.render(Dict.of().set("x", 1));
-		Assertions.assertEquals("124", result);
+		assertEquals("124", result);
 
 		//ClassPath模板
 		engine = new EnjoyEngine(
 				new TemplateConfig("templates", ResourceMode.CLASSPATH).setCustomEngine(EnjoyEngine.class));
 		template = engine.getTemplate("enjoy_test.etl");
 		result = template.render(Dict.of().set("x", 1));
-		Assertions.assertEquals("124", result);
+		assertEquals("124", result);
 	}
 
 	@Test
@@ -152,14 +155,14 @@ public class TemplateFactoryTest {
 				new TemplateConfig("templates").setCustomEngine(ThymeleafEngine.class));
 		Template template = engine.getTemplate("<h3 th:text=\"${message}\"></h3>");
 		String result = template.render(Dict.of().set("message", "Hutool"));
-		Assertions.assertEquals("<h3>Hutool</h3>", result);
+		assertEquals("<h3>Hutool</h3>", result);
 
 		//ClassPath模板
 		engine = TemplateEngineFactory.createEngine(
 				new TemplateConfig("templates", ResourceMode.CLASSPATH).setCustomEngine(ThymeleafEngine.class));
 		template = engine.getTemplate("thymeleaf_test.ttl");
 		result = template.render(Dict.of().set("message", "Hutool"));
-		Assertions.assertEquals("<h3>Hutool</h3>", result);
+		assertEquals("<h3>Hutool</h3>", result);
 	}
 
 	@Test
@@ -172,14 +175,14 @@ public class TemplateFactoryTest {
 		final Map<String, String> model = new HashMap<>();
 		model.put("message", "Hutool");
 		String result = template.render(model);
-		Assertions.assertEquals("<h3>Hutool</h3>", result);
+		assertEquals("<h3>Hutool</h3>", result);
 
 		//ClassPath模板
 		engine = TemplateEngineFactory.createEngine(
 				new TemplateConfig("templates", ResourceMode.CLASSPATH).setCustomEngine(JteEngine.class));
 		template = engine.getTemplate("jte_test.jte");
 		result = template.render(model);
-		Assertions.assertEquals("<h3>Hutool</h3>", result);
+		assertEquals("<h3>Hutool</h3>", result);
 	}
 
 	/**
@@ -191,13 +194,13 @@ public class TemplateFactoryTest {
 		TemplateEngine engine = TemplateEngineFactory.createEngine(new TemplateConfig("templates").setCustomEngine(PebbleTemplateEngine.class));
 		Template template = engine.getTemplate("<h3>{{ message }}</h3>");
 		String result = template.render(Dict.of().set("message", "Hutool"));
-		Assertions.assertEquals("<h3>Hutool</h3>", result);
+		assertEquals("<h3>Hutool</h3>", result);
 
 		//ClassPath模板
 		engine = TemplateEngineFactory.createEngine(new TemplateConfig("templates", ResourceMode.CLASSPATH).setCustomEngine(PebbleTemplateEngine.class));
 		template = engine.getTemplate("pebble_test.peb");
 		result = template.render(Dict.of().set("name", "Hutool"));
-		Assertions.assertEquals("hello, Hutool", result);
+		assertEquals("hello, Hutool", result);
 	}
 
 	@Test
@@ -220,7 +223,7 @@ public class TemplateFactoryTest {
 		TemplateEngine engine = TemplateEngineFactory.createEngine(config);
 		Template template = engine.getTemplate("/wit_test.wit");
 		String result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", StrUtil.trim(result));
+		assertEquals("hello,hutool", StrUtil.trim(result));
 
 		// 字符串模板
 		config = new TemplateConfig("templates", ResourceMode.STRING)
@@ -228,6 +231,20 @@ public class TemplateFactoryTest {
 		engine = TemplateEngineFactory.createEngine(config);
 		template = engine.getTemplate("<%var name;%>hello,${name}");
 		result = template.render(Dict.of().set("name", "hutool"));
-		Assertions.assertEquals("hello,hutool", StrUtil.trim(result));
+		assertEquals("hello,hutool", StrUtil.trim(result));
+	}
+
+	@Test
+	public void witEngineFileTest() throws Exception {
+		final File dir = java.nio.file.Files.createTempDirectory("wit_test").toFile();
+		java.nio.file.Files.writeString(new File(dir, "hello.wit").toPath(), "<%var name;%>hello,${name}");
+
+		final TemplateConfig config = new TemplateConfig(dir.getAbsolutePath(), ResourceMode.FILE)
+				.setCustomEngine(WitEngine.class);
+		final TemplateEngine engine = TemplateEngineFactory.createEngine(config);
+		final Template template = engine.getTemplate("/hello.wit");
+		assertEquals("hello,hutool", template.render(Dict.of().set("name", "hutool")));
+
+		assertThrows(TemplateException.class, () -> engine.getTemplate("/not_found.wit"));
 	}
 }
