@@ -1274,6 +1274,15 @@ public class DateUtilTest {
 	}
 
 	@Test
+	public void parseISO8601NegativeOffsetWithMinutesTest() {
+		final long expected = Instant.parse("2024-01-02T01:45:00Z").toEpochMilli();
+		assertEquals(expected, DateUtil.parseISO8601("2024-01-01T22:15:00-03:30").getTime());
+		assertEquals(expected, DateUtil.parseISO8601("2024-01-01T22:15:00-0330").getTime());
+		assertEquals(expected + 123, DateUtil.parse("2024-01-01T22:15:00.123456-0330").getTime());
+		assertEquals(expected, DateUtil.parseISO8601("2024-01-01T22:15-03:30").getTime());
+	}
+
+	@Test
 	public void parseISO8601ZoneOffsetWithMinutesTest() {
 		// +0530 should keep the minutes of the offset, same as +05:30
 		final long expected = DateUtil.parseISO8601("2019-06-01T19:45:43+05:30").getTime();

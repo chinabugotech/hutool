@@ -928,19 +928,20 @@ public class DateUtil extends CalendarUtil {
 				// 格式类似：2018-09-13T05:34:31+08:00
 				return parse(iso8601String, DatePattern.UTC_WITH_XXX_OFFSET_FORMAT);
 			}
-		} else if(ReUtil.contains("-\\d{2}:?00", iso8601String)){
-			// Issue#2612，类似 2022-09-14T23:59:00-08:00 或者 2022-09-14T23:59:00-0800
-
-			// 去除类似2019-06-01T19:45:43 -08:00加号前的空格
+		} else if (ReUtil.contains("-\\d{2}:?\\d{2}$", iso8601String)) {
+			// Issue#2612，去除负偏移前的空格，并将 -0330 转为 -03:30
 			iso8601String = iso8601String.replace(" -", "-");
-			if(':' != iso8601String.charAt(iso8601String.length() - 3)){
-				iso8601String = iso8601String.substring(0, iso8601String.length() - 2) + ":00";
+			final int minuteIndex = iso8601String.length() - 2;
+			if (':' != iso8601String.charAt(minuteIndex - 1)) {
+				iso8601String = iso8601String.substring(0, minuteIndex) + ":" + iso8601String.substring(minuteIndex);
 			}
 
 			if (StrUtil.contains(iso8601String, CharUtil.DOT)) {
 				// 带毫秒，格式类似：2018-09-13T05:34:31.999-08:00
 				iso8601String = normalizeMillSeconds(iso8601String, ".", "-");
 				return new DateTime(iso8601String, DatePattern.UTC_MS_WITH_XXX_OFFSET_FORMAT);
+			} else if (iso8601String.length() == 22 && StrUtil.count(iso8601String, ':') == 2) {
+				return parse(iso8601String, DatePattern.UTC_SIMPLE_MINUTE_WITH_XXX_OFFSET_FORMAT);
 			} else {
 				// 格式类似：2018-09-13T05:34:31-08:00
 				return new DateTime(iso8601String, DatePattern.UTC_WITH_XXX_OFFSET_FORMAT);
