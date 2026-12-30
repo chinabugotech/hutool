@@ -114,6 +114,7 @@
 * 【core   】      修复`DateBetween`反向计算时多算一个月或一年的问题（pr#4522@Github）
 * 【core   】      修复`FastDateParser`解析 UTC、EST 等时区名称时结果相差数小时的问题（pr#4525@Github）
 * 【core   】      修复`DateUtil`按首个日期的时区计算 isSameWeek 的周界问题（pr#4523@Github）
+* 【core   】      修复`Tailer`预读取行数不正确及抛出`Negative seek offset`异常的问题（pr#4493@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)

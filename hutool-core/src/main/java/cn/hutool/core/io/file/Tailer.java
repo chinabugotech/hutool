@@ -27,13 +27,17 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 文件内容跟随器，实现类似Linux下"tail -f"命令功能
+ * 文件内容跟随器，实现类似Linux下"tail -f"命令功能<br>
+ * 注意：行内容的读取与预读取均基于ASCII兼容编码（如UTF-8、GBK等）的换行字节扫描，不支持UTF-16、UTF-32等编码
  *
  * @author looly
  * @since 4.5.2
  */
 public class Tailer implements Serializable {
 	private static final long serialVersionUID = 1L;
+
+	/** 反向查找预读取起始位置的缓冲区大小 */
+	private static final int TAIL_BUFFER_SIZE = 8 * 1024;
 
 	public static final LineHandler CONSOLE_HANDLER = new ConsoleLineHandler();
 
@@ -187,7 +191,10 @@ public class Tailer implements Serializable {
 		final long len = this.randomAccessFile.length();
 
 		if (initReadLine > 0) {
-			this.randomAccessFile.seek(findTailStart(len));
+			// 从当前位置与倒数第initReadLine行起始位置中较靠后的位置开始读取，避免重复预读已读取的内容
+			final long currentPosition = this.randomAccessFile.getFilePointer();
+			final long tailStart = Math.max(findTailStart(len), currentPosition);
+			this.randomAccessFile.seek(tailStart);
 			while (this.randomAccessFile.getFilePointer() < len) {
 				FileUtil.readLine(this.randomAccessFile, this.charset, this.lineHandler);
 			}
@@ -210,18 +217,27 @@ public class Tailer implements Serializable {
 	 */
 	private long findTailStart(final long len) throws IOException {
 		int lineCount = 0;
+		// 当前字节的后继字节，用于识别CRLF
 		int next = -1;
-		for (long position = len; position > 0; position--) {
-			this.randomAccessFile.seek(position - 1);
-			final int c = this.randomAccessFile.read();
-			// 文件末尾的换行符属于最后一行，CRLF视为一个换行符
-			if (position < len && (c == CharUtil.LF || (c == CharUtil.CR && next != CharUtil.LF))) {
-				lineCount++;
-				if (lineCount >= this.initReadLine) {
-					return position;
+		long position = len;
+		final byte[] buffer = new byte[TAIL_BUFFER_SIZE];
+		while (position > 0) {
+			final int readLen = (int) Math.min(buffer.length, position);
+			final long chunkStart = position - readLen;
+			this.randomAccessFile.seek(chunkStart);
+			this.randomAccessFile.readFully(buffer, 0, readLen);
+			for (int i = readLen - 1; i >= 0; i--) {
+				final int c = buffer[i] & 0xFF;
+				// 文件末尾的换行符属于最后一行，CRLF视为一个换行符
+				if (position < len && (c == CharUtil.LF || (c == CharUtil.CR && next != CharUtil.LF))) {
+					lineCount++;
+					if (lineCount >= this.initReadLine) {
+						return position;
+					}
 				}
+				next = c;
+				position--;
 			}
-			next = c;
 		}
 		return 0;
 	}
