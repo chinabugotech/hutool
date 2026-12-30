@@ -13,6 +13,8 @@ import cn.hutool.core.util.StrUtil;
  *     MEGABYTES  1MB     2^20    1,048,576
  *     GIGABYTES  1GB     2^30    1,073,741,824
  *     TERABYTES  1TB     2^40    1,099,511,627,776
+ *     PETABYTES  1PB     2^50    1,125,899,906,842,624
+ *     EXABYTES   1EB     2^60    1,152,921,504,606,846,976
  * </pre>
  *
  * @author Sam Brannen，Stephane Nicoll
@@ -43,7 +45,21 @@ public enum DataUnit {
 	/**
 	 * Terabytes, 后缀表示为： {@code TB}.
 	 */
-	TERABYTES("TB", DataSize.ofTerabytes(1));
+	TERABYTES("TB", DataSize.ofTerabytes(1)),
+
+	/**
+	 * Petabytes, 后缀表示为： {@code PB}.
+	 *
+	 * @since 5.8.49
+	 */
+	PETABYTES("PB", DataSize.ofBytes(1L << 50)),
+
+	/**
+	 * Exabytes, 后缀表示为： {@code EB}.
+	 *
+	 * @since 5.8.49
+	 */
+	EXABYTES("EB", DataSize.ofBytes(1L << 60));
 
 	/**
 	 * 单位后缀
