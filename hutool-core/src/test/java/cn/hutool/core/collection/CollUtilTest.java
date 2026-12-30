@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.Serializable;
 import java.util.*;
+import java.util.concurrent.BlockingDeque;
+import java.util.concurrent.BlockingQueue;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -1603,5 +1605,12 @@ public class CollUtilTest {
 	@AllArgsConstructor
 	private static class ToolTest {
 		private String name;
+	}
+
+	@Test
+	public void createBlockingQueueTest() {
+		for (final Class<?> type : new Class<?>[]{BlockingQueue.class, BlockingDeque.class}) {
+			assertInstanceOf(type, CollUtil.create(type));
+		}
 	}
 }

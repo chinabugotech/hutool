@@ -18,6 +18,7 @@ import java.lang.reflect.Type;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingDeque;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -1120,6 +1121,11 @@ public class CollUtil {
 			list = new ArrayList<>();
 		} else if (collectionType.isAssignableFrom(LinkedList.class)) {
 			list = new LinkedList<>();
+		}
+
+		// BlockingQueue
+		else if (BlockingQueue.class == collectionType || BlockingDeque.class == collectionType) {
+			list = new LinkedBlockingDeque<>();
 		}
 
 		// Others，直接实例化
