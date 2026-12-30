@@ -474,6 +474,22 @@ public class CollUtilTest {
 	}
 
 	@Test
+	public void groupByFieldMixedValuesTest() {
+		// Aa 和 BB 的 hashCode 相同，分组顺序仍按字段值首次出现的顺序。
+		final TestBean first = new TestBean("Aa", 1);
+		final TestBean second = new TestBean("BB", 2);
+		final TestBean repeated = new TestBean(new String("Aa"), 3);
+		final TestBean unnamed = new TestBean(null, 4);
+		final List<Object> list = Arrays.asList("text", first, second, null, unnamed, repeated);
+
+		assertEquals(Arrays.asList(
+				Arrays.asList("text", first, null, repeated),
+				Collections.singletonList(second),
+				Collections.singletonList(unnamed)), CollUtil.groupByField(list, "name"));
+		assertEquals(Collections.singletonList(list), CollUtil.groupByField(list, "missing"));
+	}
+
+	@Test
 	public void sortByPropertyTest() {
 		final List<TestBean> list = CollUtil.newArrayList(
 			new TestBean("张三", 12, DateUtil.parse("2018-05-01")), //

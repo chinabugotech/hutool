@@ -2849,24 +2849,15 @@ public class CollUtil {
 	 * @return 分组列表
 	 */
 	public static <T> List<List<T>> groupByField(Collection<T> collection, final String fieldName) {
-		return group(collection, new Hash32<T>() {
-			private final List<Object> fieldNameList = new ArrayList<>();
-
-			@Override
-			public int hash32(T t) {
-				if (null == t || !BeanUtil.isBean(t.getClass())) {
-					// 非Bean放在同一子分组中
-					return 0;
-				}
-				final Object value = ReflectUtil.getFieldValue(t, fieldName);
-				int hash = fieldNameList.indexOf(value);
-				if (hash < 0) {
-					fieldNameList.add(value);
-					return fieldNameList.size() - 1;
-				} else {
-					return hash;
-				}
+		final Map<Class<?>, Boolean> beanTypes = new HashMap<>();
+		final Map<Object, Integer> groupIndexes = new HashMap<>();
+		return group(collection, t -> {
+			if (null == t || !beanTypes.computeIfAbsent(t.getClass(), BeanUtil::isBean)) {
+				// 非Bean放在第一个分组，不占用字段值的分组编号
+				return 0;
 			}
+			final Object value = ReflectUtil.getFieldValue(t, fieldName);
+			return groupIndexes.computeIfAbsent(value, key -> groupIndexes.size());
 		});
 	}
 
