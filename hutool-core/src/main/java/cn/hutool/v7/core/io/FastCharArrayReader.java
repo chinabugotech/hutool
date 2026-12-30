@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.io.Reader;
 
 /**
- * 基于{@link char[]}的{@link Reader}实现，用于支持{@link char[]}的读取<br>
+ * 基于{@code char[]}的{@link Reader}实现，用于支持{@code char[]}的读取<br>
  * 相比jdk的{@link java.io.CharArrayReader}非线程安全，速度更快。
  *
  * @author Looly
