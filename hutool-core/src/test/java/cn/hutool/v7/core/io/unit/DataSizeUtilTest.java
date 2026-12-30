@@ -99,4 +99,17 @@ public class DataSizeUtilTest {
 		assertEquals("1,023.99 KB", DataSizeUtil.format(1048565));
 		assertEquals("1,023 B", DataSizeUtil.format(1023));
 	}
+
+	@Test
+	void parseFormattedPetabytesAndExabytesTest(){
+		assertEquals(1L << 50, DataSizeUtil.parse(DataSizeUtil.format(1L << 50)));
+		assertEquals(1L << 60, DataSizeUtil.parse(DataSizeUtil.format(1L << 60)));
+		assertEquals(3L << 59, DataSizeUtil.parse("1.5 EiB"));
+	}
+
+	@Test
+	void parseExabytesBoundaryTest(){
+		assertEquals(Long.MIN_VALUE, DataSizeUtil.parse("-8 EB"));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> DataSizeUtil.parse("8 EB"));
+	}
 }
