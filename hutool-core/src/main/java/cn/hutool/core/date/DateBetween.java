@@ -38,7 +38,7 @@ public class DateBetween implements Serializable {
 
 	/**
 	 * 创建<br>
-	 * 在前的日期做为起始时间，在后的做为结束时间，间隔只保留绝对值正数
+	 * 当 {@code isAbs} 为 {@code false} 时保留起止顺序，反向间隔取正向间隔的相反数。
 	 *
 	 * @param begin 起始时间
 	 * @param end   结束时间
@@ -63,7 +63,7 @@ public class DateBetween implements Serializable {
 
 	/**
 	 * 构造<br>
-	 * 在前的日期做为起始时间，在后的做为结束时间
+	 * 当 {@code isAbs} 为 {@code false} 时保留起止顺序，反向间隔取正向间隔的相反数。
 	 *
 	 * @param begin 起始时间
 	 * @param end   结束时间
@@ -102,7 +102,7 @@ public class DateBetween implements Serializable {
 
 	/**
 	 * 计算两个日期相差月数<br>
-	 * 在非重置情况下，如果起始日期的天大于结束日期的天，月数要少算1（不足1个月）
+	 * 未重置时只计算完整月数，不足一个月的部分舍去。
 	 *
 	 * @param isReset 是否重置时间为起始时间（重置天时分秒）
 	 * @return 相差月数
@@ -111,7 +111,20 @@ public class DateBetween implements Serializable {
 	public long betweenMonth(boolean isReset) {
 		final Calendar beginCal = DateUtil.calendar(begin);
 		final Calendar endCal = DateUtil.calendar(end);
+		return begin.after(end)
+			? -betweenMonth(endCal, beginCal, isReset)
+			: betweenMonth(beginCal, endCal, isReset);
+	}
 
+	/**
+	 * 按时间先后顺序计算相差月数。
+	 *
+	 * @param beginCal 较早的日期
+	 * @param endCal   较晚的日期
+	 * @param isReset  是否忽略天及以下的时间字段
+	 * @return 相差月数
+	 */
+	private static long betweenMonth(Calendar beginCal, Calendar endCal, boolean isReset) {
 		final int betweenYear = endCal.get(Calendar.YEAR) - beginCal.get(Calendar.YEAR);
 		final int betweenMonthOfYear = endCal.get(Calendar.MONTH) - beginCal.get(Calendar.MONTH);
 
@@ -129,7 +142,7 @@ public class DateBetween implements Serializable {
 
 	/**
 	 * 计算两个日期相差年数<br>
-	 * 在非重置情况下，如果起始日期的月大于结束日期的月，年数要少算1（不足1年）
+	 * 未重置时只计算完整年数，不足一年的部分舍去。
 	 *
 	 * @param isReset 是否重置时间为起始时间（重置月天时分秒）
 	 * @return 相差年数
@@ -138,7 +151,20 @@ public class DateBetween implements Serializable {
 	public long betweenYear(boolean isReset) {
 		final Calendar beginCal = DateUtil.calendar(begin);
 		final Calendar endCal = DateUtil.calendar(end);
+		return begin.after(end)
+			? -betweenYear(endCal, beginCal, isReset)
+			: betweenYear(beginCal, endCal, isReset);
+	}
 
+	/**
+	 * 按时间先后顺序计算相差年数。
+	 *
+	 * @param beginCal 较早的日期
+	 * @param endCal   较晚的日期
+	 * @param isReset  是否忽略月及以下的时间字段
+	 * @return 相差年数
+	 */
+	private static long betweenYear(Calendar beginCal, Calendar endCal, boolean isReset) {
 		int result = endCal.get(Calendar.YEAR) - beginCal.get(Calendar.YEAR);
 		if (false == isReset) {
 			final int beginMonthBase0 = beginCal.get(Calendar.MONTH);
