@@ -36,12 +36,12 @@
 		<Automatic-Module-Name>cn.hutool.v7.json</Automatic-Module-Name>
 		<!-- versions -->
 		<jjwt.version>0.13.0</jjwt.version>
-		<jackson.version>2.22.4</jackson.version>
+		<jackson.version>2.23.1</jackson.version>
 		<jackson3.version>3.2.4</jackson3.version>
-		<fastjson2.version>2.0.65</fastjson2.version>
-		<gson.version>2.14.0</gson.version>
+		<fastjson2.version>2.0.67</fastjson2.version>
+		<gson.version>2.15.0</gson.version>
 		<moshi.version>1.15.2</moshi.version>
-		<wast.version>0.0.29.1</wast.version>
+		<wast.version>0.0.30</wast.version>
 	</properties>
 
 	<dependencies>

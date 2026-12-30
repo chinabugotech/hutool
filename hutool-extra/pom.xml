@@ -36,46 +36,47 @@
 		<Automatic-Module-Name>cn.hutool.v7.extra</Automatic-Module-Name>
 
 		<!-- template versions -->
-		<velocity.version>2.4.1</velocity.version>
-		<beetl.version>3.21.2.RELEASE</beetl.version>
+		<velocity.version>2.5</velocity.version>
+		<beetl.version>3.21.3.RELEASE</beetl.version>
 		<rythm.version>1.4.2</rythm.version>
 		<freemarker.version>2.3.35</freemarker.version>
 		<enjoy.version>5.3.0</enjoy.version>
-		<thymeleaf.version>3.1.5.RELEASE</thymeleaf.version>
-		<jte.version>3.2.4</jte.version>
+		<thymeleaf.version>3.1.8.RELEASE</thymeleaf.version>
+		<jte.version>3.3.0</jte.version>
 		<!-- 保持2.1.10，关联的antlr4与Beetl有兼容问题 -->
 		<jetbrick-template.version>2.1.10</jetbrick-template.version>
-		<pebble.version>4.1.2</pebble.version>
-		<wit-core.version>2.6.0</wit-core.version>
+		<pebble.version>4.2.2</pebble.version>
+		<wit-core.version>3.0.0</wit-core.version>
 
 		<!-- mail versions -->
 		<mail-api.version>2.1.5</mail-api.version>
 		<jakarta.mail.version>2.0.5</jakarta.mail.version>
 
 		<!-- ssh versions -->
-		<jsch.version>2.28.7</jsch.version>
-		<sshj.version>0.40.0</sshj.version>
-		<sshd.version>2.17.1</sshd.version>
+		<jsch.version>2.28.10</jsch.version>
+		<sshj.version>0.50.0</sshj.version>
+		<sshd.version>2.21.0</sshd.version>
 		<ganymed-ssh2.version>262</ganymed-ssh2.version>
 
 		<net.version>3.13.0</net.version>
 		<emoji-java.version>5.1.1</emoji-java.version>
-		<spring-boot.version>4.1.1</spring-boot.version>
-		<oshi.version>7.6.1</oshi.version>
-		<byte-buddy.version>1.18.13</byte-buddy.version>
+		<spring-boot.version>4.2.1</spring-boot.version>
+		<oshi.version>7.9.1</oshi.version>
+		<byte-buddy.version>1.18.17</byte-buddy.version>
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
-		<hibernate-validator.version>9.1.3.Final</hibernate-validator.version>
+		<hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
 		<jakarta.el.version>4.0.2</jakarta.el.version>
 		<commons-compress.version>1.28.0</commons-compress.version>
 		<smartcn.version>8.11.4</smartcn.version>
-		<jaxb-runtime.version>4.0.9</jaxb-runtime.version>
+		<jaxb-runtime.version>4.0.10</jaxb-runtime.version>
+		<jakarta.xml.bind-api.version>4.0.6</jakarta.xml.bind-api.version>
 
 		<!-- mq client versions -->
-		<kafka.version>4.2.0</kafka.version>
-		<rabbitmq.version>5.35.0</rabbitmq.version>
-		<rocketmq.version>5.5.0</rocketmq.version>
-		<activemq.version>6.2.5</activemq.version>
-		<mica.version>2.6.3</mica.version>
+		<kafka.version>4.4.0</kafka.version>
+		<rabbitmq.version>5.39.0</rabbitmq.version>
+		<rocketmq.version>5.5.1</rocketmq.version>
+		<activemq.version>6.4.1</activemq.version>
+		<mica.version>2.6.15</mica.version>
 	</properties>
 
 	<dependencies>
@@ -521,7 +522,7 @@
 		<dependency>
 			<groupId>jakarta.xml.bind</groupId>
 			<artifactId>jakarta.xml.bind-api</artifactId>
-			<version>4.0.5</version>
+			<version>${jakarta.xml.bind-api.version}</version>
 			<scope>provided</scope>
 			<exclusions>
 				<exclusion>

@@ -89,7 +89,6 @@ public class WastEngine extends AbstractJSONEngine {
 
 		final String dateFormat = config.getDateFormat();
 		if(StrUtil.isNotBlank(dateFormat)){
-			this.wastConfig.setDateFormat(true);
 			this.wastConfig.setDateFormatPattern(dateFormat);
 		}
 	}

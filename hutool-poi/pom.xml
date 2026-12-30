@@ -35,7 +35,7 @@
 	<properties>
 		<Automatic-Module-Name>cn.hutool.v7.poi</Automatic-Module-Name>
 		<!-- versions -->
-		<poi.version>5.5.1</poi.version>
+		<poi.version>6.0.1</poi.version>
 	</properties>
 
 	<dependencies>

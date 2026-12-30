@@ -35,9 +35,9 @@
 	<properties>
 		<Automatic-Module-Name>cn.hutool.v7.swing</Automatic-Module-Name>
 		<animated-gif-lib.version>1.4</animated-gif-lib.version>
-		<metadata-extractor.version>2.21.0</metadata-extractor.version>
-		<zxing.version>3.5.4</zxing.version>
-		<flatlaf.version>3.7.2</flatlaf.version>
+		<metadata-extractor.version>2.22.0</metadata-extractor.version>
+		<zxing.version>3.6.0</zxing.version>
+		<flatlaf.version>3.8.1</flatlaf.version>
 	</properties>
 
 	<dependencies>

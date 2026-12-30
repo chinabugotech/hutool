@@ -137,7 +137,7 @@ public class HttpClient5Response extends SimpleWrapper<ClassicHttpResponse> impl
 			return null;
 		}
 		try {
-			return EntityUtils.toString(this.entity, charset());
+			return EntityUtils.toString(this.entity, charset(), Integer.MAX_VALUE);
 		} catch (final IOException e) {
 			throw new IORuntimeException(e);
 		} catch (final ParseException e) {

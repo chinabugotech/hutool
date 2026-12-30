@@ -62,8 +62,8 @@
 		<compile.version>17</compile.version>
 		<junit.version>6.1.3</junit.version>
 		<lombok.version>1.18.48</lombok.version>
-		<kotlin-version>2.4.20</kotlin-version>
-		<bouncycastle.version>1.86</bouncycastle.version>
+		<kotlin-version>2.5.0</kotlin-version>
+		<bouncycastle.version>1.87</bouncycastle.version>
 	</properties>
 
 	<dependencies>
