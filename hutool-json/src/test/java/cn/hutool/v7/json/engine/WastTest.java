@@ -56,9 +56,9 @@ public class WastTest {
 		jsonString = StrUtil.removeAll(jsonString, '\r');
 		assertEquals("""
 			{
-				"age":18,
-				"gender":true,
-				"name":"张三"
+				"age": 18,
+				"gender": true,
+				"name": "张三"
 			}""", jsonString);
 	}
 
