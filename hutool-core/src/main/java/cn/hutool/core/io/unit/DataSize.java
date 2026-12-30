@@ -4,6 +4,7 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -18,6 +19,8 @@ import java.util.regex.Pattern;
  *     megabyte    1MB    1,048,576
  *     gigabyte    1GB    1,073,741,824
  *     terabyte    1TB    1,099,511,627,776
+ *     petabyte    1PB    1,125,899,906,842,624
+ *     exabyte     1EB    1,152,921,504,606,846,976
  * </pre>
  *
  * @author Sam Brannen,Stephane Nicoll
@@ -137,13 +140,15 @@ public final class DataSize implements Comparable<DataSize> {
 	 * @param amount 大小
 	 * @param unit 数据大小单位，null表示默认的BYTES
 	 * @return DataSize
+	 * @throws ArithmeticException 舍去不足一个字节的部分后，字节数超出long范围
 	 * @since 5.4.5
 	 */
 	public static DataSize of(BigDecimal amount, DataUnit unit) {
 		if(null == unit){
 			unit = DataUnit.BYTES;
 		}
-		return new DataSize(amount.multiply(new BigDecimal(unit.size().toBytes())).longValue());
+		final BigDecimal bytes = amount.multiply(BigDecimal.valueOf(unit.size().toBytes()));
+		return new DataSize(bytes.setScale(0, RoundingMode.DOWN).longValueExact());
 	}
 
 	/**
