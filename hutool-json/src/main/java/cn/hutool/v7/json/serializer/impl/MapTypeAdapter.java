@@ -29,6 +29,7 @@ import cn.hutool.v7.json.serializer.MatcherJSONDeserializer;
 import cn.hutool.v7.json.serializer.MatcherJSONSerializer;
 
 import java.lang.reflect.Type;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -106,8 +107,18 @@ public class MapTypeAdapter implements MatcherJSONSerializer<Map<?, ?>>, Matcher
 	 * @param valueType 值类型
 	 * @return Map
 	 */
+	@SuppressWarnings({"rawtypes", "unchecked"})
 	public Map<?, ?> toMap(final JSON json, final Class<?> mapClass, final Type keyType, final Type valueType) {
-		final Map<?, ?> map = MapUtil.createMap(mapClass, LinkedHashMap::new);
+		final Class<?> keyClass = EnumMap.class == mapClass ? TypeUtil.getClass(keyType) : null;
+		final Map<?, ?> map;
+		if (null != keyClass && keyClass.isEnum()) {
+			// EnumMap没有无参构造，使用声明的键类型创建
+			//noinspection rawtypes,unchecked
+			map = new EnumMap(keyClass);
+		} else {
+			map = MapUtil.createMap(mapClass, LinkedHashMap::new);
+		}
+
 		for (final Map.Entry<String, JSON> entry : (JSONObject) json) {
 			map.put(
 				// key类型为String转目标类型，使用标准转换器

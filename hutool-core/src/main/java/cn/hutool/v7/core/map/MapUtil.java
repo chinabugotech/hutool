@@ -28,6 +28,10 @@ import cn.hutool.v7.core.util.ObjUtil;
 
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentNavigableMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.function.*;
 import java.util.stream.Collectors;
 
@@ -195,7 +199,9 @@ public class MapUtil extends MapGetUtil {
 
 	/**
 	 * 创建Map<br>
-	 * 传入抽象Map{@link AbstractMap}和{@link Map}类将默认创建{@link HashMap}
+	 * 创建Map<br>
+	 * 传入抽象Map{@link AbstractMap}和{@link Map}类将默认创建{@link HashMap}<br>
+	 * 传入{@link SortedMap}、{@link ConcurrentMap}等接口将创建JDK中对应的实现
 	 *
 	 * @param <K>     map键类型
 	 * @param <V>     map值类型
@@ -208,7 +214,8 @@ public class MapUtil extends MapGetUtil {
 
 	/**
 	 * 创建Map<br>
-	 * 传入抽象Map{@link AbstractMap}和{@link Map}类将默认创建{@link HashMap}
+	 * 传入抽象Map{@link AbstractMap}和{@link Map}类将默认创建{@link HashMap}<br>
+	 * 传入{@link SortedMap}、{@link ConcurrentMap}等接口将创建JDK中对应的实现
 	 *
 	 * @param <K>        map键类型
 	 * @param <V>        map值类型
@@ -216,15 +223,23 @@ public class MapUtil extends MapGetUtil {
 	 * @param defaultMap 如果通过反射创建失败或提供的是抽象Map，则创建的默认Map
 	 * @return {@link Map}实例
 	 */
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({"unchecked", "SortedCollectionWithNonComparableKeys"})
 	public static <K, V> Map<K, V> createMap(final Class<?> mapType, final Supplier<Map<K, V>> defaultMap) {
 		Map<K, V> result = null;
 		if (null != mapType && !mapType.isAssignableFrom(AbstractMap.class)) {
-			try {
-				result = (Map<K, V>) ConstructorUtil.newInstanceIfPossible(mapType);
-			} catch (final Exception ignore) {
-				// JDK9+抛出java.lang.reflect.InaccessibleObjectException
-				// 跳过
+			if (SortedMap.class == mapType || NavigableMap.class == mapType) {
+				result = new TreeMap<>();
+			} else if (ConcurrentMap.class == mapType) {
+				result = new ConcurrentHashMap<>();
+			} else if (ConcurrentNavigableMap.class == mapType) {
+				result = new ConcurrentSkipListMap<>();
+			} else {
+				try {
+					result = (Map<K, V>) ConstructorUtil.newInstanceIfPossible(mapType);
+				} catch (final Exception ignore) {
+					// JDK9+抛出java.lang.reflect.InaccessibleObjectException
+					// 跳过
+				}
 			}
 		}
 

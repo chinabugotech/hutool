@@ -25,6 +25,7 @@ import cn.hutool.v7.core.reflect.TypeUtil;
 import java.io.Serial;
 import java.io.Serializable;
 import java.lang.reflect.Type;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -99,7 +100,17 @@ public class MapConverter extends ConverterWithRoot implements MatcherConverter,
 				}
 			}
 
-			map = MapUtil.createMap(TypeUtil.getClass(targetType), LinkedHashMap::new);
+			//map = MapUtil.createMap(TypeUtil.getClass(targetType), LinkedHashMap::new);
+			final Class<?> mapClass = TypeUtil.getClass(targetType);
+			final Class<?> keyClass = EnumMap.class == mapClass ? TypeUtil.getClass(keyType) : null;
+			if (null != keyClass && keyClass.isEnum()) {
+				// EnumMap没有无参构造，使用声明的键类型创建
+				//noinspection unchecked
+				map = new EnumMap(keyClass);
+			} else {
+				map = MapUtil.createMap(mapClass, LinkedHashMap::new);
+			}
+
 			convertMapToMap(keyType, valueType, (Map) value, map);
 		} else if (BeanUtil.isWritableBean(value.getClass())) {
 			map = BeanUtil.beanToMap(value);

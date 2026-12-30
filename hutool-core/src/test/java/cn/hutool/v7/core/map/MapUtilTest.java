@@ -27,6 +27,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.Serial;
 import java.util.*;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -262,6 +264,13 @@ public class MapUtilTest {
 	void createMapTest() {
 		final Map<Object, Object> map = MapUtil.createMap(MapUtil.view(new HashMap<>()).getClass());
 		Assertions.assertEquals(HashMap.class, map.getClass());
+	}
+
+	@Test
+	void createOtherMapTest() {
+		for (final Class<?> type : new Class<?>[]{SortedMap.class, NavigableMap.class, ConcurrentMap.class, ConcurrentNavigableMap.class}) {
+			assertInstanceOf(type, MapUtil.createMap(type));
+		}
 	}
 
 	@Test

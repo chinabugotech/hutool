@@ -20,8 +20,10 @@ import cn.hutool.v7.core.reflect.TypeReference;
 import cn.hutool.v7.json.JSONUtil;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -46,6 +48,21 @@ public class Issue4383Test {
 	}
 
 	@Test
+	public void nestedGenericMapTest() {
+		final String json = "{\"groups\":{\"A\":[{\"RED\":\"42\"}]}}";
+		final Response<EnumMap<Color, Long>> enumResponse = JSONUtil.toBean(json,
+			new TypeReference<Response<EnumMap<Color, Long>>>() {});
+		final Response<SortedMap<String, Long>> sortedResponse = JSONUtil.toBean(json,
+			new TypeReference<Response<SortedMap<String, Long>>>() {});
+
+		final EnumMap<Color, Long> enumMap = enumResponse.groups.get("A").get(0);
+		final SortedMap<String, Long> sorted = sortedResponse.groups.get("A").get(0);
+
+		assertEquals(Long.valueOf(42), enumMap.get(Color.RED));
+		assertEquals("RED", sorted.firstKey());
+	}
+
+	@Test
 	public void nestedGenericSubclassTest() {
 		final String json = "{\"groups\":{\"A\":[{\"name\":\"apple\"}]}}";
 		final ItemResponse response = JSONUtil.toBean(json, ItemResponse.class);
@@ -66,6 +83,10 @@ public class Issue4383Test {
 		final MatrixResponse<Long> response = JSONUtil.toBean(json, new TypeReference<MatrixResponse<Long>>() {});
 
 		assertEquals(Long.valueOf(2), response.child.matrix[0][0]);
+	}
+
+	public enum Color {
+		RED
 	}
 
 	public static class CustomResponse<T> {
