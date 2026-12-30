@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * StrBuilder单元测试
@@ -116,6 +117,19 @@ public class StrBuilderTest {
 		// 删除全部
 		builder = strBuilder.delTo(0);
 		assertEquals("", builder.toString());
+	}
+
+	@Test
+	public void delStartOutOfRangeTest() {
+		// start超出长度时，end按照最大长度计算后小于start，应抛出异常，而非在末尾追加空字符
+		final StrBuilder strBuilder = new StrBuilder("ABC");
+		assertThrows(StringIndexOutOfBoundsException.class, () -> strBuilder.del(5, 10));
+		assertThrows(StringIndexOutOfBoundsException.class, () -> strBuilder.delTo(5));
+		assertEquals("ABC", strBuilder.toString());
+
+		// end超出长度，只删除start之后的部分
+		assertEquals("AB", strBuilder.del(2, 10).toString());
+		assertEquals("AB", strBuilder.del(2, 10).toString());
 	}
 
 	@Test

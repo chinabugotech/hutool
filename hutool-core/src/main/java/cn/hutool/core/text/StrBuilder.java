@@ -424,6 +424,9 @@ public class StrBuilder implements CharSequence, Appendable, Serializable {
 
 		if (end >= this.position) {
 			// end在边界及以外，相当于删除后半部分
+			if (start > this.position) {
+				throw new StringIndexOutOfBoundsException("Start is greater than End.");
+			}
 			this.position = start;
 			return this;
 		} else if (end < 0) {
