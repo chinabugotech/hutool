@@ -17,14 +17,17 @@
 package cn.hutool.v7.core.io.file;
 
 import cn.hutool.v7.core.array.ArrayUtil;
+import cn.hutool.v7.core.io.IORuntimeException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.io.IOException;
+import java.nio.file.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -199,5 +202,62 @@ public class PathUtilTest {
 		assertEquals("bbb", ele.toString());
 		ele = PathUtil.getPathEle(path, -6);
 		assertEquals("aaa", ele.toString());
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = {false, true})
+	public void moveContentToDirectoryTest(final boolean override, @TempDir final Path tempDir) throws IOException {
+		final Path src = Files.write(tempDir.resolve("src"), new byte[]{1, 2});
+		final Path target = Files.createDirectory(tempDir.resolve("target"));
+
+		FileUtil.move(src.toFile(), target.toFile(), override);
+
+		assertFalse(Files.exists(src));
+		assertTrue(Files.isDirectory(target));
+		assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(target.resolve("src")));
+	}
+
+	@Test
+	public void moveContentConflictTest(@TempDir final Path tempDir) throws IOException {
+		final Path src = Files.write(tempDir.resolve("src"), new byte[]{1, 2});
+		final Path target = Files.createDirectory(tempDir.resolve("target"));
+		final Path child = Files.write(target.resolve("src"), new byte[]{3});
+		final Path other = Files.write(target.resolve("other"), new byte[]{4});
+
+		// 不覆盖时保留源文件和目标文件
+		final IORuntimeException error = assertThrows(IORuntimeException.class,
+			() -> FileUtil.move(src.toFile(), target.toFile(), false));
+		assertInstanceOf(FileAlreadyExistsException.class, error.getCause());
+		assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(src));
+		assertArrayEquals(new byte[]{3}, Files.readAllBytes(child));
+		assertArrayEquals(new byte[]{4}, Files.readAllBytes(other));
+
+		// 覆盖时只替换同名文件
+		FileUtil.move(src.toFile(), target.toFile(), true);
+		assertFalse(Files.exists(src));
+		assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(child));
+		assertArrayEquals(new byte[]{4}, Files.readAllBytes(other));
+	}
+
+	@Test
+	public void moveContentRenameTest(@TempDir final Path tempDir) throws IOException {
+		final Path src = Files.write(tempDir.resolve("src"), new byte[]{1, 2});
+		final Path target = tempDir.resolve("target");
+
+		assertEquals(target, PathUtil.moveContent(src, target, false));
+		assertFalse(Files.exists(src));
+		assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(target));
+	}
+
+	@Test
+	public void moveDirectoryContentTest(@TempDir final Path tempDir) throws IOException {
+		final Path src = Files.createDirectory(tempDir.resolve("src"));
+		final Path file = Files.write(src.resolve("file"), new byte[]{1, 2});
+		final Path target = Files.createDirectory(tempDir.resolve("target"));
+
+		assertEquals(target, PathUtil.moveContent(src, target, false));
+		assertTrue(Files.isDirectory(src));
+		assertFalse(Files.exists(file));
+		assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(target.resolve("file")));
 	}
 }
