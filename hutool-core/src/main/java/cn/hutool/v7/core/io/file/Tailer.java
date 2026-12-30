@@ -33,11 +33,11 @@ import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.file.WatchEvent;
 import java.nio.file.WatchKey;
-import java.util.Stack;
 import java.util.concurrent.*;
 
 /**
- * 文件内容跟随器，实现类似Linux下"tail -f"命令功能
+ * 文件内容跟随器，实现类似Linux下"tail -f"命令功能<br>
+ * 注意：行内容的读取与预读取均基于ASCII兼容编码（如UTF-8、GBK等）的换行字节扫描，不支持UTF-16、UTF-32等编码
  *
  * @author Looly
  * @since 4.5.2
@@ -228,56 +228,56 @@ public class Tailer implements Serializable {
 		final long len = this.randomAccessFile.length();
 
 		if (initReadLine > 0) {
-			final Stack<String> stack = new Stack<>();
-
-			final long start = this.randomAccessFile.getFilePointer();
-			long nextEnd = (len - 1) < 0 ? 0 : len - 1;
-			this.randomAccessFile.seek(nextEnd);
-			int c;
-			int currentLine = 0;
-			while (nextEnd > start) {
-				// 满
-				if (currentLine >= initReadLine) {
-					// issue#IA77ML initReadLine是行数，从1开始，currentLine是行号，从0开始
-					// 因此行号0表示一行，所以currentLine == initReadLine表示读取完毕
-					break;
-				}
-
-				c = this.randomAccessFile.read();
-				if (c == CharUtil.LF || c == CharUtil.CR) {
-					// FileUtil.readLine(this.randomAccessFile, this.charset, this.lineHandler);
-					final String line = FileUtil.readLine(this.randomAccessFile, this.charset);
-					if (null != line) {
-						stack.push(line);
-					}
-					currentLine++;
-					nextEnd--;
-				}
-				nextEnd--;
-				this.randomAccessFile.seek(nextEnd);
-				if (nextEnd == 0) {
-					// 当文件指针退至文件开始处，输出第一行
-					// FileUtil.readLine(this.randomAccessFile, this.charset, this.lineHandler);
-					final String line = FileUtil.readLine(this.randomAccessFile, this.charset);
-					if (null != line) {
-						stack.push(line);
-					}
-					break;
-				}
-			}
-
-			// 输出缓存栈中的内容
-			while (!stack.isEmpty()) {
-				this.lineHandler.accept(stack.pop());
+			// this.randomAccessFile.seek(findTailStart(len));
+			// 从当前位置与倒数第initReadLine行起始位置中较靠后的位置开始读取，避免重复预读已读取的内容
+			final long currentPosition = this.randomAccessFile.getFilePointer();
+			final long tailStart = Math.max(findTailStart(len), currentPosition);
+			this.randomAccessFile.seek(tailStart);
+			while (this.randomAccessFile.getFilePointer() < len) {
+				FileUtil.readLine(this.randomAccessFile, this.charset, this.lineHandler);
 			}
 		}
 
 		// 将指针置于末尾
 		try {
 			this.randomAccessFile.seek(len);
-		} catch (final IOException e) {
+		} catch (IOException e) {
 			throw new IORuntimeException(e);
 		}
+	}
+
+	/**
+	 * 从文件末尾向前查找预读取内容的起始位置
+	 *
+	 * @param len 文件长度
+	 * @return 倒数第{@link #initReadLine}行的起始位置，行数不足时返回0
+	 * @throws IOException IO异常
+	 */
+	private long findTailStart(final long len) throws IOException {
+		int lineCount = 0;
+		// 当前字节的后继字节，用于识别CRLF
+		int next = -1;
+		long position = len;
+		final byte[] buffer = new byte[IoUtil.DEFAULT_BUFFER_SIZE];
+		while (position > 0) {
+			final int readLen = (int) Math.min(buffer.length, position);
+			final long chunkStart = position - readLen;
+			this.randomAccessFile.seek(chunkStart);
+			this.randomAccessFile.readFully(buffer, 0, readLen);
+			for (int i = readLen - 1; i >= 0; i--) {
+				final int c = buffer[i] & 0xFF;
+				// 文件末尾的换行符属于最后一行，CRLF视为一个换行符
+				if (position < len && (c == CharUtil.LF || (c == CharUtil.CR && next != CharUtil.LF))) {
+					lineCount++;
+					if (lineCount >= this.initReadLine) {
+						return position;
+					}
+				}
+				next = c;
+				position--;
+			}
+		}
+		return 0;
 	}
 
 	/**
