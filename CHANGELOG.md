@@ -23,6 +23,7 @@
 * 【core   】      `NumberUtil.divisor/multiple` handling of negative numbers and zero（pr#4491@Github）
 * 【core   】      `Money`增加处理四位小数币种支持（pr#4513@Github）
 * 【core   】      `DataSizeUtil.parse`增加支持PB、EB（pr#4517@Github）
+* 【core   】      改进`Convert`转换嵌套泛型字段时正确创建 EnumMap、SortedMap 等类型（pr#4487@Github）
 
 ### 🐞Bug修复
 * 【core   】      修复`ListUtil.splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题
