@@ -113,7 +113,10 @@ public class CalendarUtil {
 	public static Calendar calendar(Calendar calendar, final TimeZone timeZone) {
 		// 转换到统一时区，例如UTC
 		calendar = (Calendar) calendar.clone();
+		// 先按原时区确定时刻，避免待计算字段按新时区重新解释
+		final long millis = calendar.getTimeInMillis();
 		calendar.setTimeZone(timeZone);
+		calendar.setTimeInMillis(millis);
 		return calendar;
 	}
 	// endregion
