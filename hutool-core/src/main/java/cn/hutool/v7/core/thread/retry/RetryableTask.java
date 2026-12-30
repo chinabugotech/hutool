@@ -179,7 +179,6 @@ public class RetryableTask<T> {
 	 *     .backoff(new ExponentialBackoff(Duration.ofMillis(500), 2.0, Duration.ofSeconds(30), true))
 	 *     .execute();
 	 * }</pre>
-	 * </p>
 	 *
 	 * @param backoff 退避策略 {@link Backoff}
 	 * @return 当前对象
