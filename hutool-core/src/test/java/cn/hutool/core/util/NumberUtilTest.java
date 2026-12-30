@@ -1,5 +1,6 @@
 package cn.hutool.core.util;
 
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Console;
 import org.junit.jupiter.api.Assertions;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -678,6 +680,31 @@ public class NumberUtilTest {
 		assertArrayEquals(new int[]{6, 4, 2}, NumberUtil.range(6, 1, 2));
 		assertArrayEquals(new int[]{3}, NumberUtil.range(3, 3, -2));
 		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(1, 3, 0));
+	}
+
+	@Test
+	public void appendRangeTest() {
+		assertEquals(ListUtil.of(1, 3, 5), NumberUtil.appendRange(1, 6, -2, new ArrayList<>()));
+		assertEquals(ListUtil.of(6, 4, 2), NumberUtil.appendRange(6, 1, 2, new ArrayList<>()));
+		assertEquals(ListUtil.of(3), NumberUtil.appendRange(3, 3, new ArrayList<>()));
+	}
+
+	@Test
+	public void appendRangeAtIntegerLimitsTest() {
+		assertEquals(ListUtil.of(Integer.MAX_VALUE - 1, Integer.MAX_VALUE),
+				NumberUtil.appendRange(Integer.MAX_VALUE - 1, Integer.MAX_VALUE, new ArrayList<>()));
+		assertEquals(ListUtil.of(Integer.MIN_VALUE + 1, Integer.MIN_VALUE),
+				NumberUtil.appendRange(Integer.MIN_VALUE + 1, Integer.MIN_VALUE, new ArrayList<>()));
+		assertEquals(ListUtil.of(-1500000000, 0, 1500000000),
+				NumberUtil.appendRange(-1500000000, 1500000000, 1500000000, new ArrayList<>()));
+		assertEquals(ListUtil.of(1),
+				NumberUtil.appendRange(1, 5, Integer.MIN_VALUE, new ArrayList<>()));
+	}
+
+	@Test
+	public void appendRangeWithZeroStepTest() {
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.appendRange(3, 1, 0, new ArrayList<>()));
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.appendRange(1, 3, 0, new ArrayList<>()));
 	}
 
 	@Test

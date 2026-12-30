@@ -173,10 +173,7 @@ public class PartParser {
 					throw new CronException("Invalid value {} > {}", minValue, maxValue);
 				}
 				//有步进
-				final int rangeMax = getRangeMax(minValue);
-				for (int i = minValue; i <= rangeMax; i += step) {
-					results.add(i);
-				}
+				NumberUtil.appendRange(minValue, getRangeMax(minValue), step, results);
 			} else {
 				//固定时间
 				results.add(minValue);

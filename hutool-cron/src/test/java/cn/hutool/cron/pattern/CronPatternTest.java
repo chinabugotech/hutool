@@ -4,6 +4,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.cron.CronException;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -167,6 +168,16 @@ public class CronPatternTest {
 			// year的范围是1970~2099年，超出报错
 			CronPattern.of("0/1 * * * 1/1 ? 2020-2120");
 		});
+	}
+
+	@Test
+	public void largeStepTest() {
+		// 步进超出范围时，只匹配起始值
+		for (String minute : new String[]{"5/2147483647", "5-10/2147483647"}) {
+			final CronPattern pattern = CronPattern.of(minute + " * * * *");
+			assertMatch(pattern, "2017-02-09 04:05:00");
+			assertFalse(pattern.match(DateUtil.parse("2017-02-09 04:06:00").toCalendar(), false));
+		}
 	}
 
 	/**
