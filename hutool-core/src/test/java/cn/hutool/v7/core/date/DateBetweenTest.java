@@ -150,4 +150,38 @@ public class DateBetweenTest {
 		assertEquals("1小时1分", between.toString(DateUnit.MINUTE, BetweenFormatter.Level.SECOND));
 		assertEquals("1小时", start.between(end, DateUnit.HOUR, BetweenFormatter.Level.MINUTE));
 	}
+
+	@Test
+	public void betweenPartialMonthAndYearInReverseTest() {
+		final DateBetween between = DateBetween.of(
+			DateUtil.parse("2024-03-15"), DateUtil.parse("2024-03-14"), false);
+		assertEquals(0, between.betweenMonth(false));
+		assertEquals(0, between.betweenYear(false));
+	}
+
+	@Test
+	public void betweenIncompleteYearInReverseTest() {
+		final Date begin = DateUtil.parse("2024-03-14");
+		final Date end = DateUtil.parse("2023-03-15");
+		final DateBetween between = DateBetween.of(begin, end, false);
+		assertEquals(-11, between.betweenMonth(false));
+		assertEquals(-12, between.betweenMonth(true));
+		assertEquals(0, between.betweenYear(false));
+		assertEquals(-1, between.betweenYear(true));
+		assertEquals(11, DateBetween.of(begin, end).betweenMonth(false));
+	}
+
+	@Test
+	public void betweenYearInReverseTest() {
+		final DateBetween between = DateBetween.of(
+			DateUtil.parse("2024-03-15"), DateUtil.parse("2023-01-14"), false);
+		assertEquals(-1, between.betweenYear(false));
+		assertEquals(-14, between.betweenMonth(false));
+
+		// 闰年和非闰年的二月最后一天相差整年。
+		final DateBetween leap = DateBetween.of(
+			DateUtil.parse("2024-02-29"), DateUtil.parse("2023-02-28"), false);
+		assertEquals(-1, leap.betweenYear(false));
+		assertEquals(-12, leap.betweenMonth(false));
+	}
 }
