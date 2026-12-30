@@ -415,25 +415,17 @@ public class CalendarUtil {
 		cal1 = (Calendar) cal1.clone();
 
 		if (ObjUtil.notEquals(cal1.getTimeZone(), cal2.getTimeZone())) {
-			// 统一时区
+			// 先按原时区确定时刻，再统一到第一个时区，避免待计算字段按新时区重新解释导致时刻偏移
+			final long millis = cal2.getTimeInMillis();
 			cal2 = calendar(cal2, cal1.getTimeZone());
+			cal2.setTimeInMillis(millis);
 		} else {
 			cal2 = (Calendar) cal2.clone();
 		}
 
-		// 把所传日期设置为其当前周的第一天
-		// 比较设置后的两个日期是否是同一天：true 代表同一周
-		if (isMon) {
-			cal1.setFirstDayOfWeek(Calendar.MONDAY);
-			cal1.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-			cal2.setFirstDayOfWeek(Calendar.MONDAY);
-			cal2.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-		} else {
-			cal1.setFirstDayOfWeek(Calendar.SUNDAY);
-			cal1.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-			cal2.setFirstDayOfWeek(Calendar.SUNDAY);
-			cal2.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-		}
+		final int firstDay = isMon ? Calendar.MONDAY : Calendar.SUNDAY;
+		cal1.add(Calendar.DAY_OF_MONTH, -Math.floorMod(cal1.get(Calendar.DAY_OF_WEEK) - firstDay, 7));
+		cal2.add(Calendar.DAY_OF_MONTH, -Math.floorMod(cal2.get(Calendar.DAY_OF_WEEK) - firstDay, 7));
 		return isSameDay(cal1, cal2);
 	}
 
