@@ -109,6 +109,7 @@
 * 【core   】      修复`PunyCode.decode`遇到无效字符时抛出数组越界异常或返回乱码的问题（pr#4520@Github）
 * 【http   】      修复`HttpRequest.setFollowRedirects(false)` 无法关闭重定向的问题（pr#1494@Gitee）
 * 【core   】      修复`Base58.decode`抛出`ArrayIndexOutOfBoundsException`的问题（pr#4526@Github）
+* 【core   】      修复`moveContent`移动普通文件时将目标目录替换成文件的问题（pr#4524@Github）
 
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
