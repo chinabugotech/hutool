@@ -140,14 +140,19 @@ public class ColorUtil {
 	}
 
 	/**
-	 * 16进制的颜色值转换为Color对象，例如#fcf6d6
+	 * 16进制的颜色值转换为Color对象，例如#fcf6d6，支持3位的缩写形式，例如#fff表示#ffffff
 	 *
-	 * @param hex 16进制的颜色值，例如#fcf6d6
+	 * @param hex 16进制的颜色值，例如#fcf6d6或#fff
 	 * @return {@link Color}
 	 * @since 4.1.14
 	 */
 	public static Color hexToColor(String hex) {
-		return getColor(Integer.parseInt(StrUtil.removePrefix(hex, "#"), 16));
+		hex = StrUtil.removePrefix(hex, "#");
+		if (3 == hex.length()) {
+			// 3位缩写形式，每一位重复一次，例如fff表示ffffff
+			hex = hex.replaceAll("(.)", "$1$1");
+		}
+		return getColor(Integer.parseInt(hex, 16));
 	}
 
 	/**
