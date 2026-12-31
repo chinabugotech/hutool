@@ -54,6 +54,28 @@ public class DigestTest {
 	}
 
 	@Test
+	public void saltPositionStreamTest() {
+		final byte[] data = "0123456789".getBytes(CharsetUtil.CHARSET_UTF_8);
+		for (int saltPosition = 0; saltPosition <= data.length + 1; saltPosition++) {
+			final Digester md5 = new Digester(DigestAlgorithm.MD5);
+			md5.setSalt("salt".getBytes(CharsetUtil.CHARSET_UTF_8));
+			md5.setSaltPosition(saltPosition);
+
+			final String expected = md5.digestHex(data);
+			// 盐的位置在缓存的开头、中间、末尾，以及分多次读取的情况
+			for (int bufferLength = 1; bufferLength <= data.length + 1; bufferLength++) {
+				assertEquals(expected, md5.digestHex(IoUtil.toStream(data), bufferLength));
+			}
+		}
+
+		// 01[salt]23456789
+		final Digester md5 = new Digester(DigestAlgorithm.MD5);
+		md5.setSalt("salt".getBytes(CharsetUtil.CHARSET_UTF_8));
+		md5.setSaltPosition(2);
+		assertEquals(DigestUtil.md5Hex("01salt23456789"), md5.digestHex(IoUtil.toStream(data)));
+	}
+
+	@Test
 	public void sha1Test(){
 		String testStr = "test中文";
 

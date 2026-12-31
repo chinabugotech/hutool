@@ -413,20 +413,19 @@ public class Digester implements Serializable {
 		}
 
 		final byte[] buffer = new byte[bufferLength];
-		int total = 0;
+		long total = 0;
 		int read;
 		while ((read = data.read(buffer, 0, bufferLength)) > -1) {
-			total += read;
-			if (this.saltPosition > 0 && total >= this.saltPosition) {
-				if (total != this.saltPosition) {
-					digest.update(buffer, 0, total - this.saltPosition);
-				}
-				// 加盐在中间
+			if (this.saltPosition > total && this.saltPosition <= total + read) {
+				// 盐的位置在本次读取的数据中，只添加一次
+				final int beforeSalt = (int) (this.saltPosition - total);
+				this.digest.update(buffer, 0, beforeSalt);
 				this.digest.update(this.salt);
-				this.digest.update(buffer, total - this.saltPosition, read);
+				this.digest.update(buffer, beforeSalt, read - beforeSalt);
 			} else {
 				this.digest.update(buffer, 0, read);
 			}
+			total += read;
 		}
 
 		if (total < this.saltPosition) {
