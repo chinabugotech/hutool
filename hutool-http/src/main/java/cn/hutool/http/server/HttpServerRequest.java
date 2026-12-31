@@ -346,8 +346,8 @@ public class HttpServerRequest extends HttpServerBase {
 			this.paramsCache = new ListValueMap<>();
 			final Charset charset = getCharset();
 
-			//解析URL中的参数
-			final String query = getQuery();
+			//解析URL中的参数，使用未解码的参数字符串，否则参数值中的&、=会被误认为分隔符，且会重复解码
+			final String query = getURI().getRawQuery();
 			if(StrUtil.isNotBlank(query)){
 				this.paramsCache.putAll(HttpUtil.decodeParams(query, charset, false));
 			}
