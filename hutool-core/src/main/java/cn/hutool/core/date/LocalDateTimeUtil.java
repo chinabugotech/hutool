@@ -279,15 +279,13 @@ public class LocalDateTimeUtil {
 			// fix issue#1082
 			//see https://stackoverflow.com/questions/22588051/is-java-time-failing-to-parse-fraction-of-second
 			// jdk8 bug at: https://bugs.openjdk.java.net/browse/JDK-8031085
-			if (StrUtil.startWithIgnoreEquals(format, DatePattern.PURE_DATETIME_PATTERN)) {
+			if (ReUtil.isMatch(DatePattern.PURE_DATETIME_PATTERN + "S{1,9}", format)) {
 				final String fraction = StrUtil.removePrefix(format, DatePattern.PURE_DATETIME_PATTERN);
-				if (ReUtil.isMatch("[S]{1,2}", fraction)) {
-					//将yyyyMMddHHmmssS、yyyyMMddHHmmssSS的日期统一替换为yyyyMMddHHmmssSSS格式，用0补
-					text += StrUtil.repeat('0', 3 - fraction.length());
-				}
+				//将yyyyMMddHHmmss后跟1~9位S的日期统一替换为9位纳秒格式，用0补
+				text += StrUtil.repeat('0', 9 - fraction.length());
 				formatter = new DateTimeFormatterBuilder()
 						.appendPattern(DatePattern.PURE_DATETIME_PATTERN)
-						.appendValue(ChronoField.MILLI_OF_SECOND, 3)
+						.appendValue(ChronoField.NANO_OF_SECOND, 9)
 						.toFormatter();
 			} else {
 				formatter = DateTimeFormatter.ofPattern(format);

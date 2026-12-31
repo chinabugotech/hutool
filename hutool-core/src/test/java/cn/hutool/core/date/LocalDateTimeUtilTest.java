@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAccessor;
 import java.util.Objects;
@@ -293,5 +294,29 @@ public class LocalDateTimeUtilTest {
 	public void parseBlankTest(){
 		final LocalDateTime parse = LocalDateTimeUtil.parse("");
 		assertNull(parse);
+	}
+
+	/**
+	 * yyyyMMddHHmmss后跟时区、分隔符等内容时，应按照用户给定的格式解析。
+	 */
+	@Test
+	public void parsePureDatetimeWithSuffixTest() {
+		assertEquals("2026-01-15T12:30:45", LocalDateTimeUtil.parse("20260115123045+0800", "yyyyMMddHHmmssZ").toString());
+		assertEquals("2026-01-15T12:30:45", LocalDateTimeUtil.parse("20260115123045Z", "yyyyMMddHHmmss'Z'").toString());
+		assertEquals("2026-01-15T12:30:45.123", LocalDateTimeUtil.parse("20260115123045.123", "yyyyMMddHHmmss.SSS").toString());
+	}
+
+	/**
+	 * yyyyMMddHHmmss后跟微秒、纳秒的格式，JDK8中DateTimeFormatter无法直接解析。
+	 */
+	@Test
+	public void parsePureDatetimeWithNanosTest() {
+		assertEquals("2026-01-15T12:30:45.123400", LocalDateTimeUtil.parse("202601151230451234", "yyyyMMddHHmmssSSSS").toString());
+		assertEquals("2026-01-15T12:30:45.123456", LocalDateTimeUtil.parse("20260115123045123456", "yyyyMMddHHmmssSSSSSS").toString());
+		assertEquals("2026-01-15T12:30:45.123456789", LocalDateTimeUtil.parse("20260115123045123456789", "yyyyMMddHHmmssSSSSSSSSS").toString());
+
+		// 位数与格式不一致时仍然抛出异常
+		assertThrows(DateTimeParseException.class, () -> LocalDateTimeUtil.parse("20260115123045123", "yyyyMMddHHmmssSSSSSS"));
+		assertThrows(DateTimeParseException.class, () -> LocalDateTimeUtil.parse("20260115123045123456", "yyyyMMddHHmmssSSS"));
 	}
 }
