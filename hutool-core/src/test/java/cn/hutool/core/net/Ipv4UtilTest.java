@@ -102,6 +102,17 @@ public class Ipv4UtilTest {
 	}
 
 	@Test
+	public void maskBitZeroTest() {
+		// 0.0.0.0/0表示全部地址
+		assertTrue(Ipv4Util.isMaskBitValid(0));
+		assertTrue(Ipv4Util.isMaskValid("0.0.0.0"));
+		assertEquals("0.0.0.0", Ipv4Util.getMaskByMaskBit(0));
+		assertEquals(0, Ipv4Util.getMaskBitByMask("0.0.0.0"));
+		assertEquals("0.0.0.0", Ipv4Util.getBeginIpStr("192.168.1.1", 0));
+		assertEquals("255.255.255.255", Ipv4Util.getEndIpStr("192.168.1.1", 0));
+	}
+
+	@Test
 	public void isMaskBitInvalidTest() {
 		final boolean maskBitValid = Ipv4Util.isMaskBitValid(33);
 		assertFalse(maskBitValid);

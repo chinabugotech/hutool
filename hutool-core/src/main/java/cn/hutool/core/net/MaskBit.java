@@ -17,6 +17,7 @@ public class MaskBit {
 	private static final BiMap<Integer, String> MASK_BIT_MAP;
 	static {
 		MASK_BIT_MAP = new BiMap<>(new HashMap<>(32));
+		MASK_BIT_MAP.put(0, "0.0.0.0");
 		MASK_BIT_MAP.put(1, "128.0.0.0");
 		MASK_BIT_MAP.put(2, "192.0.0.0");
 		MASK_BIT_MAP.put(3, "224.0.0.0");
