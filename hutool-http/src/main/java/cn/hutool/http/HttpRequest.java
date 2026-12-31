@@ -1311,22 +1311,7 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 					String location = httpConnection.header(Header.LOCATION);
 					if (!HttpUtil.isHttp(location) && !HttpUtil.isHttps(location)) {
 						// issue#I5TPSY, location可能为相对路径
-						if (!location.startsWith("/")) {
-							location = StrUtil.addSuffixIfNot(this.url.getPathStr(), "/") + location;
-						}
-
-						// issue#3265, 相对路径中可能存在参数，单独处理参数
-						final String query;
-						final List<String> split = StrUtil.split(location, '?', 2);
-						if (split.size() == 2) {
-							// 存在参数
-							location = split.get(0);
-							query = split.get(1);
-						} else {
-							query = null;
-						}
-						redirectUrl = UrlBuilder.of(this.url.getScheme(), this.url.getHost(), this.url.getPort()
-							, location, query, null, this.charset);
+						redirectUrl = resolveRelativeLocation(location);
 					} else {
 						redirectUrl = UrlBuilder.ofHttpWithoutEncode(location);
 					}
@@ -1360,6 +1345,41 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * 以当前请求的URL为基准解析相对的Location，支持：
+	 * <ul>
+	 *     <li>协议相对，如：`//host/path`</li>
+	 *     <li>绝对路径，如：`/path`</li>
+	 *     <li>相对路径，如：`path`、`../path`，替换当前路径中最后一个`/`之后的部分</li>
+	 *     <li>仅包含参数，如：`?a=1`，保留当前路径</li>
+	 * </ul>
+	 *
+	 * @param location 相对的Location
+	 * @return 重定向的URL
+	 */
+	private UrlBuilder resolveRelativeLocation(String location) {
+		final URL currentUrl = this.httpConnection.getUrl();
+		// 参数中包含`?`时，URL.getPath()会混入部分参数，因此取首个`?`之前的部分
+		final String path = StrUtil.addPrefixIfNot(StrUtil.subBefore(currentUrl.getFile(), '?', false), "/");
+		// 带上主机，避免以`//`开头的路径被识别为主机
+		final String current = "//" + currentUrl.getAuthority() + path;
+
+		try {
+			final URL target;
+			if (location.startsWith("?")) {
+				target = new URL(currentUrl, current + location);
+			} else if (location.startsWith("/")) {
+				target = new URL(currentUrl, location);
+			} else {
+				// 加前缀避免路径中的冒号被识别为协议，如：a:b
+				target = new URL(new URL(currentUrl, current), "./" + location);
+			}
+			return UrlBuilder.of(target, this.charset);
+		} catch (MalformedURLException e) {
+			throw new HttpException(e);
+		}
 	}
 
 	/**
