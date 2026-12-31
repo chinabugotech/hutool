@@ -514,4 +514,50 @@ public class UserAgentUtilTest {
 		assertEquals("Mac", ua.getPlatform().toString());
 		assertFalse(ua.isMobile());
 	}
+
+	@Test
+	public void parseOperaTest() {
+		UserAgent ua = UserAgentUtil.parse(
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 OPR/105.0.0.0");
+		assertEquals("Opera", ua.getBrowser().toString());
+		assertEquals("105.0.0.0", ua.getVersion());
+
+		// Android 8.0的版本号以OPR开头，不应识别为Opera
+		ua = UserAgentUtil.parse(
+			"Mozilla/5.0 (Linux; Android 8.0.0; Pixel Build/OPR1.170623.027) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/61.0.3163.98 Mobile Safari/537.36");
+		assertEquals("Chrome", ua.getBrowser().toString());
+		assertEquals("61.0.3163.98", ua.getVersion());
+	}
+
+	@Test
+	public void parseBaiduAndroidTest() {
+		final UserAgent ua = UserAgentUtil.parse(
+			"Mozilla/5.0 (Linux; Android 12; V2136A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/97.0.4692.98 Mobile Safari/537.36 " +
+				"T7/13.42 SP-engine/2.80.0 baiduboxapp/13.42.0.10 (Baidu; P1 12) NABar/1.0");
+		assertEquals("Baidu", ua.getBrowser().toString());
+		assertEquals("13.42.0.10", ua.getVersion());
+		assertEquals("Android", ua.getOs().toString());
+		assertTrue(ua.isMobile());
+	}
+
+	@Test
+	public void parseIosFirefoxAndEdgeTest() {
+		UserAgent ua = UserAgentUtil.parse(
+			"Mozilla/5.0 (iPhone; CPU iPhone OS 14_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/120.0 Mobile/15E148 Safari/605.1.15");
+		assertEquals("Firefox", ua.getBrowser().toString());
+		assertEquals("120.0", ua.getVersion());
+		assertTrue(ua.isMobile());
+
+		ua = UserAgentUtil.parse(
+			"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 EdgiOS/119.0.2151.65 Mobile/15E148 Safari/605.1.15");
+		assertEquals("MSEdge", ua.getBrowser().toString());
+		assertEquals("119.0.2151.65", ua.getVersion());
+	}
+
+	@Test
+	public void parseApacheHttpClientTest() {
+		final UserAgent ua = UserAgentUtil.parse("Apache-HttpClient/4.5.13 (Java/1.8.0_201)");
+		assertEquals("Apache HTTP Client", ua.getBrowser().toString());
+		assertEquals("4.5.13", ua.getVersion());
+	}
 }
