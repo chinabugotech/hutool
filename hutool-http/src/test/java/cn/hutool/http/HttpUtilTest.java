@@ -277,6 +277,20 @@ public class HttpUtilTest {
 	}
 
 	@Test
+	public void urlWithFormSeparatorTest() {
+		for (final boolean isEncode : new boolean[]{true, false}) {
+			assertEquals("http://hutool.cn/?a=1&b=2", HttpUtil.urlWithForm("http://hutool.cn/?a=1", "b=2", CharsetUtil.CHARSET_UTF_8, isEncode));
+			// 末尾的&不应丢失
+			assertEquals("http://hutool.cn/?a=1&b=2", HttpUtil.urlWithForm("http://hutool.cn/?a=1&", "b=2", CharsetUtil.CHARSET_UTF_8, isEncode));
+			// 末尾的?不应丢失，也不应多出&
+			assertEquals("http://hutool.cn/?b=2", HttpUtil.urlWithForm("http://hutool.cn/?", "b=2", CharsetUtil.CHARSET_UTF_8, isEncode));
+			// 参数值以?结尾
+			assertEquals("http://hutool.cn/?a=1?&b=2", HttpUtil.urlWithForm("http://hutool.cn/?a=1?", "b=2", CharsetUtil.CHARSET_UTF_8, isEncode));
+			assertEquals("http://hutool.cn/?b=2", HttpUtil.urlWithForm("http://hutool.cn/", "b=2", CharsetUtil.CHARSET_UTF_8, isEncode));
+		}
+	}
+
+	@Test
 	public void urlWithFormTest() {
 		final Map<String, Object> param = new LinkedHashMap<>();
 		param.put("AccessKeyId", "123");
