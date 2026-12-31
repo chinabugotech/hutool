@@ -17,6 +17,13 @@ import java.util.TreeMap;
 public class UrlQueryTest {
 
 	@Test
+	public void skipEmptyQuerySegmentsTest() {
+		final UrlQuery query = UrlQuery.of("&a=1&&flag&b=&=value&", StandardCharsets.UTF_8);
+		assertEquals(4, query.getQueryMap().size());
+		assertEquals("a=1&flag&b=&=value", query.toString());
+	}
+
+	@Test
 	public void parseTest(){
 		String queryStr = "a=1&b=111==";
 		UrlQuery q = new UrlQuery();
@@ -56,6 +63,14 @@ public class UrlQueryTest {
 		String queryStr = "imageMogr2/thumbnail/x800/format/jpg";
 		final UrlQuery query = UrlQuery.of(queryStr, CharsetUtil.CHARSET_UTF_8);
 		assertEquals(queryStr, query.toString());
+	}
+
+	@Test
+	public void parseWithMultibyteCharsetTest() {
+		final UrlQuery query = UrlQuery.of("face=abc%00%41def&flag=true", StandardCharsets.UTF_16BE);
+		assertEquals("abcAdef", query.get("face"));
+		assertEquals("true", query.get("flag"));
+		assertEquals("face=abcAdef&flag=true", query.toString());
 	}
 
 	@Test

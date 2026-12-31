@@ -49,7 +49,8 @@ public class PunyCode {
 	}
 
 	/**
-	 * 将内容编码为PunyCode
+	 * 将内容编码为PunyCode<br>
+	 * 如果内容全部为ASCII字符，则无需编码，原样返回（不加前缀），此时结果不能使用{@link #decode(String)}解码
 	 *
 	 * @param input 字符串
 	 * @return PunyCode字符串
@@ -60,7 +61,8 @@ public class PunyCode {
 	}
 
 	/**
-	 * 将内容编码为PunyCode
+	 * 将内容编码为PunyCode<br>
+	 * 如果内容全部为ASCII字符，则无需编码，原样返回（不加前缀），此时结果不能使用{@link #decode(String)}解码
 	 *
 	 * @param input      字符串
 	 * @param withPrefix 是否包含 "xn--"前缀
@@ -74,12 +76,12 @@ public class PunyCode {
 		int bias = INITIAL_BIAS;
 		StringBuilder output = new StringBuilder();
 		// Copy all basic code points to the output
-		final int length = input.length();
+		final int[] codePoints = input.codePoints().toArray();
+		final int length = codePoints.length;
 		int b = 0;
-		for (int i = 0; i < length; i++) {
-			char c = input.charAt(i);
+		for (final int c : codePoints) {
 			if (isBasic(c)) {
-				output.append(c);
+				output.append((char) c);
 				b++;
 			}
 		}
@@ -95,8 +97,7 @@ public class PunyCode {
 		while (h < length) {
 			int m = Integer.MAX_VALUE;
 			// Find the minimum code point >= n
-			for (int i = 0; i < length; i++) {
-				final char c = input.charAt(i);
+			for (final int c : codePoints) {
 				if (c >= n && c < m) {
 					m = c;
 				}
@@ -106,8 +107,7 @@ public class PunyCode {
 			}
 			delta = delta + (m - n) * (h + 1);
 			n = m;
-			for (int j = 0; j < length; j++) {
-				int c = input.charAt(j);
+			for (final int c : codePoints) {
 				if (c < n) {
 					delta++;
 					if (0 == delta) {
@@ -169,11 +169,13 @@ public class PunyCode {
 	}
 
 	/**
-	 * 解码 PunyCode为字符串
+	 * 解码 PunyCode为字符串<br>
+	 * 传入内容必须为PunyCode编码后的内容，"xn--"前缀可选。由于无前缀时无法区分普通ASCII字符串和PunyCode，
+	 * 未经编码的ASCII字符串也会被当作PunyCode解码，解码域名请使用{@link #decodeDomain(String)}
 	 *
 	 * @param input PunyCode
 	 * @return 字符串
-	 * @throws UtilException 计算异常
+	 * @throws UtilException 计算异常或传入内容不是有效的PunyCode
 	 */
 	public static String decode(String input) throws UtilException {
 		Assert.notNull(input, "input must not be null!");
@@ -182,13 +184,14 @@ public class PunyCode {
 		int n = INITIAL_N;
 		int i = 0;
 		int bias = INITIAL_BIAS;
-		StringBuilder output = new StringBuilder();
+		final int[] output = new int[input.length()];
+		int size = 0;
 		int d = input.lastIndexOf(DELIMITER);
 		if (d > 0) {
 			for (int j = 0; j < d; j++) {
 				final char c = input.charAt(j);
 				if (isBasic(c)) {
-					output.append(c);
+					output[size++] = c;
 				}
 			}
 			d++;
@@ -222,17 +225,21 @@ public class PunyCode {
 				}
 				w = w * (BASE - t);
 			}
-			bias = adapt(i - oldi, output.length() + 1, oldi == 0);
-			if (i / (output.length() + 1) > Integer.MAX_VALUE - n) {
+			bias = adapt(i - oldi, size + 1, oldi == 0);
+			if (i / (size + 1) > Integer.MAX_VALUE - n) {
 				throw new UtilException("OVERFLOW");
 			}
-			n = n + i / (output.length() + 1);
-			i = i % (output.length() + 1);
-			output.insert(i, (char) n);
-			i++;
+			n = n + i / (size + 1);
+			i = i % (size + 1);
+			if (!Character.isValidCodePoint(n)) {
+				throw new UtilException("BAD_INPUT");
+			}
+			System.arraycopy(output, i, output, i + 1, size - i);
+			output[i++] = n;
+			size++;
 		}
 
-		return output.toString();
+		return new String(output, 0, size);
 	}
 
 	private static int adapt(int delta, int numpoints, boolean first) {
@@ -250,7 +257,7 @@ public class PunyCode {
 		return k + ((BASE - TMIN + 1) * delta) / (delta + SKEW);
 	}
 
-	private static boolean isBasic(char c) {
+	private static boolean isBasic(int c) {
 		return c < 0x80;
 	}
 
@@ -300,10 +307,10 @@ public class PunyCode {
 	 * @throws UtilException 无效字符
 	 */
 	private static int codepoint2digit(int c) throws UtilException {
-		if (c - '0' < 10) {
+		if (c >= '0' && c <= '9') {
 			// '0'..'9' : 26..35
 			return c - '0' + 26;
-		} else if (c - 'a' < 26) {
+		} else if (c >= 'a' && c <= 'z') {
 			// 'a'..'z' : 0..25
 			return c - 'a';
 		} else {

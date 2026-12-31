@@ -1272,4 +1272,17 @@ public class DateUtilTest {
 			DateUtil.parseISO8601("2019-06-01T19:45:43+0");
 		});
 	}
+
+	@Test
+	public void parseISO8601ZoneOffsetWithMinutesTest() {
+		// +0530 should keep the minutes of the offset, same as +05:30
+		final long expected = DateUtil.parseISO8601("2019-06-01T19:45:43+05:30").getTime();
+		assertEquals(expected, DateUtil.parseISO8601("2019-06-01T19:45:43+0530").getTime());
+		assertEquals(expected + 123, DateUtil.parseISO8601("2019-06-01T19:45:43.123+0530").getTime());
+		// +0800 and +08 are still treated as whole hours
+		assertEquals(DateUtil.parseISO8601("2019-06-01T19:45:43+08:00").getTime(),
+				DateUtil.parseISO8601("2019-06-01T19:45:43+0800").getTime());
+		assertEquals(DateUtil.parseISO8601("2019-06-01T19:45:43+08:00").getTime(),
+				DateUtil.parseISO8601("2019-06-01T19:45:43+08").getTime());
+	}
 }

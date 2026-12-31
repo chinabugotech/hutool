@@ -142,7 +142,7 @@ public class CronPattern {
 	 * 返回匹配到的下一个时间
 	 *
 	 * @param calendar 时间
-	 * @return 匹配到的下一个时间
+	 * @return 匹配到的下一个时间，如果没有下一个匹配的时间，返回{@code null}
 	 */
 	public Calendar nextMatchAfter(Calendar calendar) {
 		// issue#I9FQUA，当提供的时间已经匹配表达式时，增加1秒以匹配下一个时间
@@ -159,18 +159,19 @@ public class CronPattern {
 	 * 返回匹配到的下一个时间，如果给定时间匹配，直接返回
 	 *
 	 * @param calendar 时间
-	 * @return 匹配到的下一个时间
+	 * @return 匹配到的下一个时间，如果没有匹配的时间（如2月31日，或指定的年份已过），返回{@code null}
 	 * @since 5.8.30
 	 */
 	public Calendar nextMatch(final Calendar calendar) {
-		Calendar next = nextMatchAfter(PatternUtil.getFields(calendar, true), calendar.getTimeZone());
-		if (match(next, true)) {
-			return next;
+		// 用“|”组合的多个表达式，分别查找后取最早的时间
+		final List<Calendar> nextMatches = new ArrayList<>(matchers.size());
+		for (PatternMatcher matcher : matchers) {
+			final Calendar next = nextMatch(matcher, calendar);
+			if (null != next) {
+				nextMatches.add(next);
+			}
 		}
-
-		next.set(Calendar.DAY_OF_MONTH, next.get(Calendar.DAY_OF_MONTH) + 1);
-		next = CalendarUtil.beginOfDay(next);
-		return nextMatch(next);
+		return CollUtil.min(nextMatches);
 	}
 
 	@Override
@@ -194,18 +195,27 @@ public class CronPattern {
 	}
 
 	/**
-	 * 获取下一个最近的匹配日期时间
+	 * 获取单个表达式匹配到的下一个时间，如果给定时间匹配，直接返回
 	 *
-	 * @param values 时间字段值，{second, minute, hour, dayOfMonth, month, dayOfWeek, year}
-	 * @param zone   时区
-	 * @return {@link Calendar}，毫秒数为0
+	 * @param matcher  单个表达式的匹配器
+	 * @param calendar 时间
+	 * @return {@link Calendar}，毫秒数为0，如果没有匹配的时间，返回{@code null}
 	 */
-	private Calendar nextMatchAfter(int[] values, TimeZone zone) {
-		final List<Calendar> nextMatches = new ArrayList<>(matchers.size());
-		for (PatternMatcher matcher : matchers) {
-			nextMatches.add(matcher.nextMatchAfter(values, zone));
+	private static Calendar nextMatch(PatternMatcher matcher, Calendar calendar) {
+		// 间隔最久的情况为2月29日且指定了周几，跨越非闰年的世纪年时最长间隔40年
+		final int maxYear = Math.max(calendar.get(Calendar.YEAR) + 40, Part.YEAR.getMax());
+
+		Calendar next = matcher.nextMatchAfter(PatternUtil.getFields(calendar, true), calendar.getTimeZone());
+		while (null != next && false == matcher.match(PatternUtil.getFields(next, true))) {
+			if (next.get(Calendar.YEAR) > maxYear) {
+				// 日期不存在，如2月31日
+				return null;
+			}
+			// 周几不匹配，或当月没有这一天，从第二天开始继续查找
+			next.set(Calendar.DAY_OF_MONTH, next.get(Calendar.DAY_OF_MONTH) + 1);
+			next = CalendarUtil.beginOfDay(next);
+			next = matcher.nextMatchAfter(PatternUtil.getFields(next, true), next.getTimeZone());
 		}
-		// 返回匹配到的最早日期
-		return CollUtil.min(nextMatches);
+		return next;
 	}
 }

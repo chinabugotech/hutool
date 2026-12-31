@@ -100,9 +100,8 @@ public class WeightListRandom<E> implements Serializable {
 	 */
 	public E randomByWeight(double weight) {
 		Assert.isTrue(weight >= sumWeight(), "权重必须大于当前总权重！");
-		ThreadLocalRandom random = RandomUtil.getRandom();
-		double randVal = random.nextDouble() * sumWeight();
-		if (randVal > sumWeight()) {
+		final double randVal = RandomUtil.randomDouble() * weight;
+		if (randVal >= sumWeight()) {
 			return null;
 		}
 		return binarySearch(randVal);
@@ -117,7 +116,9 @@ public class WeightListRandom<E> implements Serializable {
 		return randomPool.isEmpty();
 	}
 
-	private static class EWeight<E> {
+	private static class EWeight<E> implements Serializable {
+		private static final long serialVersionUID = 1L;
+
 		final E e;
 		double sumWeight;
 

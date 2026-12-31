@@ -42,13 +42,24 @@ public class DataSizeUtilTest {
 		parse = DataSizeUtil.parse("3.1");
 		assertEquals(3, parse);
 
-		try {
-			DataSizeUtil.parse("3.1.3");
-		} catch (IllegalArgumentException ie) {
-			assertEquals("'3.1.3' is not a valid data size", ie.getMessage());
-		}
+		final IllegalArgumentException ie = Assertions.assertThrows(IllegalArgumentException.class,
+			() -> DataSizeUtil.parse("3.1.3"));
+		assertEquals("'3.1.3' is not a valid data size", ie.getMessage());
 
 
+	}
+
+	@Test
+	void parseFormattedPetabytesAndExabytesTest(){
+		assertEquals(1L << 50, DataSizeUtil.parse(DataSizeUtil.format(1L << 50)));
+		assertEquals(1L << 60, DataSizeUtil.parse(DataSizeUtil.format(1L << 60)));
+		assertEquals(3L << 59, DataSizeUtil.parse("1.5 EiB"));
+	}
+
+	@Test
+	void parseExabytesBoundaryTest(){
+		assertEquals(Long.MIN_VALUE, DataSizeUtil.parse("-8 EB"));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> DataSizeUtil.parse("8 EB"));
 	}
 
 	@Test
@@ -86,5 +97,15 @@ public class DataSizeUtilTest {
 	void issueICXXVFTest(){
 		final long parse = DataSizeUtil.parse("279.40GiB");
 		Assertions.assertEquals(300003465625L, parse);
+	}
+
+	@Test
+	void formatRoundUpToNextUnitTest(){
+		// 保留两位小数后为1024时应进位到下一个单位
+		assertEquals("1 MB", DataSizeUtil.format(1048575));
+		assertEquals("1 GB", DataSizeUtil.format(1073741823L));
+		assertEquals("1 TB", DataSizeUtil.format(1099511627775L));
+		assertEquals("1,023.99 KB", DataSizeUtil.format(1048565));
+		assertEquals("1,023 B", DataSizeUtil.format(1023));
 	}
 }

@@ -1,15 +1,32 @@
 package cn.hutool.core.lang;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WeightListRandomTest {
+
+	@Test
+	public void serializeAndRestoreWeightedEntriesTest() {
+		final WeightListRandom<String> pool = new WeightListRandom<>();
+		pool.add("first", 2.0);
+		pool.add("second", 5.0);
+
+		final WeightListRandom<String> restored = ObjectUtil.cloneByStream(pool);
+		assertTrue(restored.remove("second"));
+		assertEquals("first", restored.next());
+		assertTrue(restored.remove("first"));
+		assertTrue(restored.isEmpty());
+	}
 
 	@Test
 	@Disabled
@@ -36,6 +53,17 @@ public class WeightListRandomTest {
 			double actual = timesMap.get(key).num * 1.0 / times;// 真实随机概率
 			assertTrue(Math.abs(actual - expected) < d);// 检验随机误差是否在误差范围内
 		});
+	}
+
+	@Test
+	public void randomByWeightTest() {
+		final WeightListRandom<String> pool = new WeightListRandom<>();
+		pool.add("A", 1);
+
+		Assertions.assertThrows(IllegalArgumentException.class, () -> pool.randomByWeight(0));
+		Assertions.assertEquals("A", pool.randomByWeight(1));
+		// 总权重为10时，允许未抽中池中的元素
+		assertTrue(IntStream.range(0, 64).anyMatch(i -> null == pool.randomByWeight(10)));
 	}
 
 	private static class Times {

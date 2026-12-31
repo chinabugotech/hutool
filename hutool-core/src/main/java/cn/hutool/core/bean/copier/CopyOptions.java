@@ -8,6 +8,7 @@ import cn.hutool.core.convert.impl.DateConverter;
 import cn.hutool.core.lang.Editor;
 import cn.hutool.core.lang.func.Func1;
 import cn.hutool.core.lang.func.LambdaUtil;
+import cn.hutool.core.lang.reflect.ActualTypeMapperPool;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ClassUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -83,6 +84,10 @@ public class CopyOptions implements Serializable {
 	 * 源对象和目标对象都是 {@code Map} 时, 需要忽略的源对象 {@code Map} key
 	 */
 	private Set<String> ignoreKeySet;
+	/**
+	 * 目标Bean类型，仅供内置转换解析嵌套泛型，未设置时为{@code null}
+	 */
+	private Type conversionOwner;
 
 	/**
 	 * 自定义类型转换器，默认使用全局万能转换器转换
@@ -100,8 +105,12 @@ public class CopyOptions implements Serializable {
 			}
 		}
 
+		if (conversionOwner != null) {
+			type = ActualTypeMapperPool.withConversionBindings(conversionOwner, type);
+		}
 		if (value instanceof IJSONTypeConverter) {
-			return ((IJSONTypeConverter) value).toBean(ObjectUtil.defaultIfNull(type, Object.class));
+			final Type targetType = ObjectUtil.defaultIfNull(type, Object.class);
+			return ((IJSONTypeConverter) value).toBean(ActualTypeMapperPool.getConversionLookupType(targetType), targetType);
 		}
 
 		return Convert.convertWithCheck(type, value, null, ignoreError);
@@ -111,6 +120,19 @@ public class CopyOptions implements Serializable {
 	 * 在Bean转换时，如果源是String，目标对象是Date或LocalDateTime，则可自定义转换格式
 	 */
 	private String formatIfDate;
+
+	/**
+	 * 创建内置Bean转换选项并保留目标类型的泛型绑定，仅供内置转换使用
+	 *
+	 * @param owner 目标Bean类型，{@code null}表示不解析嵌套泛型
+	 * @return 转换选项
+	 * @since 5.8.49
+	 */
+	public static CopyOptions createForConversion(Type owner) {
+		final CopyOptions options = create();
+		options.conversionOwner = owner;
+		return options;
+	}
 
 	//region create
 

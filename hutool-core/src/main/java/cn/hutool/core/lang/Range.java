@@ -112,7 +112,7 @@ public class Range<T> implements Iterable<T>, Iterator<T>, Serializable {
 		lock.lock();
 		try {
 			if (0 == this.index && this.includeStart) {
-				return true;
+				return this.includeEnd || !this.start.equals(this.end);
 			}
 			if (null == this.next) {
 				return false;

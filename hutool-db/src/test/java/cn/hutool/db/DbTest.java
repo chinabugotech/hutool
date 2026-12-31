@@ -65,6 +65,15 @@ public class DbTest {
 	}
 
 	@Test
+	public void pageMultilineUnionTest() throws SQLException {
+		// 两个查询各返回4条记录，计数时不能只保留最后一行的 SELECT
+		final String sql = "select name from user union all\nselect name from user order by name";
+		final PageResult<Entity> result = Db.use().page(sql, Page.of(0, 3));
+		assertEquals(8, result.getTotal());
+		assertEquals(3, result.getTotalPage());
+	}
+
+	@Test
 	public void countTest() throws SQLException {
 		final long count = Db.use().count("select * from user");
 		assertEquals(4, count);
@@ -80,6 +89,12 @@ public class DbTest {
 	public void countTest2() throws SQLException {
 		final long count = Db.use().count("select * from user order by name DESC");
 		assertEquals(4, count);
+	}
+
+	@Test
+	public void countMultilineSqlTest() throws SQLException {
+		final long count = Db.use().count("select * from user\nwhere name = ? order by age desc", "张三");
+		assertEquals(2, count);
 	}
 
 	@Test

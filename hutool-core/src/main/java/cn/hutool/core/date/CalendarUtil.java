@@ -85,7 +85,10 @@ public class CalendarUtil {
 	public static Calendar calendar(Calendar calendar, final TimeZone timeZone) {
 		// 转换到统一时区，例如UTC
 		calendar = (Calendar) calendar.clone();
+		// 先按原时区确定时刻，避免待计算字段按新时区重新解释
+		final long millis = calendar.getTimeInMillis();
 		calendar.setTimeZone(timeZone);
+		calendar.setTimeInMillis(millis);
 		return calendar;
 	}
 
@@ -394,7 +397,7 @@ public class CalendarUtil {
 	}
 
 	/**
-	 * 比较两个日期是否为同一周
+	 * 按第一个日期的时区比较两个日期是否为同一周
 	 *
 	 * @param cal1  日期1
 	 * @param cal2  日期2
@@ -411,19 +414,16 @@ public class CalendarUtil {
 		cal1 = (Calendar) cal1.clone();
 		cal2 = (Calendar) cal2.clone();
 
-		// 把所传日期设置为其当前周的第一天
-		// 比较设置后的两个日期是否是同一天：true 代表同一周
-		if (isMon) {
-			cal1.setFirstDayOfWeek(Calendar.MONDAY);
-			cal1.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-			cal2.setFirstDayOfWeek(Calendar.MONDAY);
-			cal2.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-		} else {
-			cal1.setFirstDayOfWeek(Calendar.SUNDAY);
-			cal1.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-			cal2.setFirstDayOfWeek(Calendar.SUNDAY);
-			cal2.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+		// 先按原时区确定时刻，再统一到第一个时区，避免先求周首日时已经跨周
+		if (ObjUtil.notEqual(cal1.getTimeZone(), cal2.getTimeZone())) {
+			final long millis = cal2.getTimeInMillis();
+			cal2.setTimeZone(cal1.getTimeZone());
+			cal2.setTimeInMillis(millis);
 		}
+
+		final int firstDay = isMon ? Calendar.MONDAY : Calendar.SUNDAY;
+		cal1.add(Calendar.DAY_OF_MONTH, -Math.floorMod(cal1.get(Calendar.DAY_OF_WEEK) - firstDay, 7));
+		cal2.add(Calendar.DAY_OF_MONTH, -Math.floorMod(cal2.get(Calendar.DAY_OF_WEEK) - firstDay, 7));
 		return isSameDay(cal1, cal2);
 	}
 

@@ -48,6 +48,7 @@ public class IterChain<T> implements Iterator<T>, Chain<Iterator<T>, IterChain<T
 	// ---------------------------------------------------------------- interface
 
 	protected int currentIter = -1;
+	private Iterator<T> lastReturnedIterator;
 
 	@Override
 	public boolean hasNext() {
@@ -72,16 +73,20 @@ public class IterChain<T> implements Iterator<T>, Chain<Iterator<T>, IterChain<T
 			throw new NoSuchElementException();
 		}
 
-		return allIterators.get(currentIter).next();
+		final Iterator<T> iterator = allIterators.get(currentIter);
+		final T value = iterator.next();
+		lastReturnedIterator = iterator;
+		return value;
 	}
 
 	@Override
 	public void remove() {
-		if (-1 == currentIter) {
+		if (lastReturnedIterator == null) {
 			throw new IllegalStateException("next() has not yet been called");
 		}
 
-		allIterators.get(currentIter).remove();
+		lastReturnedIterator.remove();
+		lastReturnedIterator = null;
 	}
 
 	@Override

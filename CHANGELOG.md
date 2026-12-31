@@ -1,5 +1,122 @@
 
 # 🚀Changelog
+
+-------------------------------------------------------------------------------------------------------------
+# 5.9.0(2026-12-30)
+### 🐣新特性
+* 【core   】      `URLUtil.getJarFile`增加可选使用缓存的版本（pr#4340@Github）
+* 【core   】      `Base85`decode时增加越界检查（pr#4342@Github）
+* 【extra  】      `SFTP`增加重载，支持自定义是否复用Session和关闭Session（pr#4347@Github）
+* 【core  】      `HashUtil.murmur32`增加 String 重载（pr#1491@Gitee）
+* 【core   】      `DesensitizedUtil`增加MAC地址脱敏（pr#4361@Github）
+* 【core   】      优化`DateUtil.parse`检查星期、月份缩写时只在字母位置匹配（pr#4369@Github）
+* 【core   】      增加 HKO 农历与节气全量离线校验（pr#4379@Github）
+* 【core   】      明确干支年月日边界并补回归测试（pr#4381@Github）
+* 【core   】      `UniqueKeySet`支持clone（pr#4462@Github）
+* 【core   】      成对代理项数字字符实体应合并解码（pr#4460@Github）
+* 【core   】      `Convert.chineseMoneyToNumber`支持大金额模式（pr#4475@Github）
+* 【core   】      `RadixUtil.encode`处理`Integer.MIN_VALUE`时溢出越界（pr#4474@Github）
+* 【core   】      `PunyCode` 对 Unicode 补充平面字符的编解码（pr#4429@Github）
+* 【json   】      优化JSONUtil.quote，连续无需转义的字符批量写出，避免逐字符创建字符串（pr#4370@Github）
+* 【core   】      `NumberWordFormatter` 支持转换较大数字（pr#4484@Github）
+* 【core   】      `Ipv4Util.isInnerIP` 增加识别loopback地址（pr#4488@Github）
+* 【core   】      `NumberUtil.divisor/multiple` handling of negative numbers and zero（pr#4491@Github）
+* 【core   】      `Money`增加处理四位小数币种支持（pr#4513@Github）
+* 【core   】      `DataSizeUtil.parse`增加支持PB、EB（pr#4517@Github）
+* 【core   】      改进`Convert`转换嵌套泛型字段时正确创建 EnumMap、SortedMap 等类型（pr#4487@Github）
+
+### 🐞Bug修复
+* 【core   】      修复`ListUtil.splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题
+* 【core   】      修复`ClassScanner`扫描jar后关闭共享JarFile导致`Zip file closed`的问题（pr#4340@Github）
+* 【core   】      修复`FileMagicNumber` SWF 魔数补齐 ZWS(LZMA 压缩) 签名（pr#1481@Gitee）
+* 【core   】      修复`Base32.decode`单字符输入抛出`ArrayIndexOutOfBoundsException`的问题（pr#4345@Github）
+* 【core   】      修复`Locale`为土耳其语时忽略大小写的Map及Month/Week/ColorUtil名称解析失效的问题（pr#4348@Github）
+* 【core   】      修复`Base62`解码遇到非法字符时静默产出错误数据或抛`ArrayIndexOutOfBoundsException`的问题（pr#4349@Github）
+* 【core   】      修复分隔符阈值判断中 int 整除导致补齐分支被跳过的问题，并移除重复的 arraycopy（pr#1490@Gitee）
+* 【core   】      修复`CharSequenceUtil`: maxLength对null判断前置并对非正长度宽松处理（pr#1492@Gitee）
+* 【core   】      修复`Validator.isBirthday`允许今年内未来日期的问题（pr#4355@Github）
+* 【core   】      修复`FileMagicNumber`的DCM matcher对截断输入抛出`ArrayIndexOutOfBoundsException`的问题（pr#4351@Github）
+* 【core   】      修复`FileUtil.pathEndsWith`忽略大小写不完整及土耳其语Locale下匹配失败的问题（pr#4354@Github）
+* 【core   】      修复`CronPattern`传入年数组非顺序时获取`nextMatchAfter`错误问题（pr#4357@Github）
+* 【core   】      修复`BeanDesc`在土耳其语Locale下IS前缀Getter/Setter匹配失败的问题（pr#4365@Github）
+* 【cron   】      修复`CronPattern`day-of-month steps like 2/2 also fire on the last day of the month（pr#4358@Github）
+* 【core   】      修复`GifDecoder`读取 URL 时路径被转小写的问题（pr#4367@Github）
+* 【core   】      修复`NumericEntityUnescaper`将补充平面字符数值实体截断为单个char的问题（pr#4359@Github）
+* 【json   】      修复`JSONTokener`解析Unicode转义时的异常类型不一致问题（pr#4374@Github）
+* 【core   】      修复闰月重复返回农历节日问题（pr#4375@Github）
+* 【core   】      修复农历转公历的时区偏移与起点日期（pr#4377@Github）
+* 【core   】      正确识别短读及短文件中的 BOM（pr#4407@Github）
+* 【core   】      修复`CollUtil.subtract`对不可Cloneable集合序列化元素的问题（pr#4408@Github）
+* 【core   】      修复`AvgPartition`和`Partition`列表分区视图的 get 下标越界检查（pr#4411@Github）
+* 【core   】      修复`NumericEntityUnescaper`代理区非法码点校验失效的问题（pr#4421@Github）
+* 【core   】      修复`Ipv4Util.list` 在 /31 无可用地址时抛出异常（pr#4423@Github）
+* 【core   】      修复`StrJoiner.merge`默认配置下NPE及length计算与toString不一致问题（pr#4426@Github）
+* 【core   】      修复`ArrayIter`遍历空区间时返回数组元素的问题（pr#4427@Github）
+* 【core   】      修复相等的`Version`对象作为哈希键时查找失败的问题（pr#4428@Github）
+* 【core   】      修复`BufferUtil.copy`忽略缓冲区当前位置和切片偏移的问题（pr#4430@Github）
+* 【core   】      修复`BoundedPriorityQueue`反转比较结果时的整数溢出（pr#4431@Github）
+* 【core   】      修复`NumberWordFormatter`将负数转为英文时抛异常的问题（pr#4432@Github）
+* 【core   】      修复`IterChain`跨迭代器调用 hasNext 后 remove 作用于错误迭代器的问题（pr#4434@Github）
+* 【core   】      修复`PartitionIter`耗尽时返回空分组的问题（pr#4435@Github）
+* 【core   】      防止`FilterIter`跳过尾部元素后误删被过滤的元素（pr#4436@Github）
+* 【core   】      修复`NumberUtil.isBeside`将整数最小值和最大值判为相邻的问题（pr#4437@Github）
+* 【core   】      修复`TableMap.computeIfPresent`返回更新前的值的问题（pr#4438@Github）
+* 【core   】      修复`BiMap`条件删除成功却返回 false 的问题（pr#4439@Github）
+* 【core   】      修复`ReferenceConcurrentMap`correctly remove matching reference map entries（pr#4445@Github）
+* 【core   】      修复`ComparatorChain`替换比较器时重置原有排序方向的问题（pr#4442@Github）
+* 【core   】      修复`WeightListRandom`加入可序列化元素后无法进行序列化的问题（pr#4443@Github）
+* 【core   】      修复`SqlBuilder`in未设置 Wrapper 时抛出空指针异常的问题（pr#4452@Github）
+* 【core   】      修复`NamedSql`在 IN 与左括号之间没有空格时未展开数组参数的问题（pr#4451@Github）
+* 【core   】      修复`UrlQuery`将多余分隔符解析为空参数的问题（pr#4448@Github）
+* 【core   】      修复`BiMap`替换值后仍能用旧值反查到键的问题（pr#4450@Github）
+* 【core   】      修复`DateUtil.parseISO8601`解析 +0530 这类无冒号时区偏移时丢弃分钟的问题（pr#4455@Github）
+* 【core   】      修复`BiMap`删除和克隆后反向查询结果不正确的问题（pr#4463@Github）
+* 【core   】      修复`URLDecoder`使用UTF-16等编码时损坏未转义字符和查询参数名的问题（pr#4453@Github）
+* 【core   】      修复`Range`起止相同时忽略排除终点设置的问题- #4441（pr#4441@Github）
+* 【db     】      修复`NamedSql`解析时丢失 SQL 末尾单独占位符的问题（pr#4458@Github）
+* 【core   】      修复`Calculator`一次计算失败后污染下一次计算的问题（pr#4440@Github）
+* 【core   】      修复`WeightListRandom.randomByWeight`未按传入的总权重抽取元素的问题（pr#4457@Github）
+* 【core   】      修复`WeightListRandom.randomByWeight`未按传入的总权重抽取元素的问题（pr#4457@Github）
+* 【db     】      修复`Wrapper`未包装嵌套`ConditionGroup`中字段名的问题（pr#4468@Github）
+* 【core   】      修复count calendar days in betweenDay/betweenWeek with isReset across DST changes（pr#4368@Github）
+* 【core   】      修复`Base32` decoding skips separators（pr#4459@Github）
+* 【core   】      修复`splitAvg`视图在原列表增删元素后遗漏元素或访问越界的问题（pr#4454@Github）
+* 【json   】      修复`JSONUtil.formatJsonStr`破坏含转义引号字符串的问题（pr#4454@Github）
+* 【core   】      修复`DataSizeUtil.format`四舍五入后显示 1,024 KB 而不进位到 MB 的问题（pr#4473@Github）
+* 【core   】      修复`NumberUtil.range`在整数边界和大跨度区间的溢出问题（pr#4477@Github）
+* 【core   】      修复`DateUtil.parseISO8601`解析'Z'结尾且毫秒超过3位的时间时结果偏移数分钟的问题（pr#4472@Github）
+* 【core   】      修复`Money.allocate`分配负数金额时抛出数组越界异常或丢失零头的问题（pr#4480@Github）
+* 【core   】      修复`Calculator`计算 `2*-(1+2)` 这类负括号时抛异常的问题（pr#4478@Github）
+* 【cron   】      修复`CronPatternUtil.nextDateAfter`对组合表达式返回错误时间及无匹配时间时抛异常的问题（pr#4482@Github）
+* 【cron   】      修复 CronPattern 在59分（秒）时跳过当天剩余时间的问题（pr#4483@Github）
+* 【json   】      修复`JSONUtil.toBean`解析 `Map<String, List<T>>` 时，内层元素仍是 JSONObject （pr#4409@Github）
+* 【core   】      修复 UrlBuilder.of(URI, Charset) 对path重复解码的问题 （pr#4489@Github）
+* 【cache  】      修复`LRUFileCache`不按容量移除文件及文件缓存预先分配过多内存的问题 （pr#4492@Github）
+* 【http   】      修复`HtmlUtil.cleanHtmlTag` 误删除非标签的 "<" 文本问题（pr#4495@Github）
+* 【cache  】      修复`TimedCache`重复设置清理周期后旧任务无法取消的问题（pr#4498@Github）
+* 【core   】      修复`FileUtil`对checkSlip检查滞后问题
+* 【db     】      修复`SqlUtil.removeOuterOrderBy`处理多行 SQL 时丢失查询前缀的问题（pr#4494@Github）
+* 【core   】      修复`DesensitizedUtil.passport/creditCode` returning short input unmasked（pr#4497@Github）
+* 【core   】      修复`Morse.encode` misaligning supplementary code points and dropping following characters（pr#4502@Github）
+* 【core   】      修复`Version` numeric segment overflowing int and comparing incorrectly（pr#4504@Github）
+* 【core   】      修复`RadixUtil.decode` silently overflowing past Long.MAX_VALUE（pr#4506@Github）
+* 【core   】      修复`PageUtil` start/end overflowing to negative values for large page numbers（pr#4509@Github）
+* 【core   】      修复`Money.allocate`零比例份额分到零头的问题（pr#4511@Github）
+* 【core   】      修复`DateBetween`格式化非毫秒单位时长时结果错误的问题（pr#4507@Github）
+* 【core   】      修复`NumberUtil.toBigInteger` and `Convert.toBigInteger` losing large and decimal numbers（pr#4512@Github）
+* 【core   】      修复`LabColor`中 L 计算公式错误及未除以参考白点的问题（pr#4514@Github）
+* 【core   】      修复`CsvWriter`写出只能遍历一次的Iterable时丢失数据的问题（pr#4521@Github）
+* 【core   】      修复`GroupedMap`删除或清空键值对后 size 和 isEmpty 结果错误的问题（pr#4518@Github）
+* 【core   】      修复`FileNameUtil.mainName`对带路径的 tar.gz 等文件返回结果包含路径的问题（pr#4519@Github）
+* 【core   】      修复`PunyCode.decode`遇到无效字符时抛出数组越界异常或返回乱码的问题（pr#4520@Github）
+* 【http   】      修复`HttpRequest.setFollowRedirects(false)` 无法关闭重定向的问题（pr#1494@Gitee）
+* 【core   】      修复`Base58.decode`抛出`ArrayIndexOutOfBoundsException`的问题（pr#4526@Github）
+* 【core   】      修复`moveContent`移动普通文件时将目标目录替换成文件的问题（pr#4524@Github）
+* 【core   】      修复`DateBetween`反向计算时多算一个月或一年的问题（pr#4522@Github）
+* 【core   】      修复`FastDateParser`解析 UTC、EST 等时区名称时结果相差数小时的问题（pr#4525@Github）
+* 【core   】      修复`DateUtil`按首个日期的时区计算 isSameWeek 的周界问题（pr#4523@Github）
+* 【core   】      修复`Tailer`预读取行数不正确及抛出`Negative seek offset`异常的问题（pr#4493@Github）
+
 -------------------------------------------------------------------------------------------------------------
 # 5.8.48(2026-09-26)
 ### 🐣新特性

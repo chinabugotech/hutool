@@ -78,7 +78,9 @@ public class PageUtil {
 			pageSize = 0;
 		}
 
-		return (pageNo - firstPageNo) * pageSize;
+		// 相乘可能会导致越界，用long计算并饱和到Integer.MAX_VALUE，避免回绕为负数或0
+		final long start = ((long) pageNo - firstPageNo) * pageSize;
+		return start > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) start;
 	}
 
 	/**
@@ -267,7 +269,9 @@ public class PageUtil {
 		if (pageSize < 1) {
 			pageSize = 0;
 		}
-		return start + pageSize;
+		// 相加可能会导致越界，饱和到Integer.MAX_VALUE，避免回绕为负数
+		final long end = (long) start + pageSize;
+		return end > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) end;
 	}
 
 	//------------------------------------------------------------------------- Private method end

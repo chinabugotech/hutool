@@ -369,7 +369,7 @@ public class SqlBuilder implements Builder<String> {
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> SqlBuilder in(String field, T... values) {
-		sql.append(wrapper.wrap(field)).append(" IN ").append("(").append(ArrayUtil.join(values, StrUtil.COMMA)).append(")");
+		sql.append((null != wrapper) ? wrapper.wrap(field) : field).append(" IN ").append("(").append(ArrayUtil.join(values, StrUtil.COMMA)).append(")");
 		return this;
 	}
 

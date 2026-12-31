@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * 脱敏工具类 DesensitizedUtils 安全测试
+ * 脱敏工具类 DesensitizedUtil 安全测试
  *
- * @author dazer and nuesoft
+ * @author dazer and neusoft
  * @see DesensitizedUtil
  */
 public class DesensitizedUtilTest {
@@ -38,6 +38,11 @@ public class DesensitizedUtilTest {
 		assertEquals("6227 **** **** **** 123", DesensitizedUtil.desensitized("6227880100100105123", DesensitizedUtil.DesensitizedType.BANK_CARD));
 		assertEquals("192.*.*.*", DesensitizedUtil.desensitized("192.168.1.1", DesensitizedUtil.DesensitizedType.IPV4));
 		assertEquals("2001:*:*:*:*:*:*:*", DesensitizedUtil.desensitized("2001:0db8:86a3:08d3:1319:8a2e:0370:7344", DesensitizedUtil.DesensitizedType.IPV6));
+		assertEquals("00:1A:2B:**:**:**", DesensitizedUtil.desensitized("00:1A:2B:3C:4D:5E", DesensitizedUtil.DesensitizedType.MAC_ADDRESS));
+		assertEquals(StrUtil.EMPTY, DesensitizedUtil.ipv4(null));
+		assertEquals(StrUtil.EMPTY, DesensitizedUtil.ipv4(""));
+		assertEquals(StrUtil.EMPTY, DesensitizedUtil.ipv6(null));
+		assertEquals(StrUtil.EMPTY, DesensitizedUtil.ipv6(""));
 	}
 
 	@Test
@@ -95,8 +100,8 @@ public class DesensitizedUtilTest {
 	}
 
 	@Test
-	public void bankCardTest(){
-		assertEquals(null, DesensitizedUtil.bankCard(null));
+	public void bankCardTest() {
+		assertNull(DesensitizedUtil.bankCard(null));
 		assertEquals("", DesensitizedUtil.bankCard(""));
 		assertEquals("1234 **** **** **** **** 9", DesensitizedUtil.bankCard("1234 2222 3333 4444 6789 9"));
 		assertEquals("1234 **** **** **** **** 91", DesensitizedUtil.bankCard("1234 2222 3333 4444 6789 91"));
@@ -105,18 +110,37 @@ public class DesensitizedUtilTest {
 
 	}
 
-    @Test
-    public void passportTest(){
-        assertEquals(null, DesensitizedUtil.passport(null));
-        assertEquals("", DesensitizedUtil.passport(""));
-        assertEquals("EM*****67", DesensitizedUtil.passport("EM1234567"));
-        assertEquals("*", DesensitizedUtil.passport("3"));
-    }
+	@Test
+	public void passportTest() {
+		assertNull(DesensitizedUtil.passport(null));
+		assertEquals("", DesensitizedUtil.passport(""));
+		assertEquals("EM*****67", DesensitizedUtil.passport("EM1234567"));
+		assertEquals("*", DesensitizedUtil.passport("3"));
+		// 长度不超过前2后2保留位数时全部隐藏，不能原样返回
+		assertEquals("***", DesensitizedUtil.passport("AB1"));
+		assertEquals("****", DesensitizedUtil.passport("AB12"));
+		assertEquals("AB*23", DesensitizedUtil.passport("AB123"));
+	}
 
-    @Test
-    public void creditCodeTest(){
-        assertEquals(null, DesensitizedUtil.creditCode(null));
-        assertEquals("", DesensitizedUtil.creditCode(""));
-        assertEquals("9111**********CDE7", DesensitizedUtil.creditCode("91110108MA01ABCDE7"));
-    }
+	@Test
+	public void creditCodeTest() {
+		assertNull(DesensitizedUtil.creditCode(null));
+		assertEquals("", DesensitizedUtil.creditCode(""));
+		assertEquals("9111**********CDE7", DesensitizedUtil.creditCode("91110108MA01ABCDE7"));
+		// 长度不超过前4后4保留位数时全部隐藏，不能原样返回
+		assertEquals("*******", DesensitizedUtil.creditCode("9111010"));
+		assertEquals("********", DesensitizedUtil.creditCode("91110108"));
+		assertEquals("9111*1089", DesensitizedUtil.creditCode("911101089"));
+	}
+
+	@Test
+	public void macAddressTest() {
+		assertEquals(StrUtil.EMPTY, DesensitizedUtil.macAddress(null));
+		assertEquals(StrUtil.EMPTY, DesensitizedUtil.macAddress(""));
+		assertEquals("00:1A:2B:**:**:**", DesensitizedUtil.macAddress("00:1A:2B:3C:4D:5E"));
+		assertEquals("00-1a-2b-**-**-**", DesensitizedUtil.macAddress("00-1a-2b-3c-4d-5e"));
+		assertEquals("001A2B******", DesensitizedUtil.macAddress("001A2B3C4D5E"));
+		assertEquals("00:1A:2B:3C:4D", DesensitizedUtil.macAddress("00:1A:2B:3C:4D"));
+		assertEquals("GG:1A:2B:3C:4D:5E", DesensitizedUtil.macAddress("GG:1A:2B:3C:4D:5E"));
+	}
 }

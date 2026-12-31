@@ -68,7 +68,7 @@ Hutool = Hu + tool，是原公司项目底层代码剥离后的开源库，“Hu
 `Hutool`既是一个工具集，也是一个知识库，我们从不自诩代码原创，大多数工具类都是**搬运**而来，因此：
 
 - 你可以引入使用，也可以**拷贝**和修改使用，而**不必标注任何信息**，只是希望能把bug及时反馈回来。
-- 我们努力健全**中文**注释，为源码学习者提供良好地学习环境，争取做到人人都能看得懂。
+- 我们努力健全**中文**注释，为源码学习者提供良好的学习环境，争取做到人人都能看得懂。
 
 -------------------------------------------------------------------------------
 
@@ -125,20 +125,20 @@ Hutool = Hu + tool，是原公司项目底层代码剥离后的开源库，“Hu
 <dependency>
     <groupId>cn.hutool</groupId>
     <artifactId>hutool-all</artifactId>
-    <version>5.8.48</version>
+    <version>5.9.0</version>
 </dependency>
 ```
 
 ### 🍐Gradle
 ```
-implementation 'cn.hutool:hutool-all:5.8.48'
+implementation 'cn.hutool:hutool-all:5.9.0'
 ```
 
 ### 📥下载jar
 
 点击以下链接，下载`hutool-all-X.X.X.jar`即可：
 
-- [Maven中央库](https://repo1.maven.org/maven2/cn/hutool/hutool-all/5.8.48/)
+- [Maven中央库](https://repo1.maven.org/maven2/cn/hutool/hutool-all/5.9.0/)
 
 > 🔔️注意
 > Hutool 5.x支持JDK8+，对Android平台没有测试，不能保证所有工具类或工具方法可用。
@@ -169,7 +169,7 @@ Hutool的源码分为两个分支，功能如下：
 
 ### 🐞提供bug反馈或建议
 
-提交问题反馈请说明正在使用的JDK版本呢、Hutool版本和相关依赖库版本。
+提交问题反馈请说明正在使用的 JDK 版本、Hutool 版本和相关依赖库版本。
 
 - [Gitee issue](https://gitee.com/chinabugotech/hutool/issues)
 - [Github issue](https://github.com/chinabugotech/hutool/issues)

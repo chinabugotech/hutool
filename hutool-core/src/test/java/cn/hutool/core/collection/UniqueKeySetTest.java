@@ -21,6 +21,24 @@ public class UniqueKeySetTest {
 		assertEquals(2, set.size());
 	}
 
+	@Test
+	public void cloneTest() {
+		final UniqueKeySet<String, UniqueTestBean> set = new UniqueKeySet<>(UniqueTestBean::getId);
+		final UniqueTestBean original = new UniqueTestBean("id1", "张三", "地球");
+		set.add(original);
+
+		final UniqueKeySet<String, UniqueTestBean> copy = set.clone();
+		assertSame(original, copy.iterator().next());
+		final UniqueTestBean replacement = new UniqueTestBean("id1", "李四", "火星");
+		copy.add(replacement);
+		assertEquals(1, copy.size());
+		assertSame(replacement, copy.iterator().next());
+		assertSame(original, set.iterator().next());
+
+		set.clear();
+		assertEquals(1, copy.size());
+	}
+
 	@Data
 	@AllArgsConstructor
 	static class UniqueTestBean{

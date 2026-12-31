@@ -3,6 +3,7 @@ package cn.hutool.core.text.csv;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.ArrayIter;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.IterUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IORuntimeException;
@@ -22,6 +23,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.io.Writer;
 import java.nio.charset.Charset;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -199,8 +201,10 @@ public final class CsvWriter implements Closeable, Flushable, Serializable {
 	 * @throws IORuntimeException IO异常
 	 */
 	public CsvWriter write(Iterable<?> lines) throws IORuntimeException {
-		if (CollUtil.isNotEmpty(lines)) {
-			for (Object values : lines) {
+		final Iterator<?> iter = IterUtil.getIter(lines);
+		if (IterUtil.isNotEmpty(iter)) {
+			while (iter.hasNext()) {
+				final Object values = iter.next();
 				appendLine(Convert.toStrArray(values));
 			}
 			flush();
@@ -261,10 +265,12 @@ public final class CsvWriter implements Closeable, Flushable, Serializable {
 	 */
 	@SuppressWarnings("resource")
 	public CsvWriter writeBeans(Iterable<?> beans, boolean writeHeaderLine, String... properties) {
-		if (CollUtil.isNotEmpty(beans)) {
+		final Iterator<?> iter = IterUtil.getIter(beans);
+		if (IterUtil.isNotEmpty(iter)) {
 			boolean isFirst = writeHeaderLine;
 			Map<String, Object> map;
-			for (Object bean : beans) {
+			while (iter.hasNext()) {
+				final Object bean = iter.next();
 				map = BeanUtil.beanToMap(bean, properties);
 				if (isFirst) {
 					writeHeaderLine(map.keySet().toArray(new String[0]));

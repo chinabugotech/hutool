@@ -6,11 +6,24 @@ import cn.hutool.core.util.URLUtil;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Image;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class ImgTest {
 
@@ -104,5 +117,32 @@ public class ImgTest {
 
 		final Image img = ImgUtil.getImage(URLUtil.getURL(file));
 		ImgUtil.scale(img, fileScale, 0.8f);
+	}
+
+	/**
+	 * issue#4466：zip包内（非默认文件系统）的图片Path应能通过流读取，而不是抛UnsupportedOperationException
+	 */
+	@Test
+	public void fromPathInZipTest() throws IOException {
+		final BufferedImage image = new BufferedImage(2, 3, BufferedImage.TYPE_INT_RGB);
+		final ByteArrayOutputStream png = new ByteArrayOutputStream();
+		ImageIO.write(image, "png", png);
+
+		final Path zip = Files.createTempFile("hutool-img", ".zip");
+		try {
+			try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
+				out.putNextEntry(new ZipEntry("dir/a.png"));
+				out.write(png.toByteArray());
+				out.closeEntry();
+			}
+			try (FileSystem fs = FileSystems.newFileSystem(zip, (ClassLoader) null)) {
+				final Img img = Img.from(fs.getPath("/dir/a.png"));
+				assertNotNull(img.getImg());
+				assertEquals(2, img.getImg().getWidth(null));
+				assertEquals(3, img.getImg().getHeight(null));
+			}
+		} finally {
+			Files.deleteIfExists(zip);
+		}
 	}
 }

@@ -133,11 +133,35 @@ public class Ipv4UtilTest {
 		final String strIP = "不正确的 IP 地址";
 		final long defaultValue = 0L;
 		final long ipOfLong = Ipv4Util.ipv4ToLong(strIP, defaultValue);
-		assertEquals(ipOfLong, defaultValue);
+		assertEquals(defaultValue, ipOfLong);
 
 		final String strIP2 = "255.255.255.255";
 		final long defaultValue2 = 0L;
 		final long ipOfLong2 = Ipv4Util.ipv4ToLong(strIP2, defaultValue2);
-		assertEquals(ipOfLong2, 4294967295L);
+		assertEquals(4294967295L, ipOfLong2);
+	}
+
+	@Test
+	public void listNoAvailableAddressTest() {
+		// /31和/32没有网络地址和广播地址之外的可用地址，应返回空列表，而不是抛出异常
+		assertEquals(0, Ipv4Util.countByMaskBit(31, false));
+		assertTrue(Ipv4Util.list("10.0.0.0", 31, false).isEmpty());
+		assertTrue(Ipv4Util.list("10.0.0.0", 32, false).isEmpty());
+
+		// 全量地址不受影响
+		assertEquals(2, Ipv4Util.list("10.0.0.0", 31, true).size());
+		assertEquals(1, Ipv4Util.list("10.0.0.0", 32, true).size());
+	}
+
+	@Test
+	public void isInnerIPLoopbackTest() {
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.0"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.0.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.0.1.1"));
+		assertTrue(Ipv4Util.isInnerIP("127.255.255.255"));
+
+		assertFalse(Ipv4Util.isInnerIP("126.255.255.255"));
+		assertFalse(Ipv4Util.isInnerIP("128.0.0.0"));
 	}
 }

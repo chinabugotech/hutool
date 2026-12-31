@@ -535,7 +535,7 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 				return this.form(name, (File[]) value);
 			}
 			// 数组对象
-			strValue = ArrayUtil.join((Object[]) value, ",");
+			strValue = ArrayUtil.join(value, ",");
 		} else {
 			// 其他对象一律转换为字符串
 			strValue = Convert.toStr(value, null);
@@ -873,9 +873,7 @@ public class HttpRequest extends HttpBase<HttpRequest> {
 			}
 		} else {
 			// 手动强制关闭重定向，此时不受全局重定向设置影响
-			if (config.maxRedirectCount < 0) {
-				return setMaxRedirectCount(0);
-			}
+			return setMaxRedirectCount(0);
 		}
 		return this;
 	}

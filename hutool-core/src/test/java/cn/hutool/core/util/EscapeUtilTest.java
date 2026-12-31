@@ -180,6 +180,64 @@ public class EscapeUtilTest {
 		assertEquals("normal%1", EscapeUtil.unescape("normal%1"));
 	}
 
+	/**
+	 * 补充平面字符（如 emoji）的数值字符引用应解码为代理对，而非截断为单个char。
+	 * 例如 emoji 😀 的码点为 U+1F600，`&#x1F600;` 应解码为两个char。
+	 */
+	@Test
+	void testUnescapeNumericEntitySupplementaryCharacter() {
+		assertEquals("😀", EscapeUtil.unescapeHtml4("&#x1F600;"));
+		assertEquals("😀", EscapeUtil.unescapeHtml4("&#128512;"));
+		assertEquals("😀", EscapeUtil.unescapeXml("&#x1F600;"));
+		assertEquals("家🦖", EscapeUtil.unescapeHtml4("家&#x1f996;"));
+		assertEquals(new String(Character.toChars(0x10000)), EscapeUtil.unescapeHtml4("&#x10000;"));
+		assertEquals(new String(Character.toChars(Character.MAX_CODE_POINT)), EscapeUtil.unescapeHtml4("&#x10FFFF;"));
+		// 超出Unicode最大码点的非法引用应原样保留，而非截断
+		assertEquals("&#x110000;", EscapeUtil.unescapeHtml4("&#x110000;"));
+		assertEquals("&#1114112;", EscapeUtil.unescapeHtml4("&#1114112;"));
+	}
+
+	/**
+	 * 代理区码点（U+D800~U+DFFF）属于非法独立码点，应保留原文不替换；
+	 * 紧邻代理区两侧的合法BMP码点应正常解码。
+	 */
+	@Test
+	void testUnescapeNumericEntitySurrogateCodePoint() {
+		// 代理区边界及内部（十六进制与十进制）均保留原文
+		assertEquals("&#xD800;", EscapeUtil.unescapeHtml4("&#xD800;"));
+		assertEquals("&#xD83D;", EscapeUtil.unescapeHtml4("&#xD83D;"));
+		assertEquals("&#xDFFF;", EscapeUtil.unescapeHtml4("&#xDFFF;"));
+		assertEquals("&#55296;", EscapeUtil.unescapeHtml4("&#55296;"));
+		assertEquals("&#57343;", EscapeUtil.unescapeHtml4("&#57343;"));
+		assertEquals("&#xD800;", EscapeUtil.unescapeXml("&#xD800;"));
+		// 紧邻代理区两侧的合法码点应正常解码
+		assertEquals("\uD7FF", EscapeUtil.unescapeHtml4("&#xD7FF;"));
+		assertEquals("\uE000", EscapeUtil.unescapeHtml4("&#xE000;"));
+		assertEquals("\uFFFF", EscapeUtil.unescapeHtml4("&#xFFFF;"));
+	}
+
+	/**
+	 * 成对代理项实体（如 &#xD83D;&#xDE00;）应合并解码为一个补充平面字符；
+	 * 单独出现的代理项实体仍保留原文，见 {@link #testUnescapeNumericEntitySurrogateCodePoint()}。
+	 *
+	 * @see <a href="https://github.com/chinabugotech/hutool/issues/4416">issue#4416</a>
+	 */
+	@Test
+	void testUnescapePairedSurrogateEntity() {
+		// 高代理项 + 紧随的低代理项实体合并为一个码点
+		assertEquals("😀", EscapeUtil.unescapeHtml4("&#xD83D;&#xDE00;"));
+		assertEquals("😀", EscapeUtil.unescapeXml("&#xD83D;&#xDE00;"));
+		assertEquals("😀", EscapeUtil.unescapeHtml4("&#55357;&#56832;"));
+		assertEquals("家🦖", EscapeUtil.unescapeHtml4("家&#xD83E;&#xDD96;"));
+		// 未成对出现时保持原文，不解出半个字符
+		assertEquals("&#xD83D;x&#xDE00;", EscapeUtil.unescapeHtml4("&#xD83D;x&#xDE00;"));
+		assertEquals("&#xD83D;A", EscapeUtil.unescapeHtml4("&#xD83D;&#65;"));
+		// 补充平面码点与非法码点行为不受影响
+		assertEquals("🦖", EscapeUtil.unescapeHtml4("&#x1f996;"));
+		assertEquals("🐶", EscapeUtil.unescapeHtml4("&#128054;"));
+		assertEquals("&#x110000;", EscapeUtil.unescapeHtml4("&#x110000;"));
+	}
+
 	@Test
 	void testUnescapeUppercaseHex() {
 		// 测试大写十六进制

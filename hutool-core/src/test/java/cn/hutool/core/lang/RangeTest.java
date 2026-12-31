@@ -19,6 +19,21 @@ import java.util.NoSuchElementException;
 public class RangeTest {
 
 	@Test
+	public void sameStartAndEndWithExcludedEndTest() {
+		final Range<Integer> range = new Range<>(1, 1, (current, end, index) -> null, true, false);
+		assertFalse(range.hasNext());
+		assertThrows(NoSuchElementException.class, range::next);
+	}
+
+	@Test
+	public void sameDateRangeWithExcludedEndTest() {
+		final DateTime start = DateUtil.parse("2021-01-01");
+		final DateRange range = new DateRange(start, start, DateField.DAY_OF_YEAR, 1, true, false);
+		assertFalse(range.hasNext());
+		assertThrows(NoSuchElementException.class, range::next);
+	}
+
+	@Test
 	public void dateRangeTest() {
 		DateTime start = DateUtil.parse("2017-01-01");
 		DateTime end = DateUtil.parse("2017-01-02");

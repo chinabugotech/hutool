@@ -49,4 +49,37 @@ public class Base32Test {
 		String decodeStr = Base32.decodeStr("4S6KNZNOW3TJRL7EXCAOJOFK5GOZ5ZNYXDUZLP7HTKCOLLMX46WKNZFYWI");
 		assertEquals(a, decodeStr);
 	}
+
+	@Test
+	public void rfc4648VectorsTest(){
+		// RFC 4648 第 10 节的 Base32 测试向量
+		assertEquals("", Base32.encode(""));
+		assertEquals("MY======", Base32.encode("f"));
+		assertEquals("MZXQ====", Base32.encode("fo"));
+		assertEquals("MZXW6===", Base32.encode("foo"));
+		assertEquals("MZXW6YQ=", Base32.encode("foob"));
+		assertEquals("MZXW6YTB", Base32.encode("fooba"));
+		assertEquals("MZXW6YTBOI======", Base32.encode("foobar"));
+
+		assertArrayEquals("f".getBytes(), Base32.decode("MY======"));
+		assertArrayEquals("foobar".getBytes(), Base32.decode("MZXW6YTBOI======"));
+	}
+
+	@Test
+	public void decodeSkipsSeparatorsWithoutAddingBytesTest(){
+		assertEquals("f", Base32.decodeStr("MY======\r\n"));
+		assertEquals("foo", Base32.decodeStr("MZ XW 6"));
+		assertEquals("foo", Base32.decodeStrHex("CP\r\nNMU==="));
+		assertArrayEquals(new byte[0], Base32.decode(" \t\n"));
+	}
+
+	@Test
+	public void decodeSingleCharTest(){
+		// 单字符输入的输出缓冲区长度为 0（5bit 不足以组成一个字节），解码不应越界，应返回空数组
+		assertArrayEquals(new byte[0], Base32.decode("M"));
+		assertArrayEquals(new byte[0], Base32.decode("M="));
+		assertArrayEquals(new byte[0], Base32.decode("M======="));
+		// 小写同上
+		assertArrayEquals(new byte[0], Base32.decode("m"));
+	}
 }

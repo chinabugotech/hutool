@@ -33,6 +33,20 @@ public class ListUtilTest {
 	}
 
 	@Test
+	public void partitionRejectsIndexEqualToSize() {
+		final List<List<Integer>> partitions = ListUtil.partition(Arrays.asList(1, 2, 3, 4), 2);
+		assertEquals(Arrays.asList(3, 4), partitions.get(partitions.size() - 1));
+		assertThrows(IndexOutOfBoundsException.class, () -> partitions.get(partitions.size()));
+	}
+
+	@Test
+	public void splitAvgRejectsIndexEqualToSize() {
+		final List<List<Integer>> partitions = ListUtil.splitAvg(Arrays.asList(1, 2, 3), 5);
+		assertEquals(Collections.emptyList(), partitions.get(partitions.size() - 1));
+		assertThrows(IndexOutOfBoundsException.class, () -> partitions.get(partitions.size()));
+	}
+
+	@Test
 	@Disabled
 	public void splitBenchTest() {
 		final List<String> list = new ArrayList<>();

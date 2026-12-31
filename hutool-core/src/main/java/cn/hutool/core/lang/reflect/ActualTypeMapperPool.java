@@ -1,6 +1,7 @@
 package cn.hutool.core.lang.reflect;
 
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.ParameterizedTypeImpl;
 import cn.hutool.core.map.reference.WeakKeyValueConcurrentMap;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.TypeUtil;
@@ -9,6 +10,7 @@ import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,7 +31,48 @@ public class ActualTypeMapperPool {
 	 * @return 泛型对应关系Map
 	 */
 	public static Map<Type, Type> get(Type type) {
+		if (type instanceof ConversionType) {
+			return ((ConversionType) type).getBindings();
+		}
 		return CACHE.computeIfAbsent(type, (key) -> createTypeMap(type));
+	}
+
+	/**
+	 * 为内置转换保留原始查找类型并延迟解析嵌套泛型
+	 *
+	 * @param owner 实际类型明确的类
+	 * @param type 按原有规则确定的字段类型
+	 * @return 转换类型
+	 * @since 5.8.49
+	 */
+	public static Type withConversionBindings(Type owner, Type type) {
+		return type instanceof ParameterizedType && !(type instanceof ConversionType)
+				&& hasNestedVariable((ParameterizedType) type, false)
+				? new ConversionType(owner, (ParameterizedType) type) : type;
+	}
+
+	/**
+	 * 返回转换器使用的原始查找类型
+	 *
+	 * @param type 转换类型
+	 * @return 查找类型
+	 * @since 5.8.49
+	 */
+	public static Type getConversionLookupType(Type type) {
+		return type instanceof ConversionType ? ((ConversionType) type).lookupType : type;
+	}
+
+	private static boolean hasNestedVariable(ParameterizedType type, boolean nested) {
+		final Type[] arguments = type.getActualTypeArguments();
+		if (arguments != null) {
+			for (Type argument : arguments) {
+				if ((nested && argument instanceof TypeVariable)
+						|| (argument instanceof ParameterizedType && hasNestedVariable((ParameterizedType) argument, true))) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -140,5 +183,50 @@ public class ActualTypeMapperPool {
 		}
 
 		return typeMap;
+	}
+
+	/**
+	 * 内置转换使用的参数化类型，保留原始查找类型，读取实参时才解析嵌套泛型<br>
+	 * 泛型绑定保存在当前对象中，不同字段的声明类型不会共用{@link #CACHE}
+	 */
+	private static final class ConversionType extends ParameterizedTypeImpl {
+		private static final long serialVersionUID = 1L;
+		private final transient Type owner;
+		private final transient ParameterizedType lookupType;
+		private transient Type[] arguments;
+		private transient Map<Type, Type> bindings;
+
+		private ConversionType(Type owner, ParameterizedType lookupType) {
+			super(lookupType.getActualTypeArguments(), lookupType.getOwnerType(), lookupType.getRawType());
+			this.owner = owner;
+			this.lookupType = lookupType;
+		}
+
+		@Override
+		public synchronized Type[] getActualTypeArguments() {
+			if (arguments == null) {
+				final Type[] declared = super.getActualTypeArguments();
+				arguments = Arrays.copyOf(declared, declared.length, Type[].class);
+				for (int i = 0; i < arguments.length; i++) {
+					final Type argument = declared[i];
+					if (argument instanceof TypeVariable) {
+						final Type actual = ActualTypeMapperPool.getActualType(owner, (TypeVariable<?>) argument);
+						if (actual != null) {
+							arguments[i] = actual;
+						}
+					} else if (argument instanceof ParameterizedType && hasNestedVariable((ParameterizedType) argument, true)) {
+						arguments[i] = new ConversionType(owner, (ParameterizedType) argument);
+					}
+				}
+			}
+			return arguments.clone();
+		}
+
+		private synchronized Map<Type, Type> getBindings() {
+			if (bindings == null) {
+				bindings = createTypeMap(this);
+			}
+			return bindings;
+		}
 	}
 }

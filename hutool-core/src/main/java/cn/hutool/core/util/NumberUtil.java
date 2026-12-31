@@ -1466,24 +1466,21 @@ public class NumberUtil {
 	 * @param stop  结束（包含）
 	 * @param step  步进
 	 * @return 整数列表
+	 * @throws IllegalArgumentException 步进为0或元素个数超过{@link Integer#MAX_VALUE}时抛出
 	 */
 	public static int[] range(int start, int stop, int step) {
 		Assert.isFalse(step == 0, "step cannot be zero");
 
-		if (start < stop) {
-			step = Math.abs(step);
-		} else if (start > stop) {
-			step = -Math.abs(step);
-		} else {// start == end
-			return new int[]{start};
-		}
+		// 先转为long，避免区间跨度、步长绝对值和末次步进溢出
+		final long distance = (long) stop - start;
+		final long stride = Math.abs((long) step);
+		final long size = Math.abs(distance) / stride + 1;
+		Assert.isTrue(size <= Integer.MAX_VALUE, "Range is too large for an array");
 
-		int size = Math.abs((stop - start) / step) + 1;
-		int[] values = new int[size];
-		int index = 0;
-		for (int i = start; (step > 0) ? i <= stop : i >= stop; i += step) {
-			values[index] = i;
-			index++;
+		final int[] values = new int[(int) size];
+		final long increment = distance < 0 ? -stride : stride;
+		for (int i = 0; i < values.length; i++) {
+			values[i] = (int) (start + i * increment);
 		}
 		return values;
 	}
@@ -1679,12 +1676,18 @@ public class NumberUtil {
 	 * @return 最大公约数
 	 */
 	public static int divisor(int m, int n) {
-		while (m % n != 0) {
-			int temp = m % n;
-			m = n;
-			n = temp;
+		// 转为 long 取绝对值，最大公约数恒为非负，且避免对 0 取余
+		long a = Math.abs((long) m);
+		long b = Math.abs((long) n);
+		while (b != 0) {
+			long temp = a % b;
+			a = b;
+			b = temp;
 		}
-		return n;
+		if (a > Integer.MAX_VALUE) {
+			throw new ArithmeticException("Integer overflow: gcd(" + m + ", " + n + ")");
+		}
+		return (int) a;
 	}
 
 	/**
@@ -1695,12 +1698,15 @@ public class NumberUtil {
 	 * @return 最小公倍数
 	 */
 	public static int multiple(int m, int n) {
+		if (0 == m || 0 == n) {
+			return 0;
+		}
 		// 先计算最大公约数
 		int gcd = divisor(m, n);
-		// 使用长整型避免溢出，再转换回整型
-		long result = (long) m / gcd * (long) n;
+		// 使用长整型避免溢出，最小公倍数取非负值，再转换回整型
+		long result = Math.abs((long) m / gcd * (long) n);
 		// 检查结果是否在int范围内
-		if (result > Integer.MAX_VALUE || result < Integer.MIN_VALUE) {
+		if (result > Integer.MAX_VALUE) {
 			throw new ArithmeticException("Integer overflow: " + m + " * " + n + " / " + gcd);
 		}
 		return (int) result;
@@ -2330,7 +2336,7 @@ public class NumberUtil {
 
 	/**
 	 * 数字转{@link BigInteger}<br>
-	 * null转换为0
+	 * null转换为0，小数部分被舍弃
 	 *
 	 * @param number 数字
 	 * @return {@link BigInteger}
@@ -2348,6 +2354,10 @@ public class NumberUtil {
 		}
 
 		Assert.isTrue(isValidNumber(number), "Number is invalid!");
+		if (number instanceof BigDecimal || number instanceof Double || number instanceof Float) {
+			// 可能超出long的范围，不能使用longValue
+			return toBigDecimal(number).toBigInteger();
+		}
 		return toBigInteger(number.longValue());
 	}
 
@@ -2523,7 +2533,6 @@ public class NumberUtil {
 
 	/**
 	 * 判断两个数字是否相邻，例如1和2相邻，1和3不相邻<br>
-	 * 判断方法为做差取绝对值判断是否为1
 	 *
 	 * @param number1 数字1
 	 * @param number2 数字2
@@ -2531,12 +2540,11 @@ public class NumberUtil {
 	 * @since 4.0.7
 	 */
 	public static boolean isBeside(long number1, long number2) {
-		return Math.abs(number1 - number2) == 1;
+		return number1 != number2 && Math.min(number1, number2) + 1 == Math.max(number1, number2);
 	}
 
 	/**
 	 * 判断两个数字是否相邻，例如1和2相邻，1和3不相邻<br>
-	 * 判断方法为做差取绝对值判断是否为1
 	 *
 	 * @param number1 数字1
 	 * @param number2 数字2
@@ -2544,7 +2552,7 @@ public class NumberUtil {
 	 * @since 4.0.7
 	 */
 	public static boolean isBeside(int number1, int number2) {
-		return Math.abs(number1 - number2) == 1;
+		return isBeside((long) number1, number2);
 	}
 
 	/**

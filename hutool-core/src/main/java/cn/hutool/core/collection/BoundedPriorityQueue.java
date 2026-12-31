@@ -40,7 +40,7 @@ public class BoundedPriorityQueue<E> extends PriorityQueue<E>{
 				cResult = o1c.compareTo(o2);
 			}
 
-			return - cResult;
+			return -Integer.signum(cResult);
 		});
 		this.capacity = capacity;
 		this.comparator = comparator;

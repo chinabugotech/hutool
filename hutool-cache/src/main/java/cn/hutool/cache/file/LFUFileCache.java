@@ -1,6 +1,7 @@
 package cn.hutool.cache.file;
 
 import java.io.File;
+import java.util.HashMap;
 
 import cn.hutool.cache.Cache;
 import cn.hutool.cache.impl.LFUCache;
@@ -47,6 +48,11 @@ public class LFUFileCache extends AbstractFileCache{
 	protected Cache<File, byte[]> initCache() {
 		return new LFUCache<File, byte[]>(LFUFileCache.this.capacity, LFUFileCache.this.timeout) {
 			private static final long serialVersionUID = 1L;
+
+			{
+				// 文件缓存的容量为字节数，不能作为Map的初始大小
+				this.cacheMap = new HashMap<>();
+			}
 
 			@Override
 			public boolean isFull() {

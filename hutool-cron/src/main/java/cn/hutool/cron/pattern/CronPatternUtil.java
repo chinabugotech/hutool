@@ -22,7 +22,7 @@ public class CronPatternUtil {
 	 *
 	 * @param pattern 表达式
 	 * @param start 起始时间
-	 * @return 日期
+	 * @return 日期，如果没有下一个匹配的日期，返回{@code null}
 	 * @since 5.8.30
 	 */
 	public static Date nextDateAfter(CronPattern pattern, Date start) {
@@ -35,7 +35,7 @@ public class CronPatternUtil {
 	 * @param pattern 表达式
 	 * @param start 起始时间
 	 * @param isMatchSecond 是否匹配秒（无效）
-	 * @return 日期
+	 * @return 日期，如果没有下一个匹配的日期，返回{@code null}
 	 * @since 4.5.8
 	 * @deprecated isMatchSecond无效，使用 {@link #nextDateAfter(CronPattern, Date)}
 	 */

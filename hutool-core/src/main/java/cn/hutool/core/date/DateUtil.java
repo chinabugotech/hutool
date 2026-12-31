@@ -881,8 +881,13 @@ public class DateUtil extends CalendarUtil {
 		if (iso8601String == null) {
 			return null;
 		}
-		final int length = iso8601String.length();
+		int length = iso8601String.length();
 		if (StrUtil.contains(iso8601String, 'Z')) {
+			if (StrUtil.contains(iso8601String, CharUtil.DOT)) {
+				// 毫秒部分超出3位（微秒、纳秒）时截断为3位，避免被当作毫秒数累加，见issue#2887
+				iso8601String = normalizeMillSeconds(iso8601String, ".", "Z");
+				length = iso8601String.length();
+			}
 			if (length == DatePattern.UTC_PATTERN.length() - 4) {
 				// 格式类似：2018-09-13T05:34:31Z，-4表示减去4个单引号的长度
 				return parse(iso8601String, DatePattern.UTC_FORMAT);
@@ -903,12 +908,13 @@ public class DateUtil extends CalendarUtil {
 				throw new DateException("Invalid format: [{}]", iso8601String);
 			}
 			if (false == StrUtil.contains(zoneOffset, ':')) {
-				// +0800转换为+08:00
+				// +0800转换为+08:00，+0530转换为+05:30
 				if (zoneOffset.length() < 2) {
 					throw new DateException("Invalid format: [{}]", iso8601String);
 				}
 				final String pre = StrUtil.subBefore(iso8601String, '+', true);
-				iso8601String = pre + "+" + zoneOffset.substring(0, 2) + ":" + "00";
+				final String minutes = zoneOffset.length() >= 4 ? zoneOffset.substring(2, 4) : "00";
+				iso8601String = pre + "+" + zoneOffset.substring(0, 2) + ":" + minutes;
 			}
 
 			if (StrUtil.contains(iso8601String, CharUtil.DOT)) {
@@ -1056,7 +1062,7 @@ public class DateUtil extends CalendarUtil {
 		} else if (ReUtil.isMatch(PatternPool.TIME, dateStr)) {
 			// HH:mm:ss 或者 HH:mm 时间格式匹配单独解析
 			return parseTimeToday(dateStr);
-		} else if (StrUtil.containsAnyIgnoreCase(dateStr, wtb)) {
+		} else if (containsWtb(dateStr)) {
 			// JDK的Date对象toString默认格式，类似于：
 			// Tue Jun 4 16:25:15 +0800 2019
 			// Thu May 16 17:57:18 GMT+08:00 2019
@@ -1562,8 +1568,9 @@ public class DateUtil extends CalendarUtil {
 	 */
 	public static long betweenDay(Date beginDate, Date endDate, boolean isReset) {
 		if (isReset) {
-			beginDate = beginOfDay(beginDate);
-			endDate = beginOfDay(endDate);
+			// 按日历日计算，不能用两个零点的毫秒差除以一天的毫秒数：
+			// 在有夏令时的时区，切换当天只有23或25小时（如America/New_York的2024-03-10），零点之间的毫秒差不是一天的整数倍
+			return Math.abs(calendarDayIndex(endDate) - calendarDayIndex(beginDate));
 		}
 		return between(beginDate, endDate, DateUnit.DAY);
 	}
@@ -1578,8 +1585,7 @@ public class DateUtil extends CalendarUtil {
 	 */
 	public static long betweenWeek(Date beginDate, Date endDate, boolean isReset) {
 		if (isReset) {
-			beginDate = beginOfDay(beginDate);
-			endDate = beginOfDay(endDate);
+			return betweenDay(beginDate, endDate, true) / 7;
 		}
 		return between(beginDate, endDate, DateUnit.WEEK);
 	}
@@ -2374,6 +2380,19 @@ public class DateUtil extends CalendarUtil {
 		return date(date).getLastDayOfMonth();
 	}
 
+	/**
+	 * 获取日期在其时区中所在的日历日序号，即本地日期距1970-01-01的天数<br>
+	 * 使用日期自身的时区（{@link DateTime}的时区或默认时区）计算本地时间，不受夏令时导致的23或25小时的天影响
+	 *
+	 * @param date 日期
+	 * @return 日历日序号
+	 */
+	private static long calendarDayIndex(Date date) {
+		final Calendar calendar = calendar(date);
+		final long millis = calendar.getTimeInMillis();
+		return Math.floorDiv(millis + calendar.getTimeZone().getOffset(millis), DateUnit.DAY.getMillis());
+	}
+
 	// ------------------------------------------------------------------------ Private method start
 
 	/**
@@ -2437,6 +2456,29 @@ public class DateUtil extends CalendarUtil {
 		}
 
 		return builder.toString();
+	}
+
+	/**
+	 * 检查日期字符串中是否包含星期、月份或时区的英文缩写（忽略大小写），结果与{@code StrUtil.containsAnyIgnoreCase(dateStr, wtb)}一致。<br>
+	 * wtb中的缩写均以字母开头，非字母的位置不可能匹配，因此只在字母位置尝试匹配，
+	 * 避免对“yyyy-MM-dd HH:mm:ss”这类不含字母的常见日期字符串逐位比较所有缩写。
+	 *
+	 * @param dateStr 日期字符串
+	 * @return 是否包含星期、月份或时区的英文缩写
+	 */
+	private static boolean containsWtb(String dateStr) {
+		final int length = dateStr.length();
+		for (int i = 0; i < length; i++) {
+			if (false == Character.isLetter(dateStr.charAt(i))) {
+				continue;
+			}
+			for (String word : wtb) {
+				if (dateStr.regionMatches(true, i, word, 0, word.length())) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 	// ------------------------------------------------------------------------ Private method end
 

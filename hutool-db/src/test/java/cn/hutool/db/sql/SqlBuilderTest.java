@@ -44,4 +44,14 @@ public class SqlBuilderTest {
 		String s1 = sqlBuilder.build();
 		assertEquals("SELECT id FROM user WHERE user LIKE '%123%'", s1);
 	}
+
+	@Test
+	public void inWithoutWrapperTest() {
+		assertEquals("id IN (1,2,3)", SqlBuilder.create().in("id", 1, 2, 3).build());
+	}
+
+	@Test
+	public void inWithWrapperTest() {
+		assertEquals("`id` IN (1,2,3)", SqlBuilder.create(new Wrapper('`')).in("id", 1, 2, 3).build());
+	}
 }

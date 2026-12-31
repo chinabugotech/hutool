@@ -32,6 +32,14 @@ public class Base58Test {
 		assertArrayEquals("hello world".getBytes(StandardCharsets.UTF_8),decode);
 	}
 	@Test
+	public void decodeInvalidCharTest() {
+		// '{', '|', '}', '~' 在默认字母表最大字符 'z' 之后，应同其它非法字符一样抛出 IllegalArgumentException
+		for (final String encoded : new String[]{"StV1DL6C{", "StV1DL6C|", "StV1DL6C}", "StV1DL6C~"}) {
+			assertThrows(IllegalArgumentException.class, () -> Base58.decode(encoded));
+		}
+	}
+
+	@Test
 	public void testDecode()  {
 		String a = "StV1DL6CwTryKyV";
 		byte[] decode = Base58.decode(a);

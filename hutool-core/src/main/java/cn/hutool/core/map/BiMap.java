@@ -44,24 +44,54 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 
 	@Override
 	public void putAll(Map<? extends K, ? extends V> m) {
-		super.putAll(m);
-		if (null != this.inverse) {
-			m.forEach((key, value) -> this.inverse.put(value, key));
+		try {
+			super.putAll(m);
+		} finally {
+			resetInverseMap();
+		}
+	}
+
+	@Override
+	public V replace(K key, V value) {
+		final V oldValue = super.replace(key, value);
+		resetInverseMap();
+		return oldValue;
+	}
+
+	@Override
+	public boolean replace(K key, V oldValue, V newValue) {
+		final boolean replaced = super.replace(key, oldValue, newValue);
+		if (replaced) {
+			resetInverseMap();
+		}
+		return replaced;
+	}
+
+	@Override
+	public void replaceAll(BiFunction<? super K, ? super V, ? extends V> function) {
+		try {
+			super.replaceAll(function);
+		} finally {
+			// 函数抛出异常时，部分值可能已经被替换
+			resetInverseMap();
 		}
 	}
 
 	@Override
 	public V remove(Object key) {
 		final V v = super.remove(key);
-		if (null != this.inverse && null != v) {
-			this.inverse.remove(v);
-		}
+		// 可能还有其他键对应同一个值
+		resetInverseMap();
 		return v;
 	}
 
 	@Override
 	public boolean remove(Object key, Object value) {
-		return super.remove(key, value) && null != this.inverse && this.inverse.remove(value, key);
+		final boolean removed = super.remove(key, value);
+		if (removed) {
+			resetInverseMap();
+		}
+		return removed;
 	}
 
 	@Override
@@ -128,6 +158,19 @@ public class BiMap<K, V> extends MapWrapper<K, V> {
 		final V result = super.merge(key, value, remappingFunction);
 		resetInverseMap();
 		return result;
+	}
+
+	/**
+	 * 克隆双向Map，副本在首次反向查找时独立构建反向Map。
+	 *
+	 * @return 克隆后的双向Map
+	 * @throws CloneNotSupportedException 不支持克隆时抛出
+	 */
+	@Override
+	public BiMap<K, V> clone() throws CloneNotSupportedException {
+		final BiMap<K, V> clone = (BiMap<K, V>) super.clone();
+		clone.resetInverseMap();
+		return clone;
 	}
 
 	/**

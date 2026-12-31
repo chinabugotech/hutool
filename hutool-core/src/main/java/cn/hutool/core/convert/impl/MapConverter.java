@@ -66,9 +66,13 @@ public class MapConverter extends AbstractConverter<Map<?, ?>> {
 			}
 
 			final Class<?> mapClass = TypeUtil.getClass(this.mapType);
+			final Class<?> keyClass = EnumMap.class == mapClass ? TypeUtil.getClass(this.keyType) : null;
 			if (null == mapClass || mapClass.isAssignableFrom(AbstractMap.class)) {
 				// issue#I6YN2A，默认有序
 				map =  new LinkedHashMap<>();
+			} else if (null != keyClass && keyClass.isEnum()) {
+				// EnumMap没有无参构造，使用声明的键类型创建
+				map = new EnumMap(keyClass);
 			} else{
 				map = MapUtil.createMap(mapClass);
 			}

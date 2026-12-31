@@ -258,7 +258,7 @@ public class HttpUtilTest {
 		assertEquals("b", map.get("a").get(0));
 		assertEquals("d", map.get("c").get(0));
 		assertNull(map.get("e").get(0));
-		assertNull(map.get("").get(0));
+		assertNull(map.get(""));
 
 		// 被编码的键和值被还原
 		a = "a=bbb&c=%E4%BD%A0%E5%A5%BD&%E5%93%88%E5%96%BD=";

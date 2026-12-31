@@ -76,11 +76,11 @@ public class ArrayIter<E> implements IterableIter<E>, ResettableIter<E>, Seriali
 	 */
 	public ArrayIter(final Object array, final int startIndex, final int endIndex) {
 		this.endIndex = Array.getLength(array);
-		if (endIndex > 0 && endIndex < this.endIndex) {
+		if (endIndex >= 0 && endIndex < this.endIndex) {
 			this.endIndex = endIndex;
 		}
 
-		if (startIndex >= 0 && startIndex < this.endIndex) {
+		if (startIndex >= 0 && startIndex <= this.endIndex) {
 			this.startIndex = startIndex;
 		}
 		this.array = array;

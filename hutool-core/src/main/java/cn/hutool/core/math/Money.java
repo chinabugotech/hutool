@@ -67,7 +67,7 @@ public class Money implements Serializable, Comparable<Money> {
 	 * 此处，“分”是指货币的最小单位，“元”是货币的最常用单位，
 	 * 不同的币种有不同的元/分换算比例，如人民币是100，而日元为1。
 	 */
-	private static final int[] CENT_FACTORS = new int[]{1, 10, 100, 1000};
+	private static final int[] CENT_FACTORS = new int[]{1, 10, 100, 1000, 10000};
 
 	/**
 	 * 金额，以分为单位。
@@ -720,26 +720,24 @@ public class Money implements Serializable, Comparable<Money> {
 	 * <p>
 	 * 将本货币对象尽可能平均分配成{@code targets}份。
 	 * 如果不能平均分配尽，则将零头放到开始的若干份中。分配
-	 * 运算能够确保不会丢失金额零头。
+	 * 运算能够确保不会丢失金额零头。负数金额的分配结果与其相反数的
+	 * 分配结果互为相反数。
 	 *
 	 * @param targets 待分配的份数
 	 * @return 货币对象数组，数组的长度与分配份数相同，数组元素
-	 * 从大到小排列，所有货币对象的金额最多只相差1分。
+	 * 按绝对值从大到小排列，所有货币对象的金额最多只相差1分。
 	 */
 	public Money[] allocate(int targets) {
 		Money[] results = new Money[targets];
 
-		Money lowResult = newMoneyWithSameCurrency(cent / targets);
-		Money highResult = newMoneyWithSameCurrency(lowResult.cent + 1);
+		final long lowCent = cent / targets;
+		// 金额为负数时，余数也为负数，此时零头为-1分
+		final long highCent = lowCent + Long.signum(cent);
+		final int remainder = (int) Math.abs(cent % targets);
 
-		int remainder = (int) (cent % targets);
-
-		for (int i = 0; i < remainder; i++) {
-			results[i] = highResult;
-		}
-
-		for (int i = remainder; i < targets; i++) {
-			results[i] = lowResult;
+		for (int i = 0; i < targets; i++) {
+			// Money是可变对象，每一份都需要新建
+			results[i] = newMoneyWithSameCurrency(i < remainder ? highCent : lowCent);
 		}
 
 		return results;
@@ -750,7 +748,8 @@ public class Money implements Serializable, Comparable<Money> {
 	 *
 	 * <p>
 	 * 将本货币对象按照规定的比例分配成若干份。分配所剩的零头
-	 * 从第一份开始顺序分配。分配运算确保不会丢失金额零头。
+	 * 从第一份非零比例的份额开始顺序分配。分配运算确保不会丢失金额零头。
+	 * 负数金额的分配结果与其相反数的分配结果互为相反数。
 	 *
 	 * @param ratios 分配比例数组，每一个比例是一个长整型，代表
 	 *               相对于总数的相对数。
@@ -772,8 +771,14 @@ public class Money implements Serializable, Comparable<Money> {
 			remainder -= results[i].cent;
 		}
 
-		for (int i = 0; i < remainder; i++) {
-			results[i].cent++;
+		// 金额为负数时，剩余的零头也为负数
+		final int step = Long.signum(remainder);
+		for (int i = 0; remainder != 0; i++) {
+			if (ratios[i] == 0) {
+				continue;
+			}
+			results[i].cent += step;
+			remainder -= step;
 		}
 
 		return results;

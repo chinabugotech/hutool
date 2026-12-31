@@ -21,6 +21,23 @@ import static org.junit.jupiter.api.Assertions.*;
 public class NumberUtilTest {
 
 	@Test
+	public void isBesideAtIntegerLimitsTest() {
+		assertFalse(NumberUtil.isBeside(Integer.MIN_VALUE, Integer.MAX_VALUE));
+		assertFalse(NumberUtil.isBeside(Integer.MAX_VALUE, Integer.MIN_VALUE));
+		assertTrue(NumberUtil.isBeside(Integer.MIN_VALUE, Integer.MIN_VALUE + 1));
+		assertTrue(NumberUtil.isBeside(Integer.MAX_VALUE, Integer.MAX_VALUE - 1));
+	}
+
+	@Test
+	public void isBesideAtLongLimitsTest() {
+		assertFalse(NumberUtil.isBeside(Long.MIN_VALUE, Long.MAX_VALUE));
+		assertFalse(NumberUtil.isBeside(Long.MAX_VALUE, Long.MIN_VALUE));
+		assertFalse(NumberUtil.isBeside(Long.MAX_VALUE, Long.MAX_VALUE));
+		assertTrue(NumberUtil.isBeside(Long.MIN_VALUE, Long.MIN_VALUE + 1));
+		assertTrue(NumberUtil.isBeside(Long.MAX_VALUE, Long.MAX_VALUE - 1));
+	}
+
+	@Test
 	public void addTest() {
 		final Float a = 3.15f;
 		final Double b = 4.22;
@@ -633,6 +650,37 @@ public class NumberUtilTest {
 	}
 
 	@Test
+	public void rangeAtIntegerLimitsTest() {
+		assertArrayEquals(new int[]{Integer.MAX_VALUE - 1, Integer.MAX_VALUE},
+				NumberUtil.range(Integer.MAX_VALUE - 1, Integer.MAX_VALUE));
+		assertArrayEquals(new int[]{Integer.MIN_VALUE + 1, Integer.MIN_VALUE},
+				NumberUtil.range(Integer.MIN_VALUE + 1, Integer.MIN_VALUE));
+	}
+
+	@Test
+	public void rangeWithLargeSpanTest() {
+		assertArrayEquals(new int[]{-1500000000, 0, 1500000000},
+				NumberUtil.range(-1500000000, 1500000000, 1500000000));
+		assertArrayEquals(new int[]{Integer.MIN_VALUE, 0},
+				NumberUtil.range(Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE));
+		assertArrayEquals(new int[]{Integer.MAX_VALUE, -1},
+				NumberUtil.range(Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE));
+	}
+
+	@Test
+	public void rangeWithTooManyElementsTest() {
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(Integer.MIN_VALUE, Integer.MAX_VALUE, 2));
+	}
+
+	@Test
+	public void rangeStepTest() {
+		assertArrayEquals(new int[]{1, 3, 5}, NumberUtil.range(1, 6, -2));
+		assertArrayEquals(new int[]{6, 4, 2}, NumberUtil.range(6, 1, 2));
+		assertArrayEquals(new int[]{3}, NumberUtil.range(3, 3, -2));
+		assertThrows(IllegalArgumentException.class, () -> NumberUtil.range(1, 3, 0));
+	}
+
+	@Test
 	public void range() {
 		assertFalse(NumberUtil.isIn(new BigDecimal("1"), new BigDecimal("2"), new BigDecimal("12")));
 		assertTrue(NumberUtil.isIn(new BigDecimal("1"), new BigDecimal("1"), new BigDecimal("2")));
@@ -728,6 +776,26 @@ public class NumberUtilTest {
 	}
 
 	@Test
+	public void testDivisorWithNegativeAndZero() {
+		// 最大公约数恒为非负，结果不应随参数顺序变化
+		assertEquals(6, NumberUtil.divisor(12, -18));
+		assertEquals(6, NumberUtil.divisor(-12, 18));
+		assertEquals(6, NumberUtil.divisor(-12, -18));
+		assertEquals(5, NumberUtil.divisor(5, 0));
+		assertEquals(5, NumberUtil.divisor(0, 5));
+		assertEquals(0, NumberUtil.divisor(0, 0));
+	}
+
+	@Test
+	public void testMultipleWithNegativeAndZero() {
+		// 最小公倍数恒为非负
+		assertEquals(12, NumberUtil.multiple(-4, 6));
+		assertEquals(12, NumberUtil.multiple(4, -6));
+		assertEquals(0, NumberUtil.multiple(5, 0));
+		assertEquals(0, NumberUtil.multiple(0, 5));
+	}
+
+	@Test
 	public void testGetFloatBinaryStr() {
 		// 获取浮点数的 IEEE 754 原始比特位字符串
 		final String result = NumberUtil.getBinaryStr(3.5);
@@ -762,5 +830,19 @@ public class NumberUtilTest {
 		assertThrows(IllegalArgumentException.class, () -> NumberUtil.toInt(new byte[0]));
 		assertThrows(IllegalArgumentException.class, () -> NumberUtil.toInt(new byte[]{1, 2, 3}));
 		assertThrows(IllegalArgumentException.class, () -> NumberUtil.toInt(new byte[]{1, 2, 3, 4, 5}));
+	}
+
+	@Test
+	public void toBigIntegerBeyondLongTest() {
+		final BigInteger expected = new BigInteger("100000000000000000000");
+		assertEquals(expected, NumberUtil.toBigInteger(new BigDecimal("100000000000000000000")));
+		assertEquals(expected, NumberUtil.toBigInteger(1e20d));
+		assertEquals(expected.negate(), NumberUtil.toBigInteger(-1e20f));
+	}
+
+	@Test
+	public void toBigIntegerDropsFractionTest() {
+		assertEquals(BigInteger.valueOf(123), NumberUtil.toBigInteger(123.9d));
+		assertEquals(BigInteger.valueOf(-123), NumberUtil.toBigInteger(new BigDecimal("-123.9")));
 	}
 }

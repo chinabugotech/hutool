@@ -6,8 +6,24 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 public class PartitionIterTest {
+
+	@Test
+	public void nextAfterLastPartitionTest() {
+		final PartitionIter<Integer> partitions = new PartitionIter<>(ListUtil.of(1, 2, 3).iterator(), 2);
+		assertEquals(ListUtil.of(1, 2), partitions.next());
+		assertEquals(ListUtil.of(3), partitions.next());
+		assertFalse(partitions.hasNext());
+		assertThrows(NoSuchElementException.class, partitions::next);
+	}
+
+	@Test
+	public void nonPositivePartitionSizeTest() {
+		assertThrows(IllegalArgumentException.class, () -> new PartitionIter<>(ListUtil.of(1).iterator(), 0));
+		assertThrows(IllegalArgumentException.class, () -> new PartitionIter<>(ListUtil.of(1).iterator(), -1));
+	}
 
 	@Test
 	public void iterTest() {

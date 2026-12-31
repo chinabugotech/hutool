@@ -131,7 +131,7 @@ public class PathMover {
 	public Path moveContent() {
 		final Path src = this.src;
 		final Path target = this.target;
-		if (PathUtil.isExistsAndNotDirectory(target, false)) {
+		if (PathUtil.isFile(src, false) || PathUtil.isExistsAndNotDirectory(target, false)) {
 			// 文件移动调用move方法
 			return move();
 		}

@@ -25,4 +25,21 @@ public class ConditionGroupTest {
 		assertEquals("((a = ? OR b = ?) AND c = ?) AND d = ?", conditionBuilder.build());
 		assertEquals(ListUtil.of("A", "B", "C", "D"), conditionBuilder.getParamValues());
 	}
+
+	@Test
+	public void wrapNestedConditionGroupTest() {
+		final Condition kind = new Condition("kind", "book");
+		kind.setLinkOperator(LogicalOperator.OR);
+		final ConditionGroup inner = new ConditionGroup();
+		inner.addConditions(new Condition("order", 2), kind);
+		final ConditionGroup outer = new ConditionGroup();
+		outer.addConditions(inner, new Condition("id", 1));
+
+		final SqlBuilder sql = SqlBuilder.create(new Wrapper('`')).select("*").from("t").where(outer);
+		assertEquals("SELECT * FROM `t` WHERE ((`order` = ? OR `kind` = ?) AND `id` = ?)", sql.build());
+		assertEquals(ListUtil.of(2, "book", 1), sql.getParamValues());
+
+		// 同一条件组可用于不带包装符的查询
+		assertEquals("((order = ? OR kind = ?) AND id = ?)", ConditionBuilder.of(outer).build());
+	}
 }

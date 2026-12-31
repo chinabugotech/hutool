@@ -628,6 +628,10 @@ public class FastDateParser extends AbstractDateBasic implements DateParser {
 
 		private final Locale locale;
 		private final Map<String, TzInfo> tzNames = new HashMap<>();
+		/**
+		 * 时区名称对应的所有原始偏移量，不同时区的名称可能相同
+		 */
+		private final Map<String, Set<Integer>> tzRawOffsets = new HashMap<>();
 
 		private static class TzInfo {
 			TimeZone zone;
@@ -697,6 +701,7 @@ public class FastDateParser extends AbstractDateBasic implements DateParser {
 					}
 					if (zoneNames[i] != null) {
 						final String key = zoneNames[i].toLowerCase(locale);
+						tzRawOffsets.computeIfAbsent(key, k -> new HashSet<>()).add(tz.getRawOffset());
 						// ignore the data associated with duplicates supplied in
 						// the additional names
 						if (sorted.add(key)) {
@@ -723,11 +728,13 @@ public class FastDateParser extends AbstractDateBasic implements DateParser {
 				final TimeZone tz = TimeZoneUtil.getTimeZone(value.toUpperCase());
 				cal.setTimeZone(tz);
 			} else {
-				final TzInfo tzInfo = tzNames.get(value.toLowerCase(locale));
+				final String key = value.toLowerCase(locale);
+				final TzInfo tzInfo = tzNames.get(key);
 				cal.set(Calendar.DST_OFFSET, tzInfo.dstOffset);
-				//issue#I1AXIN@Gitee
-//				cal.set(Calendar.ZONE_OFFSET, tzInfo.zone.getRawOffset());
-				cal.set(Calendar.ZONE_OFFSET, parser.getTimeZone().getRawOffset());
+				// issue#I1AXIN@Gitee，CST等名称对应多个时区，此时优先使用解析器的时区
+				final int parserRawOffset = parser.getTimeZone().getRawOffset();
+				cal.set(Calendar.ZONE_OFFSET,
+					tzRawOffsets.get(key).contains(parserRawOffset) ? parserRawOffset : tzInfo.zone.getRawOffset());
 			}
 		}
 	}

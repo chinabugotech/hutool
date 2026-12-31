@@ -224,7 +224,11 @@ public class Wrapper implements Serializable {
 			Condition clonedCondition;
 			for (int i = 0; i < conditions.length; i++) {
 				clonedCondition = conditions[i].clone();
-				clonedCondition.setField(wrap(clonedCondition.getField()));
+				if (clonedCondition instanceof ConditionGroup) {
+					((ConditionGroup) clonedCondition).wrapFields(this);
+				} else {
+					clonedCondition.setField(wrap(clonedCondition.getField()));
+				}
 				clonedConditions[i] = clonedCondition;
 			}
 		}

@@ -206,6 +206,11 @@ public interface JSON extends Cloneable, Serializable, IJSONTypeConverter {
 		return JSONConverter.jsonConvert(type, this, getConfig());
 	}
 
+	@Override
+	default <T> T toBean(Type lookupType, Type targetType) {
+		return toBean(targetType);
+	}
+
 	/**
 	 * 转为实体类对象
 	 *

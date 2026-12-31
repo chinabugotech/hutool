@@ -352,9 +352,10 @@ public class NumberChineseFormatter {
 		}
 
 		//元、角、分
-		int y = 0, j = 0, f = 0;
+		long y = 0;
+		int j = 0, f = 0;
 		if(StrUtil.isNotBlank(yStr)) {
-			y = NumberChineseFormatter.chineseToNumber(yStr);
+			y = chineseToLong(yStr);
 		}
 		if(StrUtil.isNotBlank(jStr)){
 			j = NumberChineseFormatter.chineseToNumber(jStr);
@@ -501,15 +502,30 @@ public class NumberChineseFormatter {
 	 *
 	 * @param chinese 中文字符
 	 * @return 数字
+	 * @throws IllegalArgumentException 包含非法字符，或结果超出int范围
 	 * @since 5.6.0
 	 */
 	public static int chineseToNumber(String chinese) {
+		final long result = chineseToLong(chinese);
+		if (result > Integer.MAX_VALUE) {
+			throw new IllegalArgumentException(StrUtil.format("Number '{}' is out of int range", chinese));
+		}
+		return (int) result;
+	}
+
+	/**
+	 * 把中文转换为long类型数字，支持“万亿”，如 一万二千亿 1200000000000
+	 *
+	 * @param chinese 中文字符
+	 * @return 数字
+	 */
+	private static long chineseToLong(String chinese) {
 		final int length = chinese.length();
-		int result = 0;
+		long result = 0;
 
 		// 节总和
-		int section = 0;
-		int number = 0;
+		long section = 0;
+		long number = 0;
 		ChineseUnit unit = null;
 		char c;
 		for (int i = 0; i < length; i++) {
@@ -538,12 +554,17 @@ public class NumberChineseFormatter {
 				//单位
 				if (unit.secUnit) {
 					// 节单位，按照节求和
-					section = (section + number) * unit.value;
-					result += section;
+					section += number;
+					if (result < unit.value) {
+						// 更大的节单位作用于之前的所有节，如“一万二千亿”中的亿
+						result = (result + section) * unit.value;
+					} else {
+						result += section * unit.value;
+					}
 					section = 0;
 				} else {
 					// 非节单位，和单位前的单数字组合为值
-					int unitNumber = number;
+					long unitNumber = number;
 					if (0 == number && 0 == i) {
 						// issue#1726，对于单位开头的数组，默认赋予1
 						// 十二 -> 一十二

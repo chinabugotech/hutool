@@ -22,6 +22,20 @@ public class PageUtilTest {
 	}
 
 	@Test
+	public void startEndOverflowTest() {
+		// 大页码相乘溢出时饱和到Integer.MAX_VALUE，不回绕为负数或0
+		assertEquals(Integer.MAX_VALUE, PageUtil.getStart(Integer.MAX_VALUE, 2));
+		assertEquals(Integer.MAX_VALUE, PageUtil.getStart(1073741824, 4));
+		assertArrayEquals(new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE},
+				PageUtil.transToStartEnd(Integer.MAX_VALUE, 10));
+		// 起始位置未溢出、结束位置溢出时同样饱和
+		assertEquals(Integer.MAX_VALUE, PageUtil.getEnd(214748364, 10));
+		// 正常范围不受影响
+		assertEquals(20, PageUtil.getStart(2, 10));
+		assertEquals(30, PageUtil.getEnd(2, 10));
+	}
+
+	@Test
 	public void totalPage() {
 		final int totalPage = PageUtil.totalPage(20, 3);
 		assertEquals(7, totalPage);

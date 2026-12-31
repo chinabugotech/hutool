@@ -142,13 +142,16 @@ public class PatternMatcher {
 	 *
 	 * @param values 时间字段值，{second, minute, hour, dayOfMonth, month, dayOfWeek, year}
 	 * @param zone   时区
-	 * @return {@link Calendar}，毫秒数为0
+	 * @return {@link Calendar}，毫秒数为0，如果没有匹配的年份，返回{@code null}
 	 */
 	public Calendar nextMatchAfter(int[] values, TimeZone zone) {
+		final int[] newValues = nextMatchValuesAfter(values);
+		if (null == newValues) {
+			return null;
+		}
+
 		final Calendar calendar = Calendar.getInstance(zone);
 		calendar.set(Calendar.MILLISECOND, 0);
-
-		final int[] newValues = nextMatchValuesAfter(values);
 		for (int i = 0; i < newValues.length; i++) {
 			// 周无需设置
 			if (i != Part.DAY_OF_WEEK.ordinal()) {
@@ -174,7 +177,7 @@ public class PatternMatcher {
 	 * </pre>
 	 *
 	 * @param values 时间字段值，{second, minute, hour, dayOfMonth, month, dayOfWeek, year}
-	 * @return {@link Calendar}，毫秒数为0
+	 * @return 新的时间字段值，如果没有匹配的年份，返回{@code null}
 	 */
 	private int[] nextMatchValuesAfter(int[] values) {
 		int i = Part.YEAR.ordinal();
@@ -216,13 +219,19 @@ public class PatternMatcher {
 
 				nextValue = getNextMatch(values, i, 1);
 
-				if (nextValue > values[i]) {
+				// "*"的下一个值可能超出范围（如59分之后为60分），此时继续回到上一个部分
+				if (nextValue > values[i] && nextValue <= getMax(values, i)) {
 					values[i] = nextValue;
 					i--;
 					break;
 				}
 				i++;
 			}
+		}
+
+		if (i > Part.YEAR.ordinal()) {
+			// 指定的年份已过，没有下一个匹配
+			return null;
 		}
 
 		// 修改值以下的字段全部归最小值
@@ -252,6 +261,25 @@ public class PatternMatcher {
 		}
 
 		return matchers[partOrdinal].nextAfter(newValues[partOrdinal] + plusValue);
+	}
+
+	/**
+	 * 获取指定部分允许的最大值，日的最大值取决于年和月，年不做限制
+	 *
+	 * @param values      时间字段值，{second, minute, hour, dayOfMonth, monthBase1, dayOfWeekBase0, year}
+	 * @param partOrdinal 序号
+	 * @return 最大值
+	 */
+	private static int getMax(final int[] values, final int partOrdinal) {
+		final Part part = Part.of(partOrdinal);
+		switch (part) {
+			case DAY_OF_MONTH:
+				return getLastDay(values[Part.MONTH.ordinal()], values[Part.YEAR.ordinal()]);
+			case YEAR:
+				return Integer.MAX_VALUE;
+			default:
+				return part.getMax();
+		}
 	}
 
 	/**

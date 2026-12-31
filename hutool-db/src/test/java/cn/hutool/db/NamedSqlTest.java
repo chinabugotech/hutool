@@ -51,6 +51,16 @@ public class NamedSqlTest {
 	}
 
 	@Test
+	public void parseTrailingMarkerTest() {
+		final Map<String, Object> params = MapUtil.of("id", 1);
+		for (char marker : new char[]{'?', ':', '@'}) {
+			final NamedSql namedSql = new NamedSql("select :id, " + marker, params);
+			assertEquals("select ?, " + marker, namedSql.getSql());
+			assertArrayEquals(new Object[]{1}, namedSql.getParams());
+		}
+	}
+
+	@Test
 	public void parseTest3() {
 		// 测试连续变量名出现是否有问题
 		String sql = "SELECT to_char(sysdate,'yyyy-mm-dd hh24:mi:ss') as sysdate FROM dual";
@@ -86,6 +96,19 @@ public class NamedSqlTest {
 		assertEquals(1, namedSql.getParams()[0]);
 		assertEquals(2, namedSql.getParams()[1]);
 		assertEquals(3, namedSql.getParams()[2]);
+	}
+
+	@Test
+	public void parseInWithoutSpaceTest() {
+		final Map<String, Object> paramMap = MapUtil.of("ids", new int[]{1, 2, 3});
+
+		final NamedSql in = new NamedSql("select * from user where id IN(:ids)", paramMap);
+		assertEquals("select * from user where id IN(?,?,?)", in.getSql());
+		assertArrayEquals(new Object[]{1, 2, 3}, in.getParams());
+
+		final NamedSql notIn = new NamedSql("select * from user where id not in(:ids)", paramMap);
+		assertEquals("select * from user where id not in(?,?,?)", notIn.getSql());
+		assertArrayEquals(new Object[]{1, 2, 3}, notIn.getParams());
 	}
 
 	@Test

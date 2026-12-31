@@ -18,6 +18,7 @@ import java.lang.reflect.Type;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingDeque;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -365,17 +366,17 @@ public class CollUtil {
 			return coll1;
 		}
 
-		Collection<T> result = ObjectUtil.clone(coll1);
+		// 不能使用流式克隆：元素可能不可序列化，且克隆会改变元素引用，导致removeAll删不掉
+		Collection<T> result = coll1 instanceof Cloneable ? ObjectUtil.clone(coll1) : null;
+		if (null == result) {
+			// Arrays.asList、synchronizedList等不可Cloneable的集合，浅拷贝以保留元素引用
+			result = coll1 instanceof Set ? new LinkedHashSet<>(coll1) : new ArrayList<>(coll1);
+		}
 		try {
-			if (null == result) {
-				result = CollUtil.create(coll1.getClass());
-				result.addAll(coll1);
-			}
 			result.removeAll(coll2);
 		} catch (UnsupportedOperationException e) {
 			// 针对 coll1 为只读集合的补偿
-			result = CollUtil.create(AbstractCollection.class);
-			result.addAll(coll1);
+			result = new ArrayList<>(coll1);
 			result.removeAll(coll2);
 		}
 		return result;
@@ -491,7 +492,7 @@ public class CollUtil {
 	 * @return 是否包含自定义规则的值
 	 */
 	public static <T> boolean contains(Collection<T> collection, Predicate<? super T> containFunc) {
-		if (isEmpty(collection)) {
+		if (null == containFunc || isEmpty(collection)) {
 			return false;
 		}
 		for (T t : collection) {
@@ -1120,6 +1121,11 @@ public class CollUtil {
 			list = new ArrayList<>();
 		} else if (collectionType.isAssignableFrom(LinkedList.class)) {
 			list = new LinkedList<>();
+		}
+
+		// BlockingQueue
+		else if (BlockingQueue.class == collectionType || BlockingDeque.class == collectionType) {
+			list = new LinkedBlockingDeque<>();
 		}
 
 		// Others，直接实例化
@@ -1782,8 +1788,12 @@ public class CollUtil {
 	 * @param iterable Iterable对象
 	 * @return 是否为空
 	 * @see IterUtil#isEmpty(Iterable)
+	 * @deprecated Use {@link IterUtil#isEmpty(Iterable)} instead.
 	 */
 	public static boolean isEmpty(Iterable<?> iterable) {
+		if (iterable instanceof Collection) {
+			return ((Collection<?>) iterable).isEmpty();
+		}
 		return IterUtil.isEmpty(iterable);
 	}
 
@@ -1840,6 +1850,9 @@ public class CollUtil {
 	 * @see IterUtil#isNotEmpty(Iterable)
 	 */
 	public static boolean isNotEmpty(Iterable<?> iterable) {
+		if(iterable instanceof Collection) {
+			return !((Collection<?>)iterable).isEmpty();
+		}
 		return IterUtil.isNotEmpty(iterable);
 	}
 

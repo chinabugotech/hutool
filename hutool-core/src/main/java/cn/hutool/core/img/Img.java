@@ -22,6 +22,7 @@ import java.awt.image.CropImageFilter;
 import java.awt.image.ImageFilter;
 import java.io.*;
 import java.net.URL;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -59,7 +60,11 @@ public class Img implements Flushable, Serializable {
 	 * @return Img
 	 */
 	public static Img from(Path imagePath) {
-		return from(imagePath.toFile());
+		try (InputStream in = Files.newInputStream(imagePath)) {
+			return from(in);
+		} catch (IOException e) {
+			throw new IORuntimeException(e);
+		}
 	}
 
 	/**

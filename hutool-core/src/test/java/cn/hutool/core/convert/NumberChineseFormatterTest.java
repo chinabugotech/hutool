@@ -303,6 +303,28 @@ public class NumberChineseFormatterTest {
 	}
 
 	@Test
+	public void chineseToNumberOutOfIntRangeTest() {
+		assertEquals(Integer.MAX_VALUE, NumberChineseFormatter.chineseToNumber("二十一亿四千七百四十八万三千六百四十七"));
+		assertThrows(IllegalArgumentException.class, () -> NumberChineseFormatter.chineseToNumber("二十一亿四千七百四十八万三千六百四十八"));
+		assertThrows(IllegalArgumentException.class, () -> NumberChineseFormatter.chineseToNumber("一万亿"));
+	}
+
+	@Test
+	public void issue2793Test() {
+		assertEquals(new BigDecimal("2200000000.00"), NumberChineseFormatter.chineseMoneyToNumber("二十二亿元"));
+		assertEquals(new BigDecimal("1000000000000.00"), NumberChineseFormatter.chineseMoneyToNumber("一万亿元"));
+
+		final String[] amounts = {
+			"2147483647.00", "2147483648.00", "9999999999.99", "100200030004.05",
+			"1000000000000.00", "1050000000000.10", "50617489052467.21", "99999999999999.00"
+		};
+		for (final String amount : amounts) {
+			final BigDecimal number = new BigDecimal(amount);
+			assertEquals(number, Convert.chineseMoneyToNumber(Convert.digitToChinese(number)));
+		}
+	}
+
+	@Test
 	public void badNumberTest() {
 		assertThrows(IllegalArgumentException.class, () -> {
 			// 连续数字检查
