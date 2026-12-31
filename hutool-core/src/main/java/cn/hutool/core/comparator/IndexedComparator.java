@@ -70,7 +70,7 @@ public class IndexedComparator<T> implements Comparator<T> {
 			// 位置一样（包括两个元素都不在map中），视为相等，
 			// 稳定排序下保持原顺序
 			return 0;
-			
+		}
 
 		return Integer.compare(index1, index2);
 	}
