@@ -17,8 +17,8 @@ public enum CellDataType {
 	INLINESTR("inlineStr"),
 	/** 共享字符串索引类型 */
 	SSTINDEX("s"),
-	/** 数字类型 */
-	NUMBER(""),
+	/** 数字类型，此类型为默认类型，t属性可省略，POI等工具会显式写为t="n" */
+	NUMBER("n"),
 	/** 日期类型，此类型使用值判断，而非属性 */
 	DATE("m/d/yy"),
 	/** 空类型 */
@@ -66,6 +66,8 @@ public enum CellDataType {
 			return SSTINDEX;
 		}else if(FORMULA.name.equals(name)) {
 			return FORMULA;
+		}else if(NUMBER.name.equals(name)) {
+			return NUMBER;
 		}else {
 			return NULL;
 		}

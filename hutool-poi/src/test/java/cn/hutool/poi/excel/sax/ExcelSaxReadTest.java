@@ -1,12 +1,15 @@
 package cn.hutool.poi.excel.sax;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Console;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.poi.excel.ExcelUtil;
+import cn.hutool.poi.excel.ExcelWriter;
 import cn.hutool.poi.excel.cell.FormulaCellValue;
 import cn.hutool.poi.excel.sax.handler.RowHandler;
 import cn.hutool.poi.exceptions.POIException;
@@ -14,6 +17,7 @@ import org.apache.poi.ss.usermodel.CellStyle;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -218,6 +222,27 @@ public class ExcelSaxReadTest {
 		assertEquals("112233", rows.get(2));
 		assertEquals("1000.0", rows.get(3));
 		assertEquals("2012-12-21 00:00:00", rows.get(4));
+	}
+
+	@Test
+	public void readNumberAndDateWrittenByPoiTest() {
+		// POI写出的xlsx中，数字和日期单元格带有t="n"属性
+		final ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try (final ExcelWriter writer = ExcelUtil.getWriter(true)) {
+			writer.writeRow(ListUtil.of("a", 1, 2.5, DateUtil.parse("2024-01-02 03:04:05")));
+			writer.getOrCreateCell(4, 0).setCellFormula("B1+C1");
+			writer.getSheet().getWorkbook().getCreationHelper().createFormulaEvaluator().evaluateFormulaCell(writer.getCell(4, 0));
+			writer.flush(out);
+		}
+
+		final List<Object> cells = new ArrayList<>();
+		ExcelUtil.readBySax(IoUtil.toStream(out), -1, (sheetIndex, rowIndex, rowList) -> cells.addAll(rowList));
+
+		assertEquals("a", cells.get(0));
+		assertEquals(1L, cells.get(1));
+		assertEquals(2.5D, cells.get(2));
+		assertEquals(DateUtil.parse("2024-01-02 03:04:05"), cells.get(3));
+		assertEquals(3.5D, ((FormulaCellValue) cells.get(4)).getResult());
 	}
 
 	@Test
