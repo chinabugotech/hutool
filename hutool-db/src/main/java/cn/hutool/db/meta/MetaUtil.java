@@ -82,7 +82,7 @@ public class MetaUtil {
 			}
 
 			final DatabaseMetaData metaData = conn.getMetaData();
-			try (final ResultSet rs = metaData.getTables(catalog, schema, tableName, Convert.toStrArray(types))) {
+			try (final ResultSet rs = metaData.getTables(catalog, schema, escapeTableNamePattern(metaData, tableName), Convert.toStrArray(types))) {
 				if (null != rs) {
 					String table;
 					while (rs.next()) {
@@ -141,7 +141,7 @@ public class MetaUtil {
 			final String schema = getSchema(conn);
 
 			final DatabaseMetaData metaData = conn.getMetaData();
-			try (final ResultSet rs = metaData.getColumns(catalog, schema, tableName, null)) {
+			try (final ResultSet rs = metaData.getColumns(catalog, schema, escapeTableNamePattern(metaData, tableName), null)) {
 				if (null != rs) {
 					while (rs.next()) {
 						columnNames.add(rs.getString("COLUMN_NAME"));
@@ -343,7 +343,7 @@ public class MetaUtil {
 		// issue#I9BANE Oracle中特殊表名需要解包
 		tableName = unWrapIfOracle(metaData, tableName);
 
-		try (final ResultSet rs = metaData.getTables(catalog, schema, tableName, new String[]{TableType.TABLE.value()})) {
+		try (final ResultSet rs = metaData.getTables(catalog, schema, escapeTableNamePattern(metaData, tableName), new String[]{TableType.TABLE.value()})) {
 			if (null != rs) {
 				if (rs.next()) {
 					return rs.getString("REMARKS");
@@ -459,6 +459,32 @@ public class MetaUtil {
 	}
 
 	/**
+	 * 转义JDBC元数据搜索中的表名通配符，避免{@code _}、{@code %}按LIKE语义匹配到其他表。
+	 *
+	 * @param metaData  数据库元数据，用于获取搜索字符串转义字符。
+	 * @param tableName 表名。
+	 * @return 转义后的表名；当表名为空或驱动未提供转义字符时返回原表名。
+	 * @throws SQLException 获取转义字符失败。
+	 */
+	private static String escapeTableNamePattern(final DatabaseMetaData metaData, final String tableName) throws SQLException {
+		if (StrUtil.isEmpty(tableName)) {
+			return tableName;
+		}
+		final String escape = metaData.getSearchStringEscape();
+		if (StrUtil.isEmpty(escape)) {
+			return tableName;
+		}
+		String escaped = tableName.replace(escape, escape + escape);
+		if (false == "_".equals(escape)) {
+			escaped = escaped.replace("_", escape + "_");
+		}
+		if (false == "%".equals(escape)) {
+			escaped = escaped.replace("%", escape + "%");
+		}
+		return escaped;
+	}
+
+	/**
 	 * 从数据库元数据中获取指定表的列信息。
 	 *
 	 * @param metaData 数据库元数据，用于查询列信息。
@@ -471,7 +497,7 @@ public class MetaUtil {
 		final String tableName = unWrapIfOracle(metaData, table.getTableName());
 
 		// 获得列
-		try (final ResultSet rs = metaData.getColumns(catalog, schema, tableName, null)) {
+		try (final ResultSet rs = metaData.getColumns(catalog, schema, escapeTableNamePattern(metaData, tableName), null)) {
 			if (null != rs) {
 				while (rs.next()) {
 					table.setColumn(Column.create(table, rs));
