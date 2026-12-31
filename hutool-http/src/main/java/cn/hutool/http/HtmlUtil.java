@@ -163,18 +163,18 @@ public class HtmlUtil {
 	public static String removeHtmlAttr(String content, String... attrs) {
 		String regex;
 		for (final String attr : attrs) {
-			// (?i)     表示忽略大小写
-			// \s*      属性名前后的空白符去除
-			// [^>]+?   属性值，至少有一个非>的字符，>表示标签结束
-			// \s+(?=>) 表示属性值后跟空格加>，即末尾的属性，此时去掉空格
-			// (?=\s|>) 表示属性值后跟空格（属性后还有别的属性）或者跟>（最后一个属性）
-			regex = StrUtil.format("(?i)(\\s*{}\\s*=\\s*)" +
-				"(" +
+			// (?i)                表示忽略大小写
+			// (?:\s+|(?<=["']))  属性名前必须是空白符或上一个属性值的引号，避免匹配到data-xxx这类属性
+			// (?=...>)            表示之后直到标签结束没有新的标签，避免匹配到标签外的正文
+			regex = StrUtil.format("(?i)(?:\\s+|(?<=[\"'])){}\\s*=\\s*" +
+				"(?:" +
 				// name="xxxx"
-				"([\"][^\"]+?[\"])|" +
+				"\"[^\"]*\"|" +
+				// name='xxxx'
+				"'[^']*'|" +
 				// name=xxx > 或者 name=xxx> 或者 name=xxx name2=xxx
-				"([^>]+?\\s*(?=\\s|>))" +
-				")", attr);
+				"[^\\s>]++" +
+				")(?=(?:[^<>\"']++|\"[^\"]*\"|'[^']*')*+>)", attr);
 			content = content.replaceAll(regex, StrUtil.EMPTY);
 		}
 
