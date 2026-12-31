@@ -194,7 +194,8 @@ public class HtmlUtil {
 	public static String removeAllHtmlAttr(String content, String... tagNames) {
 		String regex;
 		for (String tagName : tagNames) {
-			regex = StrUtil.format("(?i)<{}[^>]*?>", tagName);
+			// (?=[\s/>]) 表示标签名到此结束，避免p匹配到pre等标签
+			regex = StrUtil.format("(?i)<{}(?=[\\s/>])[^>]*?>", tagName);
 			content = content.replaceAll(regex, StrUtil.format("<{}>", tagName));
 		}
 		return content;
