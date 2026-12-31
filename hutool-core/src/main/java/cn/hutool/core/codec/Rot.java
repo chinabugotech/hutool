@@ -100,78 +100,65 @@ public class Rot {
 
 	// ------------------------------------------------------------------------------------------ Private method start
 	/**
-	 * 解码字符
+	 * 编码字符
 	 *
 	 * @param c 字符
 	 * @param offset 位移
-	 * @param isDecodeNumber 是否解码数字
-	 * @return 解码后的字符串
+	 * @param isEncodeNumber 是否编码数字
+	 * @return 编码后的字符
 	 */
-	private static char encodeChar(char c, int offset, boolean isDecodeNumber) {
-		if (isDecodeNumber) {
-			if (c >= CHAR0 && c <= CHAR9) {
-				c -= CHAR0;
-				c = (char) ((c + offset) % 10);
-				c += CHAR0;
-			}
+	private static char encodeChar(char c, int offset, boolean isEncodeNumber) {
+		if (isEncodeNumber && c >= CHAR0 && c <= CHAR9) {
+			return rotate(c, CHAR0, 10, Math.floorMod(offset, 10));
 		}
 
 		// A == 65, Z == 90
 		if (c >= ACHAR && c <= ZCHAR) {
-			c -= ACHAR;
-			c = (char) ((c + offset) % 26);
-			c += ACHAR;
+			return rotate(c, ACHAR, 26, Math.floorMod(offset, 26));
 		}
 		// a == 97, z == 122.
-		else if (c >= aCHAR && c <= zCHAR) {
-			c -= aCHAR;
-			c = (char) ((c + offset) % 26);
-			c += aCHAR;
+		if (c >= aCHAR && c <= zCHAR) {
+			return rotate(c, aCHAR, 26, Math.floorMod(offset, 26));
 		}
 		return c;
 	}
 
 	/**
-	 * 编码字符
+	 * 解码字符
 	 *
 	 * @param c 字符
 	 * @param offset 位移
-	 * @param isDecodeNumber 是否编码数字
-	 * @return 编码后的字符串
+	 * @param isDecodeNumber 是否解码数字
+	 * @return 解码后的字符
 	 */
 	private static char decodeChar(char c, int offset, boolean isDecodeNumber) {
-		int temp = c;
 		// if converting numbers is enabled
-		if (isDecodeNumber) {
-			if (temp >= CHAR0 && temp <= CHAR9) {
-				temp -= CHAR0;
-				temp = temp - offset;
-				while (temp < 0) {
-					temp += 10;
-				}
-				temp += CHAR0;
-			}
+		if (isDecodeNumber && c >= CHAR0 && c <= CHAR9) {
+			return rotate(c, CHAR0, 10, 10 - Math.floorMod(offset, 10));
 		}
 
 		// A == 65, Z == 90
-		if (temp >= ACHAR && temp <= ZCHAR) {
-			temp -= ACHAR;
-
-			temp = temp - offset;
-			while (temp < 0) {
-				temp = 26 + temp;
-			}
-			temp += ACHAR;
-		} else if (temp >= aCHAR && temp <= zCHAR) {
-			temp -= aCHAR;
-
-			temp = temp - offset;
-			if (temp < 0)
-				temp = 26 + temp;
-
-			temp += aCHAR;
+		if (c >= ACHAR && c <= ZCHAR) {
+			return rotate(c, ACHAR, 26, 26 - Math.floorMod(offset, 26));
 		}
-		return (char) temp;
+		// a == 97, z == 122.
+		if (c >= aCHAR && c <= zCHAR) {
+			return rotate(c, aCHAR, 26, 26 - Math.floorMod(offset, 26));
+		}
+		return c;
+	}
+
+	/**
+	 * 在从first开始的size个字符内循环后移
+	 *
+	 * @param c 字符
+	 * @param first 第一个字符
+	 * @param size 字符个数
+	 * @param shift 后移位数，不能为负数
+	 * @return 移动后的字符
+	 */
+	private static char rotate(char c, char first, int size, int shift) {
+		return (char) (first + (c - first + shift) % size);
 	}
 	// ------------------------------------------------------------------------------------------ Private method end
 }
