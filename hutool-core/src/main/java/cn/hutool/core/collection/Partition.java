@@ -35,7 +35,7 @@ public class Partition<T> extends AbstractList<List<T>> {
 	public List<T> get(int index) {
 		Assert.checkIndex(index, size());
 		final int start = index * size;
-		final int end = Math.min(start + size, list.size());
+		final int end = (int) Math.min((long) start + size, list.size());
 		return list.subList(start, end);
 	}
 
@@ -47,10 +47,9 @@ public class Partition<T> extends AbstractList<List<T>> {
 			return 0;
 		}
 
-		final int total = list.size();
-		// 类似于判断余数，当总数非整份size时，多余的数>=1，则相当于被除数多一个size，做到+1目的
-		// 类似于：if(total % size > 0){length += 1;}
-		return (total + size - 1) / size;
+		// 使用long计算，避免分区数量向上取整时相加溢出
+		final long total = list.size();
+		return (int) ((total + size - 1) / size);
 	}
 
 	@Override
