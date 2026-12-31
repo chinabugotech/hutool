@@ -7,8 +7,10 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IORuntimeException;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.io.StreamProgress;
+import cn.hutool.core.io.file.FileNameUtil;
 import cn.hutool.core.io.resource.BytesResource;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.net.URLDecoder;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
@@ -24,6 +26,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpCookie;
 import java.nio.charset.Charset;
+import java.nio.file.InvalidPathException;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -451,7 +454,11 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 
 		// 从头信息中获取文件名
 		String fileName = getFileNameFromDisposition(null);
-		if (StrUtil.isBlank(fileName)) {
+		if (false == isValidFileName(targetFileOrDir, fileName)) {
+			// 解码后的文件名在当前系统中不可用，使用解码前的值
+			fileName = getFileNameFromDisposition(null, false);
+		}
+		if (StrUtil.isBlank(fileName) || StrUtil.equalsAny(fileName, ".", "..")) {
 			final String path = httpConnection.getUrl().getPath();
 			// 从路径中获取文件名
 			fileName = StrUtil.subSuf(path, path.lastIndexOf('/') + 1);
@@ -478,7 +485,7 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 	/**
 	 * 从Content-Disposition头中获取文件名，以参数名为`filename`为例，规则为：
 	 * <ul>
-	 *     <li>首先按照RFC5987规范检查`filename*`参数对应的值，即：`filename*="example.txt"`，则获取`example.txt`</li>
+	 *     <li>首先按照RFC5987规范检查`filename*`参数对应的值，即：`filename*="example.txt"`，则获取`example.txt`；`filename*=UTF-8''%E4%BD%A0.txt`，则获取解码后的`你.txt`，解码后包含路径时只保留文件名</li>
 	 *     <li>如果找不到`filename*`参数，则检查`filename`参数对应的值，即：`filename="example.txt"`，则获取`example.txt`</li>
 	 * </ul>
 	 * 按照规范，`Content-Disposition`可能返回多个，此处遍历所有返回头，并且`filename*`始终优先获取，即使`filename`存在并更靠前。<br>
@@ -488,30 +495,61 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 	 * @return 文件名，empty表示无
 	 */
 	public String getFileNameFromDisposition(String paramName) {
-		paramName = ObjUtil.defaultIfNull(paramName, "filename");
-		final List<String> dispositions = headerList(Header.CONTENT_DISPOSITION.getValue());
-		String fileName = null;
-		if (CollUtil.isNotEmpty(dispositions)) {
-
-			// filename* 采用了 RFC 5987 中规定的编码方式，优先读取
-			fileName = getFileNameFromDispositions(dispositions, StrUtil.addSuffixIfNot(paramName, "*"));
-			if ((!StrUtil.endWith(fileName, "*")) && StrUtil.isBlank(fileName)) {
-				fileName = getFileNameFromDispositions(dispositions, paramName);
-			}
-		}
-
-		return fileName;
+		return getFileNameFromDisposition(paramName, true);
 	}
 
 	// ---------------------------------------------------------------- Private method start
 	/**
 	 * 从Content-Disposition头中获取文件名
 	 *
-	 * @param dispositions Content-Disposition头列表
-	 * @param paramName    文件参数名
+	 * @param paramName 文件参数名，如果为{@code null}则使用默认的`filename`
+	 * @param decode    是否解码`filename*`的值
 	 * @return 文件名，empty表示无
 	 */
-	private static String getFileNameFromDispositions(final List<String> dispositions, String paramName) {
+	private String getFileNameFromDisposition(String paramName, final boolean decode) {
+		paramName = ObjUtil.defaultIfNull(paramName, "filename");
+		final List<String> dispositions = headerList(Header.CONTENT_DISPOSITION.getValue());
+		String fileName = null;
+		if (CollUtil.isNotEmpty(dispositions)) {
+
+			// filename* 采用了 RFC 5987 中规定的编码方式，优先读取
+			fileName = getFileNameFromDispositions(dispositions, StrUtil.addSuffixIfNot(paramName, "*"), decode);
+			if ((!StrUtil.endWith(fileName, "*")) && StrUtil.isBlank(fileName)) {
+				fileName = getFileNameFromDispositions(dispositions, paramName, decode);
+			}
+		}
+
+		return fileName;
+	}
+
+	/**
+	 * 文件名在指定目录下是否可用，例如Windows下不能包含`:`，编码为ASCII的Linux环境下不能包含中文
+	 *
+	 * @param dir      目录
+	 * @param fileName 文件名
+	 * @return 是否可用
+	 */
+	private static boolean isValidFileName(final File dir, final String fileName) {
+		if (null == fileName) {
+			return true;
+		}
+		try {
+			new File(dir, fileName).toPath();
+			return true;
+		} catch (InvalidPathException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * 从Content-Disposition头中获取文件名
+	 *
+	 * @param dispositions Content-Disposition头列表
+	 * @param paramName    文件参数名
+	 * @param decode       是否解码Extended notation形式的值
+	 * @return 文件名，empty表示无
+	 */
+	private static String getFileNameFromDispositions(final List<String> dispositions, String paramName, final boolean decode) {
 		// 正则转义
 		paramName = StrUtil.replace(paramName, "*", "\\*");
 		String fileName = null;
@@ -521,7 +559,7 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 				break;
 			}
 		}
-		return getRfc5987Value(fileName);
+		return getRfc5987Value(fileName, decode);
 	}
 
 	/**
@@ -531,20 +569,52 @@ public class HttpResponse extends HttpBase<HttpResponse> implements Closeable {
 	 *<ul>
 	 *     <li>Non-extended：无双引号包裹的值</li>
 	 *     <li>Non-extended：双引号包裹的值</li>
-	 *     <li>Extended notation：编码'语言'值</li>
+	 *     <li>Extended notation：编码'语言'值，值按照指定编码解码，见{@link #decodeFileName(String, String)}</li>
 	 *</ul>
 	 *
-	 * @param value 值
+	 * @param value  值
+	 * @param decode 是否解码Extended notation形式的值
 	 * @return 结果值
 	 */
-	private static String getRfc5987Value(final String value){
+	private static String getRfc5987Value(String value, final boolean decode){
+		value = StrUtil.unWrap(value, '"');
 		final List<String> split = StrUtil.split(value, '\'');
 		if(3 == split.size()){
-			return split.get(2);
+			return decode ? decodeFileName(split.get(2), split.get(0)) : split.get(2);
 		}
 
 		// 普通值
-		return StrUtil.unWrap(value, '"');
+		return value;
+	}
+
+	/**
+	 * 解码RFC5987中的文件名，解码后包含路径时只保留最后一级，无法得到有效的文件名时返回原值
+	 *
+	 * @param value       编码后的文件名
+	 * @param charsetName 编码
+	 * @return 文件名
+	 */
+	private static String decodeFileName(final String value, final String charsetName) {
+		if (StrUtil.containsAny(value, '/', '\\')) {
+			// RFC5987要求转义路径分隔符，不符合规范的值不解码
+			return value;
+		}
+
+		final String fileName;
+		try {
+			// RFC5987中+不表示空格
+			fileName = FileNameUtil.getName(URLDecoder.decodeForPath(value, Charset.forName(charsetName)));
+		} catch (IllegalArgumentException ignore) {
+			// 编码为空、不合法、不支持，或者解码失败
+			return value;
+		}
+
+		if (StrUtil.isBlank(fileName) || StrUtil.equalsAny(fileName, ".", "..")
+			// 值与声明的编码不符
+			|| StrUtil.contains(fileName, '\uFFFD')) {
+			return value;
+		}
+		return fileName;
 	}
 
 	/**
