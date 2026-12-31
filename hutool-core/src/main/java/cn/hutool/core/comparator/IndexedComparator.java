@@ -21,6 +21,11 @@ public class IndexedComparator<T> implements Comparator<T> {
 	 * map存储对象类型所在列表的位置,k为对象，v为位置
 	 */
 	private final Map<? super T, Integer> map;
+	/**
+	 * atEndIfMiss时未命中元素的顺序值，取索引数组长度，
+	 * 保证大于任何命中元素的下标（索引含重复元素时map大小会小于数组长度）
+	 */
+	private final int missOrder;
 
 	/**
 	 * 构造
@@ -43,6 +48,7 @@ public class IndexedComparator<T> implements Comparator<T> {
 	private IndexedComparator(boolean atEndIfMiss, Map<? super T, Integer> map) {
 		this.atEndIfMiss = atEndIfMiss;
 		this.map = map;
+		this.missOrder = map.size();
 	}
 
 	/**
@@ -55,6 +61,7 @@ public class IndexedComparator<T> implements Comparator<T> {
 	public IndexedComparator(boolean atEndIfMiss, T... objs) {
 		Assert.notNull(objs, "'objs' array must not be null");
 		this.atEndIfMiss = atEndIfMiss;
+		this.missOrder = objs.length;
 		map = new HashMap<>(objs.length, 1);
 		for (int i = 0; i < objs.length; i++) {
 			map.put(objs[i], i);
@@ -79,12 +86,12 @@ public class IndexedComparator<T> implements Comparator<T> {
 	 * 查找对象类型所对应的顺序值,即在原列表中的顺序
 	 *
 	 * @param object 对象
-	 * @return 位置，未找到位置根据{@link #atEndIfMiss}取不同值，false返回-1，否则返回map长度
+	 * @return 位置，未找到位置根据{@link #atEndIfMiss}取不同值，false返回-1，否则返回索引数组长度
 	 */
 	private int getOrder(T object) {
 		Integer order = map.get(object);
 		if (order == null) {
-			order = this.atEndIfMiss ? this.map.size() : -1;
+			order = this.atEndIfMiss ? this.missOrder : -1;
 		}
 		return order;
 	}
