@@ -301,6 +301,19 @@ public class HttpUtilTest {
 	}
 
 	@Test
+	public void getCharsetWithUnderscoreOrQuotesTest() {
+		assertEquals("Shift_JIS", HttpUtil.getCharset("text/html; charset=Shift_JIS"));
+		assertEquals("gbk", HttpUtil.getCharset("text/html;charset=\"gbk\""));
+	}
+
+	@Test
+	public void getStringWithMetaShiftJisTest() {
+		final String html = "<html><head><meta charset=\"Shift_JIS\"></head><body>日本語</body></html>";
+		final byte[] bytes = html.getBytes(CharsetUtil.charset("Shift_JIS"));
+		assertEquals(html, HttpUtil.getString(bytes, null, true));
+	}
+
+	@Test
 	public void getCharsetTest() {
 		String charsetName = ReUtil.get(HttpUtil.CHARSET_PATTERN, "Charset=UTF-8;fq=0.9", 1);
 		assertEquals("UTF-8", charsetName);
