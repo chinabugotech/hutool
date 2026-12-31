@@ -215,6 +215,13 @@ public class HtmlUtilTest {
 	}
 
 	@Test
+	public void removeAllHtmlAttrKeepOtherTagsTest() {
+		final String html = "<p id=1>a</p><pre class=\"x\">b</pre><param name=\"c\"/><P\nid=2>d</P>";
+		final String result = HtmlUtil.removeAllHtmlAttr(html, "p");
+		assertEquals("<p>a</p><pre class=\"x\">b</pre><param name=\"c\"/><p>d</P>", result);
+	}
+
+	@Test
 	public void issueI6YNTFTest() {
 		String html = "<html><body><div class=\"a1 a2\">hello world</div></body></html>";
 		String cleanText = HtmlUtil.removeHtmlAttr(html,"class");
