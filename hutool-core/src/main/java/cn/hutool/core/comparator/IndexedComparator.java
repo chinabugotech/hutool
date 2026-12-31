@@ -67,14 +67,10 @@ public class IndexedComparator<T> implements Comparator<T> {
 		final int index2 = getOrder(o2);
 
 		if (index1 == index2) {
-			if (index1 < 0 || index1 == this.map.size()) {
-				// 任意一个元素不在map中, 返回原顺序
-				return 1;
-			}
-
-			// 位置一样，认为是同一个元素
+			// 位置一样（包括两个元素都不在map中），视为相等，
+			// 稳定排序下保持原顺序
 			return 0;
-		}
+			
 
 		return Integer.compare(index1, index2);
 	}
