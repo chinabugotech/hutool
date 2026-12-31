@@ -720,8 +720,12 @@ public class HttpUtil {
 		int qmIndex = url.indexOf('?');
 		if (qmIndex > 0) {
 			// 原URL带参数，则对这部分参数单独编码（如果选项为进行编码）
-			urlBuilder.append(isEncode ? encodeParams(url, charset) : url);
-			if (false == StrUtil.endWith(url, '&')) {
+			final String encodedUrl = isEncode ? encodeParams(url, charset) : url;
+			urlBuilder.append(encodedUrl);
+			// 编码会去除末尾多余的'?'和'&'，因此根据编码后的URL判断分隔符
+			if (encodedUrl.length() <= qmIndex) {
+				urlBuilder.append('?');
+			} else if (encodedUrl.length() > qmIndex + 1 && false == StrUtil.endWith(encodedUrl, '&')) {
 				// 已经带参数的情况下追加参数
 				urlBuilder.append('&');
 			}
