@@ -65,6 +65,14 @@ public class IndexedComparatorTest {
 		// 索引数组含重复元素时，末尾元素的下标等于map大小，仍应与自身相等
 		final IndexedComparator<String> comparator = new IndexedComparator<>("a", "a", "b");
 		assertEquals(0, comparator.compare("b", "b"));
+
+		// atEndIfMiss且索引含重复元素时，未命中元素应排在末尾元素之后
+		final IndexedComparator<String> atEnd = new IndexedComparator<String>(true, "a", "a", "b");
+		assertTrue(atEnd.compare("x", "b") > 0);
+		assertTrue(atEnd.compare("b", "x") < 0);
+		final List<String> list = new ArrayList<>(Arrays.asList("x", "b"));
+		list.sort(atEnd);
+		assertEquals(Arrays.asList("b", "x"), list);
 	}
 
 	@Test
