@@ -8,6 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.*;
 
@@ -30,6 +32,31 @@ public class ListUtilTest {
 		assertEquals("[[1, 2, 3, 4]]", lists.toString());
 		lists = ListUtil.split(Arrays.asList(1, 2, 3, 4), 5);
 		assertEquals("[[1, 2, 3, 4]]", lists.toString());
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = {true, false})
+	public void partitionKeepsRequestedSizeWhenSourceGrows(boolean isLinked) {
+		final List<Integer> source = ListUtil.list(isLinked, 1);
+		final List<List<Integer>> partitions = ListUtil.partition(source, 3);
+		source.addAll(Arrays.asList(2, 3, 4));
+		assertEquals(Arrays.asList(Arrays.asList(1, 2, 3), Collections.singletonList(4)), partitions);
+
+		source.clear();
+		assertEquals(0, partitions.size());
+		source.addAll(Arrays.asList(5, 6));
+		assertEquals(Collections.singletonList(Arrays.asList(5, 6)), partitions);
+	}
+
+	@Test
+	public void partitionHandlesLargeSizesWithoutOverflow() {
+		final List<Integer> small = Arrays.asList(1, 2, 3);
+		assertEquals(Collections.singletonList(small), ListUtil.split(small, Integer.MAX_VALUE));
+
+		final int size = 1 << 30;
+		final List<List<Integer>> partitions = ListUtil.partition(Collections.nCopies(Integer.MAX_VALUE, 1), size);
+		assertEquals(2, partitions.size());
+		assertEquals(size - 1, partitions.get(1).size());
 	}
 
 	@Test

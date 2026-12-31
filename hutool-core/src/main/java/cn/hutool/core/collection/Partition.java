@@ -28,29 +28,26 @@ public class Partition<T> extends AbstractList<List<T>> {
 	 */
 	public Partition(List<T> list, int size) {
 		this.list = Assert.notNull(list);
-		this.size = Math.min(list.size(), size);
+		this.size = size;
 	}
 
 	@Override
 	public List<T> get(int index) {
 		Assert.checkIndex(index, size());
 		final int start = index * size;
-		final int end = Math.min(start + size, list.size());
+		final int end = start + Math.min(size, list.size() - start);
 		return list.subList(start, end);
 	}
 
 	@Override
 	public int size() {
-		// 此处采用动态计算，以应对list变
-		final int size = this.size;
-		if(0 == size){
+		final int total = list.size();
+		if (0 == size || 0 == total) {
 			return 0;
 		}
 
-		final int total = list.size();
-		// 类似于判断余数，当总数非整份size时，多余的数>=1，则相当于被除数多一个size，做到+1目的
-		// 类似于：if(total % size > 0){length += 1;}
-		return (total + size - 1) / size;
+		// 向上取整，避免 total + size - 1 溢出
+		return (total - 1) / size + 1;
 	}
 
 	@Override
