@@ -55,9 +55,14 @@ public class Browser extends UserAgentInfo {
 		new Browser("Quark", "Quark", Other_Version),
 		// 联想浏览器
 		new Browser("Lenovo", "SLBrowser", "SLBrowser/([\\d\\w\\.\\-]+)"),
-		new Browser("MSEdge", "Edge|Edg", "(?:edge|Edg|EdgA)\\/([\\d\\w\\.\\-]+)"),
+		// 百度App，Android端的UA中包含Chrome，需优先判断
+		new Browser("Baidu", "baiduboxapp", "baiduboxapp\\/([\\d\\w\\.\\-]+)"),
+		// 新版Opera，UA中包含Chrome，需优先判断。匹配"/"以避免误识别Android 8.0的版本号，例如：Build/OPR1.170623.027
+		new Browser("Opera", "OPR\\/", "OPR\\/([\\d\\w\\.\\-]+)"),
+		new Browser("MSEdge", "Edge|Edg", "(?:edge|Edg|EdgA|EdgiOS)\\/([\\d\\w\\.\\-]+)"),
 		new Browser("Chrome", "chrome|(iphone.*crios.*safari)", "(?:Chrome|CriOS)\\/([\\d\\w\\.\\-]+)"),
-		new Browser("Firefox", "firefox", Other_Version),
+		// FxiOS为iOS端的Firefox
+		new Browser("Firefox", "firefox|fxios", "(?:Firefox|FxiOS)" + Other_Version),
 		new Browser("IEMobile", "iemobile", Other_Version),
 		new Browser("Android Browser", "android", "version\\/([\\d\\w\\.\\-]+)"),
 		new Browser("Safari", "safari", "version\\/([\\d\\w\\.\\-]+)"),
@@ -76,7 +81,7 @@ public class Browser extends UserAgentInfo {
 		new Browser("Gabble", "Gabble", Other_Version),
 		new Browser("Yammer Desktop", "AdobeAir", "([\\d\\w\\.\\-]+)\\/Yammer"),
 		new Browser("Yammer Mobile", "Yammer[\\s]+([\\d\\w\\.\\-]+)", "Yammer[\\s]+([\\d\\w\\.\\-]+)"),
-		new Browser("Apache HTTP Client", "Apache\\\\-HttpClient", "Apache\\-HttpClient\\/([\\d\\w\\.\\-]+)"),
+		new Browser("Apache HTTP Client", "Apache\\-HttpClient", "Apache\\-HttpClient\\/([\\d\\w\\.\\-]+)"),
 		new Browser("BlackBerry", "BlackBerry", "BlackBerry[\\d]+\\/([\\d\\w\\.\\-]+)"),
 		// issue#I847JY 百度浏览器
 		new Browser("Baidu", "Baidu", "baiduboxapp\\/([\\d\\w\\.\\-]+)")
