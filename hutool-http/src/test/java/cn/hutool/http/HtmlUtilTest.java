@@ -208,6 +208,25 @@ public class HtmlUtilTest {
 	}
 
 	@Test
+	public void removeHtmlAttrKeepOthersTest() {
+		// 名称以指定属性名结尾的其它属性不变
+		String html = "<img data-src=\"b.png\" src=\"a.png\">";
+		assertEquals("<img data-src=\"b.png\">", HtmlUtil.removeHtmlAttr(html, "src"));
+
+		// 标签外的正文不变
+		html = "<p class=\"a\">Use class=\"b\" or class=c here</p>";
+		assertEquals("<p>Use class=\"b\" or class=c here</p>", HtmlUtil.removeHtmlAttr(html, "class"));
+
+		// 单引号属性值中有空格
+		html = "<div class='a b' id=1></div>";
+		assertEquals("<div id=1></div>", HtmlUtil.removeHtmlAttr(html, "class"));
+
+		// 其它属性的值中有尖括号
+		html = "<a class=a title=\"1<2>0\">x</a>";
+		assertEquals("<a title=\"1<2>0\">x</a>", HtmlUtil.removeHtmlAttr(html, "class"));
+	}
+
+	@Test
 	public void removeAllHtmlAttrTest() {
 		final String html = "<div class=\"test_div\" width=\"120\"></div>";
 		final String result = HtmlUtil.removeAllHtmlAttr(html, "div");
