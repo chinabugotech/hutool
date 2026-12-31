@@ -32,6 +32,18 @@ public class ListUtilTest {
 		assertEquals("[[1, 2, 3, 4]]", lists.toString());
 	}
 
+	/**
+	 * 验证大列表的分区数量和最后一个分区的结束下标不会溢出。
+	 */
+	@Test
+	public void partitionLargeListTest() {
+		final List<Integer> list = Collections.nCopies(Integer.MAX_VALUE, 1);
+		final List<List<Integer>> partitions = ListUtil.partition(list, 2);
+
+		assertEquals(Integer.MAX_VALUE / 2 + 1, partitions.size());
+		assertEquals(Collections.singletonList(1), partitions.get(partitions.size() - 1));
+	}
+
 	@Test
 	public void partitionRejectsIndexEqualToSize() {
 		final List<List<Integer>> partitions = ListUtil.partition(Arrays.asList(1, 2, 3, 4), 2);
