@@ -10,6 +10,7 @@ import cn.hutool.cron.pattern.Part;
 import cn.hutool.cron.pattern.matcher.*;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -201,7 +202,11 @@ public class PartParser {
 				//在range模式下，如果步进不存在，表示步进为1
 				step = 1;
 			}
-			if (v1 <= v2) {// 正常范围，例如：2-5，3-3
+			if (Part.DAY_OF_WEEK == this.part && "7".equals(parts.get(1)) && false == "7".equals(parts.get(0))) {
+				// 7作为结尾时是一周的最后一天，不能先转为0，例如：0-7表示每天，2-7/2不包含周日
+				NumberUtil.appendRange(v1, 7, step, results);
+				Collections.replaceAll(results, 7, Week.SUNDAY.ordinal());
+			} else if (v1 <= v2) {// 正常范围，例如：2-5，3-3
 				NumberUtil.appendRange(v1, v2, step, results);
 			} else {// 逆向范围，反选模式，例如：5-2
 				NumberUtil.appendRange(v1, getRangeMax(v1), step, results);
