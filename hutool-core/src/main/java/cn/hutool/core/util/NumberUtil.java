@@ -1505,7 +1505,7 @@ public class NumberUtil {
 	 * @param step   步进
 	 * @param values 集合
 	 * @return 集合
-	 * @throws IllegalArgumentException 步进为0时抛出
+	 * @throws IllegalArgumentException 步进为0时抛出（开始与结束相同时也抛出），与{@link #range(int, int, int)}一致
 	 */
 	public static Collection<Integer> appendRange(int start, int stop, int step, Collection<Integer> values) {
 		Assert.isFalse(step == 0, "step cannot be zero");
