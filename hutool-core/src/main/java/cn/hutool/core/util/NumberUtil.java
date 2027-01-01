@@ -1505,19 +1505,21 @@ public class NumberUtil {
 	 * @param step   步进
 	 * @param values 集合
 	 * @return 集合
+	 * @throws IllegalArgumentException 步进为0时抛出（开始与结束相同时也抛出），与{@link #range(int, int, int)}一致
 	 */
 	public static Collection<Integer> appendRange(int start, int stop, int step, Collection<Integer> values) {
-		if (start < stop) {
-			step = Math.abs(step);
-		} else if (start > stop) {
-			step = -Math.abs(step);
-		} else {// start == end
-			values.add(start);
-			return values;
-		}
+		Assert.isFalse(step == 0, "step cannot be zero");
 
-		for (int i = start; (step > 0) ? i <= stop : i >= stop; i += step) {
-			values.add(i);
+		// 使用long计算，避免步长绝对值和末次步进溢出导致死循环
+		final long stride = Math.abs((long) step);
+		if (start <= stop) {
+			for (long i = start; i <= stop; i += stride) {
+				values.add((int) i);
+			}
+		} else {
+			for (long i = start; i >= stop; i -= stride) {
+				values.add((int) i);
+			}
 		}
 		return values;
 	}
