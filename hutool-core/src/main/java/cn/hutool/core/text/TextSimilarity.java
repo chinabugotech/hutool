@@ -16,7 +16,7 @@ public class TextSimilarity {
 	 * 利用莱文斯坦距离(Levenshtein distance)算法计算相似度，两个都是空串相似度为1，被认为是相同的串<br>
 	 * 比较方法为：
 	 * <ul>
-	 *     <li>只比较两个字符串字母、数字、汉字部分，其他符号去除</li>
+	 *     <li>只比较两个字符串字母（包括各语言文字）、数字、汉字部分，其他符号去除</li>
 	 *     <li>计算出两个字符串最大子串，除以最长的字符串，结果即为相似度</li>
 	 * </ul>
 	 *
@@ -99,31 +99,11 @@ public class TextSimilarity {
 	 * @return 处理后的字符串
 	 */
 	private static String removeSign(String str) {
-		int length = str.length();
-		StringBuilder sb = StrUtil.builder(length);
-		// 遍历字符串str,如果是汉字数字或字母，则追加到ab上面
-		char c;
-		for (int i = 0; i < length; i++) {
-			c = str.charAt(i);
-			if(isValidChar(c)) {
-				sb.append(c);
-			}
-		}
-
+		final StringBuilder sb = StrUtil.builder(str.length());
+		// 遍历字符串str，只保留文字和数字。因为对符号进行相似度比较没有实际意义，故符号不加入考虑范围。
+		// 按码点判断，俄文、假名、韩文等各语言文字以及罗马数字、扩展区汉字都应参与比较
+		str.codePoints().filter(c -> Character.isAlphabetic(c) || Character.isDigit(c)).forEach(sb::appendCodePoint);
 		return sb.toString();
-	}
-
-	/**
-	 * 判断字符是否为汉字，数字和字母， 因为对符号进行相似度比较没有实际意义，故符号不加入考虑范围。
-	 *
-	 * @param charValue 字符
-	 * @return true表示为非汉字，数字和字母，false反之
-	 */
-	private static boolean isValidChar(char charValue) {
-		return (charValue >= 0x4E00 && charValue <= 0X9FFF) || //
-				(charValue >= 'a' && charValue <= 'z') || //
-				(charValue >= 'A' && charValue <= 'Z') || //
-				(charValue >= '0' && charValue <= '9');
 	}
 
 	/**

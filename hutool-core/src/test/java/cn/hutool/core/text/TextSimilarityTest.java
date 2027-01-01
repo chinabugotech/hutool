@@ -39,4 +39,18 @@ public class TextSimilarityTest {
 		final double abd = TextSimilarity.similar("abd", "1111");
 		assertEquals(0, abd, 0);
 	}
+
+	@Test
+	public void similarOtherLanguagesTest(){
+		// 完全不同的俄文、韩文、假名，不应因为被当作符号去除而视为相同
+		assertEquals(0, TextSimilarity.similar("привет", "сауна"), 0);
+		assertEquals(0, TextSimilarity.similar("안녕하세요", "감사합니다"), 0);
+		assertEquals(0, TextSimilarity.similar("さくら", "ミカン"), 0);
+
+		// issue#4120@Github 罗马数字
+		assertEquals(0.5, TextSimilarity.similar("卷Ⅰ", "卷Ⅱ"), 0);
+
+		// 符号仍不参与比较
+		assertEquals(1, TextSimilarity.similar("привет, мир!", "привет мир"), 0);
+	}
 }
