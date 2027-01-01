@@ -385,4 +385,26 @@ public class NumberChineseFormatterTest {
 		final String format = NumberChineseFormatter.format(100000.0, true, true);
 		Assertions.assertEquals("壹拾万元整", format);
 	}
+
+	@Test
+	public void formatNegativeDecimalTest() {
+		assertEquals("负零点五", NumberChineseFormatter.format(new BigDecimal("-0.5"), false, false));
+		assertEquals("负零点零伍", NumberChineseFormatter.format(new BigDecimal("-0.05"), true, true));
+		assertEquals("负一点五", NumberChineseFormatter.format(new BigDecimal("-1.5"), false, false));
+		assertEquals("负十点五", NumberChineseFormatter.format(new BigDecimal("-10.5"), false, true));
+		// 与double的结果一致
+		assertEquals(NumberChineseFormatter.format(-0.5, false), NumberChineseFormatter.format(new BigDecimal("-0.5"), false, false));
+
+		// 零和正数不带符号
+		assertEquals("零点零零", NumberChineseFormatter.format(new BigDecimal("-0.00"), false, false));
+		assertEquals("零点五", NumberChineseFormatter.format(new BigDecimal("0.5"), false, false));
+	}
+
+	@Test
+	public void formatNegativeThousandTest() {
+		assertEquals("负五", NumberChineseFormatter.formatThousand(-5, false));
+		assertEquals("负十一", NumberChineseFormatter.formatThousand(-11, false));
+		assertEquals("负玖佰玖拾玖", NumberChineseFormatter.formatThousand(-999, true));
+		assertEquals("零", NumberChineseFormatter.formatThousand(0, false));
+	}
 }

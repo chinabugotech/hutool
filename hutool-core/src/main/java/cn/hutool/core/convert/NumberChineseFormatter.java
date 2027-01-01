@@ -233,6 +233,10 @@ public class NumberChineseFormatter {
 	public static String formatThousand(int amount, boolean isUseTraditional) {
 		Assert.checkBetween(amount, -999, 999, "Number support only: (-999 ~ 999)！");
 
+		if (amount < 0) {
+			return "负" + formatThousand(-amount, isUseTraditional);
+		}
+
 		final String chinese = thousandToChinese(amount, isUseTraditional);
 		if (amount < 20 && amount >= 10) {
 			// "十一"而非"一十一"
@@ -263,6 +267,10 @@ public class NumberChineseFormatter {
 				decimalPartStr.append(NumberChineseFormatter.numberCharToChinese(decimalChar, isUseTraditional));
 			}
 			formatAmount = NumberChineseFormatter.format(amount.longValue(), isUseTraditional) + "点" + decimalPartStr;
+			if (amount.signum() < 0 && 0 == amount.longValue()) {
+				// 整数部分为0时不带符号，如-0.5，需补上
+				formatAmount = "负" + formatAmount;
+			}
 		}
 		if (isUseColloquial) {
 			for (Map.Entry<String, String> colloquialWord : COLLOQUIAL_WORDS.entrySet()) {
