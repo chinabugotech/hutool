@@ -306,6 +306,7 @@ public class NetUtil {
 	/**
 	 * 构建InetSocketAddress<br>
 	 * 当host中包含端口时（用“：”隔开），使用host中的端口，否则使用默认端口<br>
+	 * IPv6地址带端口时需使用方括号，如[::1]:8080；不带方括号的IPv6地址（如::1）使用默认端口<br>
 	 * 给定host为空时使用本地host（127.0.0.1）
 	 *
 	 * @param host        Host
@@ -319,14 +320,29 @@ public class NetUtil {
 
 		String destHost;
 		int port;
-		int index = host.indexOf(":");
-		if (index != -1) {
-			// host:port形式
-			destHost = host.substring(0, index);
-			port = Integer.parseInt(host.substring(index + 1));
+		final int closeBracketIndex = host.indexOf(']');
+		if (host.startsWith("[") && closeBracketIndex > 0) {
+			// [IPv6]或[IPv6]:port形式
+			destHost = host.substring(1, closeBracketIndex);
+			final String portStr = host.substring(closeBracketIndex + 1);
+			if (portStr.isEmpty()) {
+				port = defaultPort;
+			} else if (portStr.startsWith(":")) {
+				port = Integer.parseInt(portStr.substring(1));
+			} else {
+				throw new IllegalArgumentException("Invalid host: " + host);
+			}
 		} else {
-			destHost = host;
-			port = defaultPort;
+			final int index = host.indexOf(":");
+			if (index != -1 && index == host.lastIndexOf(":")) {
+				// host:port形式
+				destHost = host.substring(0, index);
+				port = Integer.parseInt(host.substring(index + 1));
+			} else {
+				// 无端口，或不带方括号的IPv6地址
+				destHost = host;
+				port = defaultPort;
+			}
 		}
 
 		return new InetSocketAddress(destHost, port);

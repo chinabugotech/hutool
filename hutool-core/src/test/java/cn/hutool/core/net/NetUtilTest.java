@@ -126,6 +126,42 @@ public class NetUtilTest {
 	}
 
 	@Test
+	public void buildInetSocketAddressTest() {
+		InetSocketAddress address = NetUtil.buildInetSocketAddress("127.0.0.1:8080", 80);
+		assertEquals("127.0.0.1", address.getHostString());
+		assertEquals(8080, address.getPort());
+
+		address = NetUtil.buildInetSocketAddress("127.0.0.1", 80);
+		assertEquals("127.0.0.1", address.getHostString());
+		assertEquals(80, address.getPort());
+	}
+
+	@Test
+	public void buildInetSocketAddressIpv6Test() throws Exception {
+		final InetAddress loopback = InetAddress.getByName("::1");
+
+		// 带端口的IPv6地址需要方括号
+		InetSocketAddress address = NetUtil.buildInetSocketAddress("[::1]:8080", 80);
+		assertEquals(loopback, address.getAddress());
+		assertEquals(8080, address.getPort());
+
+		address = NetUtil.buildInetSocketAddress("[::1]", 80);
+		assertEquals(loopback, address.getAddress());
+		assertEquals(80, address.getPort());
+
+		// 不带方括号的IPv6地址使用默认端口
+		address = NetUtil.buildInetSocketAddress("::1", 80);
+		assertEquals(loopback, address.getAddress());
+		assertEquals(80, address.getPort());
+
+		address = NetUtil.buildInetSocketAddress("2001:db8::1", 27017);
+		assertEquals(InetAddress.getByName("2001:db8::1"), address.getAddress());
+		assertEquals(27017, address.getPort());
+
+		assertThrows(IllegalArgumentException.class, () -> NetUtil.buildInetSocketAddress("[::1]8080", 80));
+	}
+
+	@Test
 	public void issueI64P9JTest() {
 		// 获取结果应该去掉空格
 		final String ips = "unknown, 12.34.56.78, 23.45.67.89";
