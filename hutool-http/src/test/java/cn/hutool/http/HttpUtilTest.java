@@ -200,6 +200,16 @@ public class HttpUtilTest {
 		encode = HttpUtil.encodeParams(paramsStr, CharsetUtil.CHARSET_UTF_8);
 		assertEquals("a=bbb&c=d&d=", encode);
 
+		// &d&后还有其它参数时，不影响后面的参数
+		paramsStr = "a=bbb&d&c=d";
+		encode = HttpUtil.encodeParams(paramsStr, CharsetUtil.CHARSET_UTF_8);
+		assertEquals("a=bbb&d=&c=d", encode);
+
+		// 只有键的参数在末尾时，与&d&一致
+		paramsStr = "a=bbb&c=d&d";
+		encode = HttpUtil.encodeParams(paramsStr, CharsetUtil.CHARSET_UTF_8);
+		assertEquals("a=bbb&c=d&d=", encode);
+
 		// 中文的键和值被编码
 		paramsStr = "a=bbb&c=你好&哈喽&";
 		encode = HttpUtil.encodeParams(paramsStr, CharsetUtil.CHARSET_UTF_8);
