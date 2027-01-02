@@ -613,6 +613,17 @@ public class DateUtilTest {
 	}
 
 	@Test
+	public void parseChineseDateTimeWithoutSpaceTest() {
+		assertEquals("2017-02-01 12:23:45", DateUtil.parse("2017年02月01日12时23分45秒").toString());
+		assertEquals("2017-02-01 03:04:05", DateUtil.parse("2017年2月1日3时4分5秒").toString());
+		assertEquals("2017-02-01 12:23:00", DateUtil.parse("2017年02月01日12时23分").toString());
+		assertEquals("2017-02-01 12:23:45", DateUtil.parse("2017年02月01日12:23:45").toString());
+		// 有空格或只有日期时结果不变
+		assertEquals("2017-02-01 12:23:45", DateUtil.parse("2017年02月01日 12时23分45秒").toString());
+		assertEquals("2017-02-01 00:00:00", DateUtil.parse("2017年02月01日").toString());
+	}
+
+	@Test
 	public void parseToDateTimeTest4() {
 		final String dateStr1 = "2017-02-01 12:23:45";
 		final String dateStr2 = "20170201122345";

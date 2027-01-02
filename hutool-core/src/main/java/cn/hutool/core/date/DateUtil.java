@@ -1014,6 +1014,7 @@ public class DateUtil extends CalendarUtil {
 	 * <li>yyyy/MM/dd HH:mm:ss</li>
 	 * <li>yyyy.MM.dd HH:mm:ss</li>
 	 * <li>yyyy年MM月dd日 HH时mm分ss秒</li>
+	 * <li>yyyy年MM月dd日HH时mm分ss秒</li>
 	 * <li>yyyy-MM-dd</li>
 	 * <li>yyyy/MM/dd</li>
 	 * <li>yyyy.MM.dd</li>
@@ -1041,8 +1042,15 @@ public class DateUtil extends CalendarUtil {
 			return null;
 		}
 		String dateStr = dateCharSequence.toString();
-		// 去掉两边空格并去掉中文日期中的“日”和“秒”，以规范长度
-		dateStr = StrUtil.removeAll(dateStr.trim(), '日', '秒');
+		dateStr = dateStr.trim();
+		// “yyyy年MM月dd日HH时mm分ss秒”中日期和时间之间没有空格，去掉“日”之前先补上，避免日和时连在一起
+		final int indexOfDay = dateStr.indexOf('日');
+		if (indexOfDay > 0 && indexOfDay < dateStr.length() - 1
+			&& CharUtil.isNumber(dateStr.charAt(indexOfDay - 1)) && CharUtil.isNumber(dateStr.charAt(indexOfDay + 1))) {
+			dateStr = dateStr.substring(0, indexOfDay) + ' ' + dateStr.substring(indexOfDay + 1);
+		}
+		// 去掉中文日期中的“日”和“秒”，以规范长度
+		dateStr = StrUtil.removeAll(dateStr, '日', '秒');
 		int length = dateStr.length();
 
 		if (NumberUtil.isNumber(dateStr)) {
