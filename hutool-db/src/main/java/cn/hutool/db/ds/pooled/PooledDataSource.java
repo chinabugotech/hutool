@@ -2,7 +2,6 @@ package cn.hutool.db.ds.pooled;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.db.DbRuntimeException;
 import cn.hutool.db.ds.simple.AbstractDataSource;
@@ -11,6 +10,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 池化数据源
@@ -111,7 +111,10 @@ public class PooledDataSource extends AbstractDataSource {
 	 */
 	protected synchronized boolean free(PooledConnection conn) {
 		activeCount--;
-		return freePool.offer(conn);
+		final boolean isFreed = freePool.offer(conn);
+		// 通知等待连接的线程
+		this.notifyAll();
+		return isFreed;
 	}
 
 	/**
@@ -129,17 +132,30 @@ public class PooledDataSource extends AbstractDataSource {
 	}
 
 	/**
-	 * 获取连接对象
+	 * 获取连接对象<br>
+	 * 连接池已满时会等待其它线程归还连接，等待期间释放锁，连接归还后立即重试
 	 *
-	 * @param wait 当池中无连接等待的毫秒数
+	 * @param wait 当池中无连接等待的最大毫秒数
 	 * @return 连接对象
 	 * @throws SQLException SQL异常
 	 */
-	public PooledConnection getConnection(long wait) throws SQLException {
-		try {
-			return getConnectionDirect();
-		} catch (Exception e) {
-			ThreadUtil.sleep(wait);
+	public synchronized PooledConnection getConnection(long wait) throws SQLException {
+		final long start = System.nanoTime();
+		long remaining = wait;
+		while (remaining > 0) {
+			try {
+				return getConnectionDirect();
+			} catch (Exception e) {
+				try {
+					// 此处不能使用sleep，sleep不会释放锁，会导致其它线程无法归还连接
+					this.wait(remaining);
+				} catch (InterruptedException ie) {
+					// 恢复中断标记，不再等待
+					Thread.currentThread().interrupt();
+					break;
+				}
+			}
+			remaining = wait - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 		}
 		return getConnectionDirect();
 	}
