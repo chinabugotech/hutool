@@ -12,7 +12,6 @@ import cn.hutool.core.map.MapUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -334,14 +333,18 @@ public class ReUtil {
 			return null;
 		}
 
-		HashSet<String> varNums = findAll(PatternPool.GROUP_VAR, template, 1, new HashSet<>());
+		//提取模板中的编号，按照编号从大到小排序，避免先替换$1时将$10等误替换
+		final TreeSet<Integer> varNums = new TreeSet<>((o1, o2) -> ObjectUtil.compare(o2, o1));
+		final Matcher matcherForTemplate = PatternPool.GROUP_VAR.matcher(template);
+		while (matcherForTemplate.find()) {
+			varNums.add(Integer.parseInt(matcherForTemplate.group(1)));
+		}
 
 		final CharSequence content = contentHolder.get();
 		Matcher matcher = pattern.matcher(content);
 		if (matcher.find()) {
-			for (String var : varNums) {
-				int group = Integer.parseInt(var);
-				template = template.replace("$" + var, matcher.group(group));
+			for (Integer group : varNums) {
+				template = template.replace("$" + group, matcher.group(group));
 			}
 			contentHolder.set(StrUtil.sub(content, matcher.end(), content.length()));
 			return template;
