@@ -558,7 +558,7 @@ public class HttpUtil {
 					// 对于像&a&这类无参数值的字符串，我们将name为a的值设为""
 					if(pos != i){
 						name = paramPart.substring(pos, i);
-						builder.append(RFC3986.QUERY_PARAM_NAME.encode(name, charset)).append('=');
+						builder.append(RFC3986.QUERY_PARAM_NAME.encode(name, charset)).append("=&");
 					}
 				} else {
 					builder.append(RFC3986.QUERY_PARAM_NAME.encode(name, charset)).append('=')
@@ -574,10 +574,11 @@ public class HttpUtil {
 			builder.append(URLUtil.encodeQuery(name, charset)).append('=');
 		}
 		if (pos != i) {
+			builder.append(URLUtil.encodeQuery(paramPart.substring(pos, i), charset));
 			if (null == name && pos > 0) {
+				// 末尾的&a与中间的&a&一致，将name为a的值设为""
 				builder.append('=');
 			}
-			builder.append(URLUtil.encodeQuery(paramPart.substring(pos, i), charset));
 		}
 
 		// 以&结尾则去除之
