@@ -3,6 +3,7 @@ package cn.hutool.core.util;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Console;
 import cn.hutool.core.lang.PatternPool;
+import cn.hutool.core.lang.mutable.MutableObj;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -33,6 +34,15 @@ public class ReUtilTest {
 		// 抽取多个分组然后把它们拼接起来
 		final String resultExtractMulti = ReUtil.extractMulti("(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)", content, "$1-$2-$3-$4-$5-$6-$7-$8-$9-$10");
 		assertEquals("Z-Z-Z-a-a-a-b-b-b-c", resultExtractMulti);
+	}
+
+	@Test
+	public void extractMultiAndDelPreTest() {
+		// 模板中同时存在$1和$10时，应先替换$10，避免$10被误替换为分组1的内容加0
+		final MutableObj<CharSequence> contentHolder = new MutableObj<>(content);
+		final String result = ReUtil.extractMultiAndDelPre("(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)(\\w)", contentHolder, "$1-$2-$3-$4-$5-$6-$7-$8-$9-$10");
+		assertEquals("Z-Z-Z-a-a-a-b-b-b-c", result);
+		assertEquals("cc中文1234", contentHolder.get());
 	}
 
 	@Test
